@@ -3,6 +3,7 @@
 Run the daily groups with python scripts/test_all.py. Use
 python scripts/test_all.py --full-runtime --log-dir PATH --json-out PATH for release
 qualification. Core, Core–Runtime seams and extended Runtime contracts have bounded batches.
+Core batches contain up to 12 files on Windows and 25 on POSIX, with the same 420-second limit.
 Commands run in separate processes. The full entry point continues through failed batches and
 records their exit codes. Logs are local output and may contain temporary paths.
 Run python scripts/run_runtime_tests.py --mode inventory to inspect file ownership.

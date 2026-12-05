@@ -87,6 +87,8 @@ PYTEST_COUNT = re.compile(r"(\d+) (passed|failed|skipped|deselected|xfailed|xpas
 
 def core_specs(root: Path) -> list[SuiteSpec]:
     cwd = "packages/core"
+    # Core batches include real fixture subprocesses. Keep Windows batches below the same timeout.
+    batch_size = 12 if sys.platform == "win32" else 25
     return [
         SuiteSpec(
             name=name,
@@ -94,7 +96,7 @@ def core_specs(root: Path) -> list[SuiteSpec]:
             cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no", *paths),
             timeout_s=420,
         )
-        for name, paths in test_batches("core:pytest", sorted(discover_test_files(root / cwd)), size=25)
+        for name, paths in test_batches("core:pytest", sorted(discover_test_files(root / cwd)), size=batch_size)
     ]
 
 

@@ -2,6 +2,7 @@
 import base64
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
 import threading
 import time
 
@@ -25,6 +26,23 @@ def query(service, method):
         if result.get("reason")!="INSPECTION_PENDING":return result
         time.sleep(.05)
     raise AssertionError("inspector did not settle")
+
+
+def edit_start_diagnostic(service, snapshot, http_calls):
+    header = snapshot["header"]
+    task = service.backend._tasks.get(header["taskId"], {})
+    termination = task.get("termination", {})
+    return {
+        "execution": header["execution"],
+        "run_id": header["runId"],
+        "termination_reason": header.get("terminationReason"),
+        "availability_reason": snapshot["availability"]["reason"],
+        "http_calls": http_calls,
+        "exception_type": termination.get("exceptionType"),
+        "traceback_tail": [
+            Path(frame).name for frame in termination.get("tracebackFrames", [])[-6:]
+        ],
+    }
 
 
 @pytest.fixture
@@ -63,8 +81,12 @@ def edited_task(tmp_path,request):
         prompt='请只读查看工作区。' if partial else '请修改 answer.txt。\n文件范围：["answer.txt"]'
         call(service,"edit-task","start",dict(workspacePath=str(workspace),prompt=prompt))
         ended=wait_snapshot(service,lambda s:s["header"]["responseEnded"] or s["header"]["execution"] in {"UNKNOWN","FINISHED","BLOCKED"})
-        if not overrun:assert ended["header"]["responseEnded"],ended
-        assert (workspace/"answer.txt").read_bytes()==(before if partial else b"ready\n")
+        if not overrun:
+            assert ended["header"]["responseEnded"], edit_start_diagnostic(service, ended, len(calls))
+        expected_bytes = before if partial else b"ready\n"
+        assert (workspace / "answer.txt").read_bytes() == expected_bytes, edit_start_diagnostic(
+            service, ended, len(calls)
+        )
         assert len(calls)==(1 if overrun or partial else 2) and ended["header"]["verdict"]=="UNKNOWN"
         yield service,open_service,workspace,before,calls
     finally:

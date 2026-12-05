@@ -46,14 +46,14 @@ from zonghe_runtime.runtime.tool_args import ToolCallArgs, args_digest_of
 from zonghe_runtime.runtime.tool_wiring import registration_for
 from zonghe_runtime.runtime.tools import ToolInvocation
 
+CHECKER_STDOUT = "synthetic check failed: answer not ready\r\n"
 CHECKER_BODY = (
     "from pathlib import Path\n"
     "import sys\n"
-    "print('synthetic check failed: answer not ready')\n"
+    f"sys.stdout.buffer.write({CHECKER_STDOUT.encode('utf-8')!r})\n"
     "sys.stderr.write('checker stderr marker\\n')\n"
     "raise SystemExit(0 if Path('notes.txt').read_text() == 'ready\\n' else 1)\n"
 )
-CHECKER_STDOUT = "synthetic check failed: answer not ready\r\n"
 
 CHECK_FIELDS = dict(check_id="synthetic-check", criterion_ids=["read-note"],
                     argv=["python", "checks/synthetic.py"], cwd=".", timeout_s=60)

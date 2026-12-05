@@ -18,6 +18,20 @@ development. These Python distributions are resolved externally by the installer
 Their license files and metadata are maintained in their own distributions.
 [Pydantic](https://github.com/pydantic/pydantic) · [jsonschema](https://github.com/python-jsonschema/jsonschema) · [Pillow](https://github.com/python-pillow/Pillow) · [pytest](https://github.com/pytest-dev/pytest) · [Ruff](https://github.com/astral-sh/ruff)
 
+The following terms were inspected in the Windows qualification environments. These
+packages retain their own notice files, including the license alternatives in Packaging's
+distribution. The candidate installs them as external dependencies.
+
+| Scope | Installed distribution terms |
+|---|---|
+| Direct runtime dependencies | Pydantic 2.14.4 and jsonschema 4.26.0, MIT |
+| Runtime transitive dependencies | annotated-types, attrs, jsonschema-specifications, pydantic-core, referencing, rpds-py and typing-inspection, MIT. typing-extensions, PSF-2.0. |
+| Optional vision | Pillow 13.0.0, MIT-CMU |
+| Development | pytest, Ruff, iniconfig and pluggy, MIT. Pygments, BSD-2-Clause. Packaging, Apache-2.0 OR BSD-2-Clause. Colorama on Windows, BSD-3-Clause. |
+
+The build tools have separate terms and may include their own vendored files. The table
+records installed package terms and the checked scope of this candidate.
+
 ## Comparative research references
 
 The historical comparison notes under `research/` summarize third-party design choices.

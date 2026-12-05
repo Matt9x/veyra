@@ -16,6 +16,14 @@ four real-provider Runtime modules and historical SkillForge and Model Cache dat
 outside the offline experiment. Some Memory Graph cases intentionally run via both unittest and
 pytest. Their totals should not be added to estimate unique coverage.
 
+## Platform controls
+
+Cross-platform pure Python contracts remain in the normal groups. On Linux the Core suite
+exercises refusal when a Windows Job Object is required and unavailable. Assertions that
+require an actual Windows-owned process, a post-execution crash in that process or an NTFS
+junction run only where the corresponding primitive exists. The Linux Native Runtime
+example exercises its separately qualified disposable workspace and trusted checker path.
+
 ## Legacy exclusions
 
 The review compared the migrated files with the source commits recorded in the

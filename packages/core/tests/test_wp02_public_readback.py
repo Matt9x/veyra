@@ -7,12 +7,14 @@ are tested separately by Runtime's controlled-readback consumer suite.
 import hashlib
 import json
 import subprocess
+import sys
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
 
 PUBLIC_ARTIFACT = "artifact:wp02-fixture:fixture-open:response:fixture-output"
+PYTHON_EXECUTABLE = str(Path(sys.executable).resolve())
 
 
 @pytest.fixture(autouse=True)
@@ -55,9 +57,8 @@ def build_peer(tmp_path, enabled=True, commands=True, check_mode=False):
         artifact_readback_enabled=enabled)
     profile=None
     if commands:
-        import sys
         from veritas.contracts import PermissionProfileV2, PermissionRule, Capability
-        host["command_executables"]={"python":sys.executable}
+        host["command_executables"]={"python":PYTHON_EXECUTABLE}
         host["capabilities"]=["read","command"]
         profile=PermissionProfileV2(rules=[PermissionRule(capabilities=[Capability("read"),Capability("command")],authorization="allow")])
     peer = PeerV05(meta_root=tmp_path / "fixture-core", host_config=host, profile=profile)
@@ -109,7 +110,6 @@ def source_model(peer, bound, artifacts, text="HEAD 中间 TAIL", artifact_id=PU
 def source(peer,bound,artifacts,text="HEAD 中间 TAIL",artifact_id=PUBLIC_ARTIFACT,
            partial=False,store=None,tool="run_command",invocation=None,args=None,legacy_check=False):
     """Synthetic captured bytes; all source authorization/registration is actual Core."""
-    import sys
     invocation=invocation or bound["run_id"]+":source-"+hashlib.sha256(artifact_id.encode()).hexdigest()[:16]
     args=args or dict(argv=["python","-I"],cwd=".",timeout_s=1)
     ack,action=authorize(peer,bound,args,invocation,action=tool)
@@ -121,8 +121,9 @@ def source(peer,bound,artifacts,text="HEAD 中间 TAIL",artifact_id=PUBLIC_ARTIF
     body=text.encode("utf-8")
     _write_artifact_fixture(artifacts,artifact_id,body,
         stream="stdout",raw=True,complete=not partial)
-    process=None if legacy_check else dict(owned_pid=4242,ownership_mechanism="windows_job",
-        execution_argv=[sys.executable,"-I"],execution_cwd=peer.spec.repo_root)
+    ownership = "windows_job" if sys.platform == "win32" else "process_group"
+    process=None if legacy_check else dict(owned_pid=4242,ownership_mechanism=ownership,
+        execution_argv=[PYTHON_EXECUTABLE,"-I"],execution_cwd=peer.spec.repo_root)
     return call(peer,bound,"host_register_artifact",idempotency_key="raw-"+hashlib.sha256(artifact_id.encode()).hexdigest(),
         artifact_id=artifact_id,reservation_id=action["reservation_id"],source_invocation_id=invocation,
         source_kind="command",producer_kind="dispatcher_raw",stream="stdout",capture_complete=not partial,

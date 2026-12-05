@@ -1,6 +1,6 @@
 """Offline qualification of the Native Runtime through its production Core peer.
 
-Run with python -m veyra.native_demo after installing the harness, Core and Runtime.
+Run with python -m veyra.native_demo after installing the harness, Core, Runtime, and Bench.
 The trusted host defines the task and approves the frozen checker. The model only
 proposes actions, and an independent oracle reads the final workspace bytes.
 """
@@ -136,6 +136,8 @@ def _session(root: Path, case: str, transport: ScriptedTransport) -> RuntimeSess
         }],
         verification_plan=[_user_field(check)],
     )
+    # Host-approved executables must name the physical file, including in a POSIX venv.
+    executable = str(Path(sys.executable).resolve())
     host = {
         "task_id": task_id,
         "workspace_id": workspace_identity(str(workspace))["workspace_id"],
@@ -155,7 +157,7 @@ def _session(root: Path, case: str, transport: ScriptedTransport) -> RuntimeSess
         "capabilities": ["read", "write", "command"],
         "tool_effects": {"apply_patch": "RECONCILABLE_WRITE", "run_tests": "NON_IDEMPOTENT_COMMAND"},
         "artifact_root": str(artifacts),
-        "command_executables": {"python": sys.executable},
+        "command_executables": {"python": executable},
     }
     profile = {"policy_version": "v2", "rules": [
         {"capabilities": [capability], "authorization": "allow"}
@@ -170,7 +172,7 @@ def _session(root: Path, case: str, transport: ScriptedTransport) -> RuntimeSess
         native_host_config=_json_file(root / "host.json", host),
         permission_profile=_json_file(root / "profile.json", profile),
         model=_model(transport), use_workspace_catalogue=True,
-        native_command_config=NativeCommandConfig(executables=(("python", sys.executable),),
+        native_command_config=NativeCommandConfig(executables=(("python", executable),),
                                                   max_timeout_s=15),
         tool_call_bounds=ResourceBounds(requests=0, tool_calls=1, tokens=0,
                                         output_bytes=65536, wall_seconds=20),

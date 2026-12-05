@@ -1,6 +1,6 @@
 # Native Runtime offline demo
 
-Install the harness, Core, and Runtime as shown in the repository Quickstart. Run the installed module from any directory.
+Install the harness, Core, Runtime, and Bench as shown in the repository Quickstart. Run the installed module from any directory.
 
 ```sh
 python -m veyra.native_demo

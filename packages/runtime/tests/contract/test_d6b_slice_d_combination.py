@@ -31,7 +31,7 @@ from zonghe_runtime.runtime.process_isolation import (
     _binding_drift,
 )
 
-SUPPORT = ("python314.dll", "python3.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+SUPPORT = (f"python{sys.version_info.major}{sys.version_info.minor}.dll", "python3.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 ADMISSION = {
     "admission_id": "adm-d6bd-0001",
     "workspace_id": "ws-d6bd-0001",
@@ -47,16 +47,18 @@ def sha(path: Path) -> str:
 
 @pytest.fixture()
 def supply_tree(tmp_path):
-    source = Path(sys.executable).resolve().parent
+    source = Path(sys.executable).resolve()
     root = tmp_path / "supply"
     root.mkdir()
+    # Use the supply contract's filename. The fixture checks bytes without launching them.
+    shutil.copy2(source, root / "python.exe")
     copied = []
-    for name in ("python.exe", *SUPPORT):
-        candidate = source / name
+    for name in SUPPORT:
+        candidate = source.parent / name
         if candidate.is_file():
             shutil.copy2(candidate, root / name)
             copied.append(name)
-    entries = {n: sha(root / n) for n in copied if n != "python.exe"}
+    entries = {n: sha(root / n) for n in copied}
     return root, SupplyManifest(python_exe_sha256=sha(root / "python.exe"),
                                 entries=entries, root=str(root))
 

@@ -393,14 +393,11 @@ def test_stopping_the_desktop_reaps_the_core_peer(uat):
     """§33: on normal exit the Core peer terminates and no orphan child remains."""
     facade, _ws, _meta = uat
     assert facade.start(spec_ref="spec.json", idempotency_key="di0") is None
-    pid = facade._session.core._proc.pid
-    assert pid > 0
+    peer = facade._session.core._proc
+    assert peer.pid > 0 and peer.poll() is None
     assert facade.stop() == 0
     assert not facade.running
-    import subprocess
-    listed = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True,
-                            text=True, encoding="utf-8", errors="replace")
-    assert str(pid) not in (listed.stdout or ""), f"peer {pid} outlived the Desktop"
+    assert peer.returncode == 0, f"peer {peer.pid} was not reaped by Desktop stop"
     assert facade.stop() == 0, "stop() must be idempotent"
 
 

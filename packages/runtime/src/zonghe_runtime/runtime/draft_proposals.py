@@ -39,7 +39,7 @@ import os
 import stat
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 #: Proposal format. A loader refuses anything else by name.
@@ -168,15 +168,13 @@ def _refuse_bad_scope(path: str) -> None:
     """The scope-shape refusals that do not need the filesystem."""
     if not path or not path.strip() or path != path.strip():
         raise ProposalRefused("PROPOSAL_MALFORMED", f"file entry is empty or padded: {path!r}")
-    candidate = Path(path)
-    if candidate.is_absolute() or Path(os.path.splitdrive(path)[0] or "") .drive:
-        raise ProposalRefused("PROPOSAL_PATH_ABSOLUTE", f"absolute paths are refused: {path!r}")
-    if path.replace("\\", "/").startswith("/"):
-        raise ProposalRefused("PROPOSAL_PATH_ABSOLUTE", f"root-anchored paths are refused: {path!r}")
-    pure = PurePosixPath(path.replace("\\", "/"))
+    spelling = path.replace("\\", "/")
+    pure = PurePosixPath(spelling)
+    if pure.anchor or PureWindowsPath(path).anchor:
+        raise ProposalRefused("PROPOSAL_PATH_ABSOLUTE", f"rooted paths are refused: {path!r}")
     if ".." in pure.parts:
         raise ProposalRefused("PROPOSAL_PATH_ESCAPE", f"'..' is refused: {path!r}")
-    if path.replace("\\", "/") in {".", "*", "**", "./"}:
+    if spelling in {".", "*", "**", "./"}:
         raise ProposalRefused("PROPOSAL_PATH_BARE_DOT", f"a whole-repo scope is not a proposal: {path!r}")
 
 

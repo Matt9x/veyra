@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veyra-core"
-version = "0.1.0rc1"
+version = "0.1.0rc2"
 description = "Veyra Core (veritas namespace) — headless authority separation, evidence-grounded verification, and durable execution state"
 readme = "README.md"
 requires-python = ">=3.12"

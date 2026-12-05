@@ -11,7 +11,7 @@ from pathlib import Path
 from veyra.harness import get_package_inventory, run_doctor
 from veyra.study import run_reliability_study
 
-CLI_VERSION = "0.1.0rc1"
+CLI_VERSION = "0.1.0rc2"
 
 
 def _cmd_info(args: argparse.Namespace) -> int:

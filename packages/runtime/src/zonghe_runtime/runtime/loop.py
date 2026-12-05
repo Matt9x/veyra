@@ -2579,7 +2579,9 @@ class RuntimeLoop:
                     frontier,core_view,unavailable=self._read_frontier(log=log,epoch=epoch,turn=count,wall_time=time.time())
                     if unavailable:return stop("CORE_PROOF_UNAVAILABLE")
                     refs=derive_ref_projection(core_view=core_view,authority_epoch=epoch)
-                    if isinstance(self.core, RealCoreClientV05):
+                    # Repair-mode finish uses the durable intent's own evidence
+                    # projection and one authoritative Core response.
+                    if self.repair_scope is None and isinstance(self.core, RealCoreClientV05):
                         try:
                             acceptance = self.core.acceptance_status()
                         except CoreV05Refused:

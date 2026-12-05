@@ -397,6 +397,8 @@ def test_the_gap_registration_is_not_strict() -> None:
     )
 
 
+# The original C2-R1 register document remains in the source archive.
+@pytest.mark.legacy
 def test_the_c2r1_contract_is_the_register_s_target_and_exists() -> None:
     """The gap's shape was measured at C2-R1, so the register must point at a document that exists.
 

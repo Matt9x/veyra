@@ -48,12 +48,14 @@ identify the surviving individual markers or class-level selectors.
 | Runtime R7.1, original environment-reader exact set | The static list predates the configured credential resolver, subprocess environment boundaries and the Windows credential store. Active provider and Native configuration tests exercise missing credentials, redaction, protocol-admission before credential reads, and source-level HTTP and response-protocol confinement. |
 | Runtime R7 qualification, six D11 and historical report checks | Assert unpublished register facts and historical campaign report text. Other offline qualification mechanism checks in the same file run. |
 | Runtime R8.4, D11 historical register count | Checks an unpublished register. The active scheduling control checks the real result and log for false completion. |
-| Runtime R9 C3, old positive finisher | Its positive case calls the retired verifier/Daily Driver product path, which refuses production entry. The same file's negative ABI cases remain active. The current Native service uses the separate Native acceptance path. |
 | Runtime R9 conformance, three D11 count or register-classification cases | Check the unpublished mechanism register. Active R9 conformance and negative controls remain selected. |
+| Runtime R9 C2-R1, historical observation-origin register contract | The recorded source commit contains the register document, which was not migrated. The live observation and settlement controls in the same test module still run. |
 | Runtime R9 ABI, historical authority mapping table | Checks the unpublished R9 explanatory table. The fixed ABI schema, protocol compatibility and boundary authority tests run. |
 
 The current suite restores the Native Client subprocess checks for admission, approval, response
 contracts, environment filtering, read capture, budget replay and child accounting. It also restores
+the R9 C3 RuleVerifier controls in a disposable Core workspace with separate state and a scripted provider.
+The suite retains
 the Core–Runtime import control with an exact exception for the Core compatibility CLI shim,
 applies the model schema check to the supported authenticated splice fields, and selects the protocol
 confinement tests for the current adapter and configured-model probe.

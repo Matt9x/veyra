@@ -141,19 +141,19 @@ def _phase(client, epoch: int) -> str:
 #: verifier — and the sole finisher. Run as a separate Core process (the Runtime test
 #: process never imports Core).
 RUNNER_SCRIPT = r"""
-import json, sys
+import json, shutil, sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 from veritas.contracts import ActorDecision, ActorDecisionKind, TaskSpec
+from veritas.events import EventKind
+from veritas.owner_migration import DisposableFixtureScope
 from veritas.provider import ScriptedProvider
 from veritas.runner import AgentRunner
-from veritas.state import RunState
 from veritas.store import StateStore
 from veritas.tools import ToolRuntime
 
-workspace = Path(sys.argv[2])
-runner_store = Path(sys.argv[3])
-spec = TaskSpec.model_validate_json(Path(sys.argv[4]).read_text(encoding="utf-8"))
+source_workspace = Path(sys.argv[2])
+source_spec = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
 
 decisions = [
     ActorDecision(
@@ -167,19 +167,35 @@ decisions = [
         rationale="the effect file exists with the agreed payload; Core verified it",
     ),
 ]
-provider = ScriptedProvider(decisions)
-runtime = ToolRuntime(workspace, allow_writes=False)
-store = StateStore(runner_store / "state.sqlite3")
-runner = AgentRunner(provider=provider, runtime=runtime, store=store)
-result = runner.run(spec)
-final_state = store.load_state(result.run_id)
-print(json.dumps({
-    "terminal_status": result.terminal_status,
-    "agent_done": result.agent_done,
-    "phase": final_state.phase.value,
-    "verification_status": str(final_state.verification_status),
-    "run_id": final_state.run_id,
-}))
+with DisposableFixtureScope() as fixture:
+    workspace = fixture.root / "workspace"
+    shutil.copytree(source_workspace, workspace)
+    spec = TaskSpec.model_validate(dict(source_spec, repo_root=str(workspace)))
+    runner_store = fixture.root / "state" / spec.task_id
+    runner_store.mkdir(parents=True)
+    provider = fixture.bind_provider(ScriptedProvider(decisions))
+    runtime = ToolRuntime(workspace, allow_writes=False)
+    store = StateStore(runner_store / "state.sqlite3")
+    try:
+        result = AgentRunner(
+            provider=provider, runtime=runtime, store=store, fixture_scope=fixture,
+        ).run(spec)
+        final_state = store.load_state(result.run_id)
+        reports = [
+            event["payload"]["conclusion"]
+            for event in store.typed_events(result.run_id)
+            if event["kind"] == EventKind.VERIFICATION_FINISHED.value
+        ]
+        print(json.dumps({
+            "terminal_status": result.terminal_status,
+            "agent_done": result.agent_done,
+            "phase": final_state.phase.value,
+            "verification_status": str(final_state.verification_status),
+            "verification_reports": reports,
+            "run_id": final_state.run_id,
+        }))
+    finally:
+        store.close()
 """
 
 
@@ -331,7 +347,6 @@ class TestFalseDone:
 
 
 class TestTrueDone:
-    @pytest.mark.legacy
     def test_the_legitimate_chain_reaches_done_through_the_sole_finisher(
         self, done_world
     ) -> None:
@@ -352,15 +367,12 @@ class TestTrueDone:
         assert finished.residual_deficit == (), finished
 
         # -- the Core half: the runner segment observes, verifies, and the SOLE finisher --
-        runner_store = tmp / "runner-store" / "T-C3DONE"
-        runner_store.mkdir(parents=True)
         spec_path = tmp / "runner-spec.json"
         spec_path.write_text(
             json.dumps(dict(SPEC, repo_root=str(workspace))), encoding="utf-8"
         )
         result = subprocess.run(
-            [sys.executable, "-c", RUNNER_SCRIPT, str(CORE_SRC), str(workspace),
-             str(runner_store), str(spec_path)],
+            [sys.executable, "-c", RUNNER_SCRIPT, str(CORE_SRC), str(workspace), str(spec_path)],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600,
             env={**dict(os.environ), "PYTHONPATH": str(CORE_SRC)},
         )
@@ -371,3 +383,4 @@ class TestTrueDone:
         assert core_result["phase"] == "DONE", core_result
         assert core_result["terminal_status"] == "DONE", core_result
         assert core_result["verification_status"] == "PASS", core_result
+        assert core_result["verification_reports"] == ["PASS"], core_result

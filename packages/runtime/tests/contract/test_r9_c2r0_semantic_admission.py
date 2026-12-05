@@ -638,7 +638,13 @@ def test_the_vendored_pin_and_the_live_peer_digest_agree() -> None:
         capture_output=True, timeout=180, check=True,
         env={**os.environ, "PYTHONPATH": str(CORE_SRC)})
     import hashlib
-    assert hashlib.sha256(proc.stdout).hexdigest() == PINNED_CORE_EXPORT_SHA256, (
-        "the live export bytes differ from the bytes the Runtime pinned"
+    # The archival byte pin was recorded with Windows CRLF console output.
+    # Preserve every other byte of the live export while comparing that format.
+    archival_bytes = proc.stdout
+    if os.linesep == "\n":
+        assert b"\r" not in archival_bytes
+        archival_bytes = archival_bytes.replace(b"\n", b"\r\n")
+    assert hashlib.sha256(archival_bytes).hexdigest() == PINNED_CORE_EXPORT_SHA256, (
+        "the live export differs from the Runtime's pinned Windows export"
     )
     assert json.loads(proc.stdout)["schema_digest"] == PINNED_SCHEMA_DIGEST

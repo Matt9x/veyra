@@ -332,8 +332,7 @@ class TestC3N11GatesAreLive:
         not PASS and the sole finisher must not fire."""
         workspace = tmp_path / "workspace"
         workspace.mkdir()
-        runner_store = tmp_path / "runner-store" / "T-C3DONE"
-        runner_store.mkdir(parents=True)
+        (workspace / "effect.txt").write_bytes(b"Real evidence for the wrong path.\n")
         spec = {
             "task_id": "T-C3DONE", "spec_version": 2, "repo_root": str(workspace),
             "request": "impossible task",
@@ -347,8 +346,7 @@ class TestC3N11GatesAreLive:
         from tests.contract.test_r9_c3_finish import RUNNER_SCRIPT
 
         result = subprocess.run(
-            [sys.executable, "-c", RUNNER_SCRIPT, str(CORE_SRC), str(workspace),
-             str(runner_store), str(spec_path)],
+            [sys.executable, "-c", RUNNER_SCRIPT, str(CORE_SRC), str(workspace), str(spec_path)],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600,
             env={**dict(os.environ), "PYTHONPATH": str(CORE_SRC)},
         )
@@ -357,3 +355,6 @@ class TestC3N11GatesAreLive:
         # The gates are live: no material, no PASS, no DONE.
         assert core_result["phase"] != "DONE", core_result
         assert core_result["verification_status"] != "PASS", core_result
+        assert core_result["terminal_status"] != "DONE" and not core_result["agent_done"], core_result
+        assert core_result["verification_reports"], core_result
+        assert all(report != "PASS" for report in core_result["verification_reports"]), core_result

@@ -2,8 +2,9 @@
 
 Run the daily groups with python scripts/test_all.py. Use
 python scripts/test_all.py --full-runtime --log-dir PATH --json-out PATH for release
-qualification. Commands run in separate processes. The full entry point continues through failed
-batches and records their exit codes. Logs are local output and may contain temporary paths.
+qualification. Core, Core–Runtime seams and extended Runtime contracts have bounded batches.
+Commands run in separate processes. The full entry point continues through failed batches and
+records their exit codes. Logs are local output and may contain temporary paths.
 Run python scripts/run_runtime_tests.py --mode inventory to inspect file ownership.
 
 The migration baseline had 8 structural and 314 Runtime contract test files. The release

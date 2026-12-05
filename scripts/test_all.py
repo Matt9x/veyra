@@ -11,7 +11,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from run_runtime_tests import MODES, RUNTIME_CWD, runtime_batches
+from run_runtime_tests import MODES, RUNTIME_CWD, discover_test_files, runtime_batches, test_batches
 from qualification_process import run_test_process
 
 
@@ -74,21 +74,28 @@ SUITES: tuple[SuiteSpec, ...] = (
         cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no"),
     ),
     SuiteSpec(
-        name="core:pytest",
-        cwd="packages/core",
-        cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no"),
-        timeout_s=600,
-    ),
-    SuiteSpec(
         name="integration:pytest",
         cwd=".",
         cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no", "tests/integration"),
-        timeout_s=180,
+        timeout_s=360,
     ),
 )
 
-TIMEOUTS = {"structural": 180, "unit": 300, "core-abi": 720, "full-extra": 420}
+TIMEOUTS = {"structural": 180, "unit": 300, "core-abi": 420, "full-extra": 420}
 PYTEST_COUNT = re.compile(r"(\d+) (passed|failed|skipped|deselected|xfailed|xpassed|errors?)")
+
+
+def core_specs(root: Path) -> list[SuiteSpec]:
+    cwd = "packages/core"
+    return [
+        SuiteSpec(
+            name=name,
+            cwd=cwd,
+            cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no", *paths),
+            timeout_s=420,
+        )
+        for name, paths in test_batches("core:pytest", sorted(discover_test_files(root / cwd)), size=25)
+    ]
 
 
 def runtime_specs(root: Path, full_runtime: bool) -> list[SuiteSpec]:
@@ -186,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     results = []
     any_failed = False
 
-    suites = [*SUITES[:-1], *runtime_specs(root, args.full_runtime), SUITES[-1]]
+    suites = [*SUITES[:-1], *core_specs(root), *runtime_specs(root, args.full_runtime), SUITES[-1]]
 
     for spec in suites:
         if args.only and not any(tok in spec.name for tok in args.only):

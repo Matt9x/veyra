@@ -10,16 +10,14 @@ Veyra separates an autonomous agent system into four strictly bounded planes:
 
 ```mermaid
 flowchart LR
-    M["Model / Agent Adapter (Proposes Actions)"] -->|ActorDecision| RT["Veyra Runtime (zonghe_runtime)"]
-    RT -->|"ZR-ABI/0.5 Framed RPC"| CO["Veyra Core (veritas Kernel)"]
-    CO -->|"Reservation + Authorization Receipt"| RT
-    RT -->|"Tool Execution & Durable Journal"| WS["Target Workspace"]
-    CO -->|"EvidenceGate / IntentGate / RuleVerifier"| DONE["Sole Finisher (RunState.finish -> DONE)"]
-    VB["VeritasBench (veritasbench)"] -->|"TaskBrief Only (No Oracle Leak)"| M
-    VB -->|"Fault Injection (4 Classes)"| WS
-    VB -->|"Independent Snapshot Oracle"| SCORE["Metrics & Classification"]
-    MOD["Research Modules (MemoryGraph, RetrievalPolicy, SkillForge, ToolBridge, ModelCache)"] -.->|"Advisory / Evidence Only (No Authority)"| CO
-    MOD -.->|"Advisory / Identity Only"| RT
+    M["Model proposes an action or finish"] --> RT["Native Runtime"]
+    RT -->|"Authorize and admit evidence via ZR-ABI/0.5"| CO["Core authority"]
+    CO -->|"Authorization and completion verdict"| RT
+    RT -->|"Run authorized tools"| WS["Workspace"]
+    RT <-->|"Journal and reconcile"| J["Durable state"]
+    WS -->|"Admitted artifact and check evidence"| CO
+    WS -.->|"Synthetic evaluation snapshot"| O["Independent benchmark oracle"]
+    O -.-> S["Outcome scores"]
 ```
 
 ## Monorepo Components
@@ -38,9 +36,12 @@ flowchart LR
 
 ## Key Design Decisions
 
-1. **Process-Isolated Authority (`ZR-ABI/0.5`)**: Runtime never imports `veritas`; Core
-   never imports `zonghe_runtime`. Cross-boundary calls serialize over length-prefixed JSON
-   validated against frozen Pydantic schemas (`SCHEMA_DIGEST = b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756`).
+1. **Process-Isolated Authority (`ZR-ABI/0.5`)**. Runtime's Core client serializes authority calls
+   as length-prefixed JSON validated against frozen Pydantic schemas
+   (`SCHEMA_DIGEST = b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756`).
+   The Core CLI's lazy Native Runtime launcher is a composition entry point. Native completion uses
+   `NativeAcceptanceService`. The historical 2×2 study exercises `RuleVerifier` and `RunState`
+   on a staged observation. Benchmark metrics come from an independent workspace snapshot.
 2. **Protocol & Namespace Continuity**: Public branding is **Veyra**, while existing Python
    namespaces (`veritas`, `zonghe_runtime`, etc.), `veritas.*` hash domain tags, and ABI
    wire digests remain intact to avoid invalidating verified invariants and regression controls.

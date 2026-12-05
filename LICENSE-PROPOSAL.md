@@ -1,27 +1,24 @@
-# License Proposal (Release Candidate Notice)
+# License Proposal
 
-**Current Status**: **LICENSE HOLD ACTIVE (`0.1.0rc1`)**
+The private Veyra 0.1.0rc2 candidate remains on license hold. The root omits an operative
+license and its wheel omits a license declaration. This proposal records a configuration for
+the owner to approve before public distribution.
 
-Consistent with the upstream release governance hold, this release candidate does **not**
-yet include a binding root `LICENSE` file or a `license` metadata key in the root
-`pyproject.toml`. Do not treat the absence of a root `LICENSE` file as public-domain
-dedication; final public open-source licensing requires explicit maintainer ratification.
+1. Confirm rights to license the Veyra-owned and migrated code by source revision, including
+   any contributor terms. Confirm the holder and intended scope for Memory Graph and any
+   identified MIT-derived material. Record the approved scope with the source mapping.
+2. For the approved Apache-2.0 scope, add the official license text and identify the covered
+   code and any exclusions. Preserve original notices and include any applicable upstream
+   NOTICE attribution. Retain the MIT terms and approved copyright information for Memory
+   Graph and any other code whose origin requires them.
+3. Set the root and scoped package SPDX expressions and `project.license-files` for files
+   distributed with each package, using a PEP 639-capable backend. Packages with mixed terms
+   need expressions and notice files that reflect their actual contents. Preserve the
+   existing Memory Graph MIT declaration until that package's approval and notice update.
+4. Rebuild every wheel and source distribution. Compare its `License-Expression`,
+   `License-File` and included notice contents to the approved source mapping. Update the
+   private-preview wording and rerun the license, publication hygiene and cross-platform
+   gates before making the repository public.
 
-## Proposed License Configuration
-
-When approved by the repository owner to transition from private Release Candidate to
-Public open source:
-
-1. **Primary Root License**: Adopt **Apache License, Version 2.0 (`Apache-2.0`)** at the
-   repository root and set `license = "Apache-2.0"` in `pyproject.toml` (and matching package
-   manifests).
-2. **Rationale**:
-   - Explicitly covers patent grants alongside source redistribution, fitting harness engines,
-     protocol specs (`ZR-ABI/0.5`), and reproducible evaluation tools.
-   - Fully compatible with existing MIT-licensed dependencies (`pydantic`, `jsonschema`) and
-     `packages/memory-graph`'s declared `MIT` metadata.
-3. **Subpackage Preservation**: Retain `packages/memory-graph`'s `MIT` license declaration
-   explicitly and document all attributions in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-
-See [docs/provenance/LICENSE-REVIEW.md](docs/provenance/LICENSE-REVIEW.md) for the full
-per-package inventory audited on `2026-12-05`.
+See the [source and wheel review](docs/provenance/LICENSE-REVIEW.md), [third-party and historical
+attributions](THIRD-PARTY-NOTICES.md), and [PyPA license metadata specification](https://packaging.python.org/en/latest/specifications/core-metadata/#license-expression).

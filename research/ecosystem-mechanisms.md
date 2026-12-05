@@ -1,8 +1,7 @@
 # Ecosystem Mechanism Case Studies (`aider`, `software-agent-sdk`, `langgraph`)
 
-> Adapted from `supplementary/analysis.md`. Based on static inspection of pinned
-> upstream commits during the October 2026 research cycle. Illustrates specific subsystem
-> patterns and authority boundaries adopted or bounded in Veyra.
+> Adapted from October 2026 research notes. See the [provenance check](../THIRD-PARTY-NOTICES.md)
+> for sampled public source revisions.
 
 ## 1. Repository Maps (`Aider-AI/aider`)
 - **Pattern**: File-reference graph ranking under tight token budgets with hash-keyed AST
@@ -14,8 +13,8 @@
   provider-measured usage.
 
 ## 2. Authoritative Append Log vs. Incremental View Projection (`OpenHands/software-agent-sdk`)
-- **Pattern**: Converging event writes (`append_event`) cleanly while offering an
-  independent, rebuildable incremental view tail (`EventView`).
+- **Pattern**. An append-oriented event store supports rebuilding projections from durable
+  events. [Sample event store](https://github.com/OpenHands/software-agent-sdk/blob/1532bf1ec19b85c368b13560b9fe15ec8dbf4a08/openhands-sdk/openhands/sdk/conversation/event_store.py)
 - **Relevance to Veyra**: Veyra enforces strict separation between durable ledger writers
   (Core `DurableAuthorityStore` / `StateStore` and Runtime `events.jsonl`) and display
   projections (`desktop/projections_v2.py`, `timeline.py`). Cached UI projections can be

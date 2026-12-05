@@ -1,38 +1,28 @@
 # Third-Party Notices and Historical Attribution
 
-## Historical Provenance
+Veyra derives from Veritas and Zonghe research archived on 2026-12-02. The package-by-package
+source revisions and the intentionally withheld data are recorded in the
+[asset migration record](docs/provenance/ASSET-MIGRATION-RECORD.md). Existing compatibility
+namespaces and wire protocol identities are preserved.
 
-**Veyra** (`0.1.0rc1`) derives from the internal **Veritas** and **Zonghe** research
-architecture (`Matt9x/zonghe-veritas-archive`, archive snapshot `2026-12-02`). Internal package
-namespaces (`veritas`, `zonghe_runtime`, `veritasbench`, `veritas_memory_graph`,
-`veritas_retrieval_policy`, `veritas_skillforge`, `toolbridge`, `zonghe_model_cache`) and
-authoritative protocol contracts (`ZR-ABI/0.5`, canonical `zonghe-model-request/1`) are
-preserved deliberately for deterministic compatibility.
+## Included material and dependency scope
 
-## Subpackage Licensing Declarations
+Memory Graph carries inherited MIT metadata and the migration notice. The historical
+public `Matt9x/veritas-agent` release carries an MIT license. The proposed Apache-2.0
+scope and remaining rights-holder confirmations are documented in the
+[license and copyright review](docs/provenance/LICENSE-REVIEW.md).
 
-- `packages/memory-graph` (`veritas-memory-graph`): Declares **`MIT`** license metadata in
-  `packages/memory-graph/pyproject.toml`.
-- All other migrated packages and the root `veyra-harness` distribution are released under
-  this candidate's root license hold pending final owner license ratification (proposed:
-  `Apache-2.0`; see [LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md)).
+The reviewed Python distribution manifests install Pydantic and jsonschema with their
+transitive dependencies. Pillow is an optional Runtime extra. Pytest and Ruff support
+development. These Python distributions are resolved externally by the installer.
+Their license files and metadata are maintained in their own distributions.
+[Pydantic](https://github.com/pydantic/pydantic) · [jsonschema](https://github.com/python-jsonschema/jsonschema) · [Pillow](https://github.com/python-pillow/Pillow) · [pytest](https://github.com/pytest-dev/pytest) · [Ruff](https://github.com/astral-sh/ruff)
 
-## Runtime and Development Dependencies
+## Comparative research references
 
-Veyra bundles **zero third-party runtime source files**. External Python packages declared
-as package dependencies are:
-
-- `pydantic` (>=2.0,<3.0) — MIT License
-- `jsonschema` (>=4.20) — MIT License
-- `pytest` (>=8.0, development/test only) — MIT License
-- `ruff` (>=0.6, lint/style only) — MIT License
-- `Pillow` (>=10.0, optional vision extra in `veyra-runtime`) — HPND License
-- Python Standard Library (PSF License Agreement)
-
-## Comparative Research Citations
-
-Documents under `research/` cite public architectural concepts and commit-pinned static code
-observations from open-source agent harnesses (`pi`, `opencode`, `Codex CLI`, `DeepSeek Harness`,
-`ZCode`, `OpenClaw`, `Hermes Agent`, `Kimi Code`, `MiMo Code`, `aider`, `software-agent-sdk`,
-`langgraph`) and public TypeScript declarations for `Claude Code`. No upstream third-party
-application source trees are redistributed inside Veyra.
+The historical comparison notes under `research/` summarize third-party design choices.
+The adapted reports contain no fenced upstream code blocks. Their precise historical
+upstream revisions are unavailable. The following commit-pinned files were sampled in a
+later provenance spot check. The check found no verbatim overlap at the sampled source
+locations. This sampling scope is separate from the owner rights confirmation for migrated
+Veyra code. [Aider repo map](https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/aider/repomap.py) · [OpenHands event store](https://github.com/OpenHands/software-agent-sdk/blob/1532bf1ec19b85c368b13560b9fe15ec8dbf4a08/openhands-sdk/openhands/sdk/conversation/event_store.py) · [LangGraph checkpoint](https://github.com/langchain-ai/langgraph/blob/1947e3b58703d9a1f62db6a29af3376c44ad0c25/libs/checkpoint/langgraph/checkpoint/base/__init__.py)

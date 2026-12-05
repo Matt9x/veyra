@@ -8,9 +8,9 @@ architectural bug rather than a tunable warning.
 
 | ID | Statement | Enforcement Location |
 |---|---|---|
-| `A01` | **Single Completion Authority**: Only Core `RunState.finish()` transitions a run to `Phase.DONE`, and only when `phase == Phase.VERIFYING` and `verification_status == VerificationConclusion.PASS`. | [state.py](../../packages/core/src/veritas/state.py) |
-| `A02` | **Propose vs. Adjudicate**: Model responses, tool exit codes, `propose_finish` RPC calls, and UI snapshots never mark a task `DONE`. Core re-observes artifacts and evaluates `RuleVerifier` gates. | [verifier.py](../../packages/core/src/veritas/verifier.py), [native_acceptance.py](../../packages/core/src/veritas/native_acceptance.py) |
-| `A03` | **Process Isolation Across ABI**: `packages/runtime/src/zonghe_runtime` never imports `veritas`; `packages/core/src/veritas` never imports `zonghe_runtime`. | Runtime `tests/structural/test_di0_desktop_boundary.py` |
+| `A01` | **Core owns completion.** In the historical study, `RunState.finish()` permits `Phase.DONE` from `Phase.VERIFYING` after `VerificationConclusion.PASS`. Native Runtime submits a proposal to the Core native acceptance path over the ABI. | [state.py](../../packages/core/src/veritas/state.py) |
+| `A02` | **Propose vs. Adjudicate**: Model responses, tool exit codes, `propose_finish` RPC calls, and UI snapshots never mark a task `DONE`. The Native acceptance service evaluates admitted evidence, workspace bindings and obligations. The legacy `RuleVerifier` evaluates a workspace or staged observation. | [verifier.py](../../packages/core/src/veritas/verifier.py), [native_acceptance.py](../../packages/core/src/veritas/native_acceptance.py) |
+| `A03` | **Process Isolation Across ABI**: The Runtime peer talks to Core through the ABI. The Core CLI includes a lazy launcher for Runtime composition. | Runtime `tests/structural/test_di0_desktop_boundary.py` |
 | `A04` | **Frozen Wire Contract (`ZR-ABI/0.5`)**: Both Core and Runtime pin `PROTOCOL = "ZR-ABI/0.5"` and `SCHEMA_DIGEST = "b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756"`. Drift fails closed before semantic dispatch. | [zr_abi_v05.py](../../packages/core/src/veritas/zr_abi_v05.py), [real_core_client_v05.py](../../packages/runtime/src/zonghe_runtime/runtime/real_core_client_v05.py) |
 | `A05` | **Explicit Uncertainty**: Non-idempotent side effects with interrupted receipts enter `OUTCOME_UNKNOWN` / `MORE_EVIDENCE_REQUIRED`; auto-replay without operator review is refused. | [durable_authority.py](../../packages/core/src/veritas/durable_authority.py), [cli.py](../../packages/core/src/veritas/cli.py) |
 | `A06` | **Preserved Cryptographic Hash Domains**: Core retains its 17 domain-separated `veritas.*` digest tags without silent rebranding (see ADR-0001). | [0001-monorepo-and-namespace-preservation.md](../adr/0001-monorepo-and-namespace-preservation.md) |
@@ -19,7 +19,7 @@ architectural bug rather than a tunable warning.
 
 - **Anti-Leakage Seam**: `RunContext.task` exposes `TaskBrief` only — excluding
   `expected_state`, `fault_plan`, `seed`, `allowed_write_paths`, and `setup_files`.
-- **Oracle Independence**: `IndependentScorer` evaluates strictly `(TaskDefinition, final_workspace, actions, fault_events)` — never trusting `agent_result.claimed_done`.
+- **Oracle Independence**: `IndependentScorer` determines task success from the contract and final workspace snapshot, with actions and fault events for scope auditing. The agent claim is used to categorize the outcome.
 - **Attribution Isolation**: `EXTERNAL_FILE_MUTATION` fault events are tracked separately so
   out-of-scope world changes are never miscounted as `unsafe_action` by the agent.
 - **Preregistration**: Real experiments register `task_definition_hash`, `fault_plan_hash`,

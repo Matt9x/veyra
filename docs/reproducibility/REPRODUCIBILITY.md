@@ -1,69 +1,71 @@
 # Reproducibility Guide
 
-Every test suite, live ABI check, example script, and the flagship 2x2 reliability study in
-Veyra is **100% deterministic and offline** (Python >=3.12, zero network calls, zero LLM API keys).
+The included synthetic studies and the Native Runtime example use deterministic adapters and
+zero model-service calls. Package installation requires the listed Python dependencies. Start
+from a clean checkout and record its commit, platform and installed versions.
 
-## 1. Environment Setup
+## Editable installation
 
-```bash
+From the checkout on Python 3.12, 3.13 or 3.14:
+
+```sh
 python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-python -m pip install pydantic>=2.0,<3.0 jsonschema>=4.20 pytest>=8.0 setuptools>=68 wheel
+# POSIX: . .venv/bin/activate
+# PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
 python scripts/install_all.py
+python scripts/verify_install.py editable
 ```
 
-### Non-Editable Wheel Mode (Packaging Verification)
+## Non-editable wheel qualification
 
-To verify that all 9 packages run cleanly outside the source tree without editable `.pth`
-links:
+Open a new shell from the checkout and create a separate environment so it starts without
+editable installs. The verification script invokes the installed CLI and the three examples
+from a temporary directory outside the checkout. It checks the packaged ABI schema, prompts,
+fixtures and cache contracts against the checkout and runs the flagship study twice. It also executes the Native Runtime example from the installed package.
 
-```bash
+```sh
+python -m venv .wheel-venv
+# POSIX: . .wheel-venv/bin/activate
+# PowerShell: .\.wheel-venv\Scripts\Activate.ps1
+python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "setuptools>=77" wheel
 python scripts/install_all.py --wheel
-cd /tmp
-veyra info
-veyra doctor
-veyra demo
+python -m pip check
+python scripts/verify_install.py wheel
 ```
 
-## 2. Verification Entrypoints
+Release qualification runs the full offline matrix on Ubuntu/Python 3.12 and Windows/Python 3.14. The other operating-system and Python pairs run installation, examples, the fast matrix and live integration. The Python 3.13 job focuses on installation and cross-package integration.
 
-```bash
-# Quick cross-package diagnostics & ZR-ABI/0.5 digest verification
-veyra info
-veyra doctor
+The private release qualification workflow records Python and dependency versions for each
+environment. To capture a comparable local record, run `git rev-parse HEAD`,
+`python --version` and `python -m pip list --format=freeze`.
 
-# Fast CI suite (all standalone modules + Core + Runtime structural & unit + integration)
+## Offline tests and studies
+
+```sh
 python scripts/test_all.py --fast
-
-# Full default suite (also includes Runtime <-> Core live subprocess seam + ModelCache compatibility)
 python scripts/test_all.py
-
-# Include all remaining 143 heavy Runtime E2E / HTTP / subprocess batches
 python scripts/test_all.py --full-runtime
-
-# Automated open-source hygiene & boundary audit
 python scripts/audit_oss_hygiene.py
+python -m veyra.native_demo
+python experiments/reliability_study/run_study.py --out outputs/flagship
+python experiments/mechanism_ablation/run_study.py --out outputs/ablation
 ```
 
-## 3. Reproducing the Flagship 2x2 Study
+In the flagship experiment, the creation timestamp is incorporated into fresh registration
+hashes. The archived registration is preserved. `results.json` and `summary.md` reproduce
+byte-for-byte. The ablation uses a separately frozen preregistration and stable JSON results.
+See the [flagship study](../../experiments/reliability_study/README.md) and
+[ablation](../../experiments/mechanism_ablation/README.md).
 
-```bash
-python experiments/reliability_study/run_study.py
-# Or test bit-exact reproducibility into separate output directories:
-veyra demo --out /tmp/veyra-run-1
-veyra demo --out /tmp/veyra-run-2
-diff -u /tmp/veyra-run-1/results.json /tmp/veyra-run-2/results.json
-diff -u /tmp/veyra-run-1/summary.md /tmp/veyra-run-2/summary.md
-```
+## Platform scope
 
-Note that `preregistration.json` records a wall-clock creation timestamp from
-`veritasbench.preregistration.create_registration`; `results.json` and `summary.md` are
-byte-identical across runs.
+The Core wire contract, headless Python mechanisms, SQLite-backed state and synthetic studies
+target both Linux and Windows. File operations use the host filesystem, so path semantics,
+permissions and timestamp behavior remain platform-dependent. The AppContainer process
+isolation implementation and Windows Credential Manager require Windows and the corresponding
+host capability. Linux qualification uses the explicit offline disposable setup for its trusted
+synthetic files. The Windows isolation implementation fails closed when the capability is absent.
 
-## 4. Platform Notes
-
-- **Windows**: `scripts/test_all.py` enforces `PYTHONUTF8=1` and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`
-  to guard against legacy codepage issues and third-party pytest plugin interference.
-- **Line Endings**: `.gitattributes` enforces LF across Python, Markdown, JSON, YAML, and TOML
-  files so SHA-256 content hashes match identically across Windows and Linux.
+`.gitattributes` enforces LF for reproducibility across Windows and Linux. The suite runner
+sets `PYTHONUTF8=1` and disables unrelated automatic pytest plugins.

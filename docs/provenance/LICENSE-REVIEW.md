@@ -1,31 +1,39 @@
-# License & Copyright Review
+# License and Copyright Review
 
-## 1. Current Repository State (License Hold Active)
+The private Veyra 0.1.0rc2 candidate is on license hold. The source tree has no binding root
+`LICENSE` file. The root wheel explicitly excludes this proposal from its license files.
 
-Per owner governance carried over from `project-0035-zonghe-release`:
+## Package declarations
 
-- **No root `LICENSE` file** is present in the `0.1.0rc1` release candidate.
-- **Root `pyproject.toml` omits a `license` field** so no package wheel asserts an unratified root license claim.
-- `scripts/audit_oss_hygiene.py` actively checks that neither a root `LICENSE*` file nor a root `pyproject.toml` `license` field is added prematurely before explicit owner ratification.
+| Distribution | Current declaration | In-tree license material |
+|---|---|---|
+| `veyra-harness` | Pending owner approval | Proposal only |
+| `veyra-core` | Pending owner approval | No license file |
+| `veyra-runtime` | Pending owner approval | No license file |
+| `veritasbench` | Pending owner approval | No license file |
+| `veritas-memory-graph` | MIT metadata | `NOTICE.md` with source revision; no MIT text or holder line |
+| `veritas-retrieval-policy` | Pending owner approval | No license file |
+| `veritas-skillforge` | Pending owner approval | No license file |
+| `veritas-toolbridge` | Pending owner approval | No license file |
+| `zonghe-model-cache` | Pending owner approval | No license file |
 
-## 2. Per-Package Audited Declarations
+## Source checks and open decisions
 
-Inspected directly across all nine `pyproject.toml` manifests:
+- The private archive `Matt9x/zonghe-veritas-archive` remained archived at
+  `0fe455290a18a3e913ad2fb5c5838494e47118f5`. The migration record maps the candidate's
+  packages to their source heads and documents omitted private payloads. Git authorship and
+  source mapping establish provenance. The owner must confirm licensing authority and any
+  contributor terms. [Asset migration record](ASSET-MIGRATION-RECORD.md)
+- The archived Memory Graph revision `fb544027ce65a123999f6dd1ec037e562912ddf9` declares
+  MIT in metadata. No full license text or copyright holder line was found in that source
+  tree. The repository-specific notice describes the declared metadata. Confirm the
+  correct rights holder before adding the MIT notice and text. [Memory Graph notice](../../packages/memory-graph/NOTICE.md)
+- The historical public `Matt9x/veritas-agent` tree at
+  `ca6274284c6bd7a4e7f7199deffdc5c1f640bcc5` carries an MIT license. Its Git blob IDs have
+  no exact matches in the candidate baseline. Modified derivatives can escape exact-blob
+  comparison. Preserve the original MIT notice wherever the owner confirms a derivative
+  was migrated. [Historical source tree](https://github.com/Matt9x/veritas-agent/tree/ca6274284c6bd7a4e7f7199deffdc5c1f640bcc5)
+- Comparative reports are adapted prose. The sampled upstream revisions and remaining
+  historical citation limitations are recorded in the [third-party notices](../../THIRD-PARTY-NOTICES.md).
 
-| Package Directory | Distribution | Declared `license` Metadata | Physical `LICENSE` File in Package |
-|---|---|---|---|
-| `.` | `veyra-harness` | None (held pending review) | None |
-| `packages/core` | `veyra-core` | None | None |
-| `packages/runtime` | `veyra-runtime` | None | None |
-| `packages/benchmark` | `veritasbench` | None | None |
-| `packages/memory-graph` | `veritas-memory-graph` | `MIT` (`license = {text = "MIT"}`) | None |
-| `packages/retrieval-policy` | `veritas-retrieval-policy` | None | None |
-| `packages/skillforge` | `veritas-skillforge` | None | None |
-| `packages/toolbridge` | `veritas-toolbridge` | None | None |
-| `packages/model-cache` | `zonghe-model-cache` | None | None |
-
-## 3. Proposed Open-Source Licensing ([LICENSE-PROPOSAL.md](../../LICENSE-PROPOSAL.md))
-
-1. **Primary Repository License (Proposed)**: **Apache License 2.0 (`Apache-2.0`)** — provides explicit patent grants alongside clean permissive reuse for benchmark harnesses and enterprise researchers.
-2. **Subpackage Attribution Preservation**: Retain `packages/memory-graph` under its declared **MIT** license (`MIT` metadata in `packages/memory-graph/pyproject.toml`), documented in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md).
-3. **Runtime Dependency Posture**: Veyra core runtime dependencies across the entire monorepo are Python stdlib plus `pydantic` (MIT) and `jsonschema` (MIT), with `pytest` (MIT) and `ruff` (MIT) for development. No copyleft runtime dependencies exist.
+The release configuration and wheel metadata checks are in the [license proposal](../../LICENSE-PROPOSAL.md).

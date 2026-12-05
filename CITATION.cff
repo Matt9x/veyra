@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use Veyra in academic or engineering research, please cite this software."
 title: "Veyra: A Research Harness for Verifiable Autonomous Agents"
 type: software
-version: "0.1.0rc1"
+version: "0.1.0rc2"
 date-released: "2026-12-05"
 authors:
   - name: "Veyra Maintainers (Matt9x)"

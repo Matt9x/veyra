@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
+import re
 import sys
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
+
+from run_runtime_tests import MODES, RUNTIME_CWD, runtime_batches
+from qualification_process import run_test_process
 
 
 @dataclass(frozen=True)
@@ -30,7 +33,7 @@ SUITES: tuple[SuiteSpec, ...] = (
     SuiteSpec(
         name="memory-graph:pytest",
         cwd="packages/memory-graph",
-        cmd=(sys.executable, "-m", "pytest", "-q"),
+        cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no"),
     ),
     SuiteSpec(
         name="memory-graph:benchmarks",
@@ -45,147 +48,124 @@ SUITES: tuple[SuiteSpec, ...] = (
     SuiteSpec(
         name="retrieval-policy:pytest",
         cwd="packages/retrieval-policy",
-        cmd=(sys.executable, "-m", "pytest", "-q"),
+        cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no"),
     ),
     SuiteSpec(
         name="skillforge:pytest",
         cwd="packages/skillforge",
-        cmd=(sys.executable, "-m", "pytest", "-q"),
+        cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no"),
     ),
     SuiteSpec(
         name="toolbridge:pytest",
         cwd="packages/toolbridge",
-        cmd=(sys.executable, "-m", "pytest", "-q"),
+        cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no"),
         timeout_s=240,
     ),
     SuiteSpec(
         name="model-cache:pytest",
         cwd="packages/model-cache",
-        cmd=(sys.executable, "-m", "pytest", "-q"),
+        cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no"),
         timeout_s=240,
         fast_skip=True,
     ),
     SuiteSpec(
         name="benchmark:pytest",
         cwd="packages/benchmark",
-        cmd=(sys.executable, "-m", "pytest", "-q"),
+        cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no"),
     ),
     SuiteSpec(
         name="core:pytest",
         cwd="packages/core",
-        cmd=(sys.executable, "-m", "pytest", "-q"),
+        cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no"),
         timeout_s=600,
-    ),
-    SuiteSpec(
-        name="runtime:structural",
-        cwd="packages/runtime",
-        cmd=(sys.executable, "../../scripts/run_runtime_tests.py", "--mode", "structural"),
-        timeout_s=180,
-    ),
-    SuiteSpec(
-        name="runtime:unit",
-        cwd="packages/runtime",
-        cmd=(sys.executable, "../../scripts/run_runtime_tests.py", "--mode", "unit"),
-        timeout_s=300,
-    ),
-    SuiteSpec(
-        name="runtime:core-abi",
-        cwd="packages/runtime",
-        cmd=(sys.executable, "../../scripts/run_runtime_tests.py", "--mode", "core-abi"),
-        timeout_s=720,
-        fast_skip=True,
     ),
     SuiteSpec(
         name="integration:pytest",
         cwd=".",
-        cmd=(sys.executable, "-m", "pytest", "-q", "tests/integration"),
+        cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no", "tests/integration"),
         timeout_s=180,
     ),
 )
 
-FULL_RUNTIME_SUITE = SuiteSpec(
-    name="runtime:full-extra",
-    cwd="packages/runtime",
-    cmd=(sys.executable, "../../scripts/run_runtime_tests.py", "--mode", "full-extra"),
-    timeout_s=1800,
-    fast_skip=True,
-)
+TIMEOUTS = {"structural": 180, "unit": 300, "core-abi": 720, "full-extra": 420}
+PYTEST_COUNT = re.compile(r"(\d+) (passed|failed|skipped|deselected|xfailed|xpassed|errors?)")
+
+
+def runtime_specs(root: Path, full_runtime: bool) -> list[SuiteSpec]:
+    runtime = root / RUNTIME_CWD
+    modes = MODES if full_runtime else MODES[:-1]
+    return [
+        SuiteSpec(
+            name=name,
+            cwd=RUNTIME_CWD,
+            cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no", *files),
+            timeout_s=TIMEOUTS[mode],
+            fast_skip=mode in {"core-abi", "full-extra"},
+        )
+        for mode in modes
+        for name, files in runtime_batches(runtime, mode)
+    ]
 
 
 def repo_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
-def run_suite(spec: SuiteSpec, root: Path) -> dict:
+def run_suite(spec: SuiteSpec, root: Path, log_dir: Path | None) -> dict:
     cwd = (root / spec.cwd).resolve()
     env = os.environ.copy()
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     env["PYTHONUTF8"] = "1"
     env.pop("PYTHONPATH", None)
+    env.pop("PYTEST_ADDOPTS", None)
 
     started = time.monotonic()
-    if not cwd.is_dir():
-        return {
-            "name": spec.name,
-            "cwd": spec.cwd,
-            "status": "SKIP_MISSING_DIR",
-            "returncode": 0,
-            "duration_s": 0.0,
-            "summary": "directory not yet populated",
-        }
-
-    # Check if there are any test files for pytest suites before invoking pytest
-    if spec.cmd[1:3] == ("-m", "pytest"):
-        test_target = cwd / "tests"
-        if spec.name == "integration:pytest":
-            test_target = root / "tests" / "integration"
-        if not test_target.is_dir() or not any(test_target.rglob("test_*.py")):
-            return {
-                "name": spec.name,
-                "cwd": spec.cwd,
-                "status": "SKIP_EMPTY",
-                "returncode": 0,
-                "duration_s": 0.0,
-                "summary": "no tests present",
-            }
-
     try:
-        proc = subprocess.run(
-            list(spec.cmd),
-            cwd=str(cwd),
-            env=env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=spec.timeout_s,
-        )
-    except subprocess.TimeoutExpired:
-        elapsed = round(time.monotonic() - started, 2)
-        return {
-            "name": spec.name,
-            "cwd": spec.cwd,
-            "status": "TIMEOUT",
-            "returncode": 124,
-            "duration_s": elapsed,
-            "summary": f"timed out after {spec.timeout_s}s",
-        }
-
+        returncode, output = run_test_process(spec.cmd, cwd, env, spec.timeout_s)
+    except OSError as exc:
+        returncode, output = 1, str(exc)
     elapsed = round(time.monotonic() - started, 2)
-    output_lines = [line.strip() for line in (proc.stdout + "\n" + proc.stderr).splitlines() if line.strip()]
-    summary = output_lines[-1] if output_lines else ""
-    status = "PASS" if proc.returncode == 0 else "FAIL"
-    if proc.returncode != 0:
-        print(f"\n--- {spec.name} OUTPUT (rc={proc.returncode}) ---", flush=True)
-        for line in output_lines[-40:]:
-            print(line, flush=True)
+
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    counts = {}
+    if spec.cmd[1:3] == ("-m", "pytest"):
+        summary = next((line for line in reversed(lines) if PYTEST_COUNT.match(line.strip("= "))), "")
+        counts = {name.rstrip("s") if name == "errors" else name: int(count)
+                  for count, name in PYTEST_COUNT.findall(summary)}
+    else:
+        summary = lines[-1] if lines else ""
+        for line in lines:
+            match = re.fullmatch(r"Ran (\d+) tests? in .+s", line)
+            if match:
+                counts["unittest_ran"] = int(match.group(1))
+                break
+
+    if returncode == 124:
+        status = "TIMEOUT"
+        summary = f"timed out after {spec.timeout_s}s"
+    elif returncode:
+        status = "FAIL"
+    else:
+        status = "PASS"
+
+    if log_dir is not None:
+        log_file = log_dir / f"{spec.name.replace(':', '-')}.log"
+        log_file.write_text(output, encoding="utf-8")
+
+    if returncode:
+        print(f"\n--- {spec.name} OUTPUT (rc={returncode}) ---", flush=True)
+        if log_dir is None:
+            print(output, flush=True)
+        else:
+            print("\n".join(lines[-40:]), flush=True)
     return {
         "name": spec.name,
         "cwd": spec.cwd,
         "status": status,
-        "returncode": proc.returncode,
+        "returncode": returncode,
         "duration_s": elapsed,
         "summary": summary,
+        "counts": counts,
     }
 
 
@@ -195,26 +175,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--full-runtime", action="store_true", help="Also run all remaining Runtime subprocess contract batches.")
     parser.add_argument("--only", action="append", default=[], help="Filter suites by substring.")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional path to write JSON summary.")
+    parser.add_argument("--log-dir", type=Path, help="Keep combined output for every batch.")
     args = parser.parse_args(argv)
+    if args.fast and args.full_runtime:
+        parser.error("--fast and --full-runtime are mutually exclusive")
+    if args.log_dir is not None:
+        args.log_dir.mkdir(parents=True, exist_ok=True)
 
     root = repo_root()
     results = []
     any_failed = False
 
-    suites = list(SUITES)
-    if args.full_runtime:
-        suites.insert(-1, FULL_RUNTIME_SUITE)
+    suites = [*SUITES[:-1], *runtime_specs(root, args.full_runtime), SUITES[-1]]
 
     for spec in suites:
         if args.only and not any(tok in spec.name for tok in args.only):
             continue
         if args.fast and spec.fast_skip:
             continue
-        res = run_suite(spec, root)
+        res = run_suite(spec, root, args.log_dir)
         results.append(res)
         print(f"[{res['status']}] {res['name']} ({res['duration_s']}s) :: {res['summary']}", flush=True)
         if res["status"] in ("FAIL", "TIMEOUT"):
             any_failed = True
+
+    if not results:
+        parser.error("no test suite matched the requested filters")
 
     if args.json_out is not None:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)

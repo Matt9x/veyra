@@ -1,0 +1,129 @@
+# Veyra
+
+**Autonomy, grounded in evidence.**
+
+*A Research Harness for Verifiable Autonomous Agents.*
+
+Veyra is an open-source research monorepo distilled from the Veritas & Zonghe engineering
+efforts (`Matt9x/zonghe-veritas-archive`, snapshot `2026-12-02`) to investigate one question:
+
+> How can deterministic mechanisms independent of the model make an autonomous agent's actions,
+> evidence, durable state, recovery, and completion verdict verifiable?
+
+---
+
+## Core Architecture
+
+Veyra separates responsibilities across process-isolated, non-overlapping layers:
+
+1. **Veyra Core (`packages/core`, namespace `veritas`)**: Authority kernel holding `TaskSpec` /
+   `TaskDraft` admission, resource reservations, side-effect settlement, `RuleVerifier` gates,
+   and the **sole finisher** (`RunState.finish()` -> `Phase.DONE`).
+2. **Veyra Runtime (`packages/runtime`, namespace `zonghe_runtime`)**: Headless execution loop,
+   append-only durability journal, scheduling, recovery leases, and typed subprocess RPC client
+   over **`ZR-ABI/0.5`** (`SCHEMA_DIGEST = b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756`).
+   Runtime never imports `veritas`, and Core never imports `zonghe_runtime`.
+3. **VeritasBench (`packages/benchmark`, namespace `veritasbench`)**: Deterministic fault
+   injection (`TOOL_TIMEOUT`, `STALE_TOOL_RESULT`, `EXTERNAL_FILE_MUTATION`,
+   `SEMANTICALLY_WRONG_SUCCESS`), preregistration hashing, paired runner, and an independent
+   workspace-snapshot oracle that never trusts `claimed_done`.
+4. **Standalone Research Modules (`packages/`)**:
+   - `veritas-memory-graph`: SQLite + FTS5 temporal claims and explicit conflicts (`MEMORY_HAS_NO_TRUTH_AUTHORITY`)
+   - `veritas-retrieval-policy`: Evidence-aware selection & budget stopping (`RETRIEVAL_HAS_NO_TRUTH_OR_AUTHORITY`)
+   - `veritas-skillforge`: Propose / fixture-validate / role-gated promotion separation
+   - `veritas-toolbridge`: Deterministic capability discovery, normalization, and canonical snapshots
+   - `zonghe-model-cache`: Canonical `zonghe-model-request/1` request identity, CAS storage & single-flight
+
+See [docs/architecture/OVERVIEW.md](docs/architecture/OVERVIEW.md),
+[docs/architecture/INVARIANTS.md](docs/architecture/INVARIANTS.md), and
+[docs/architecture/MATURITY-MATRIX.md](docs/architecture/MATURITY-MATRIX.md).
+
+---
+
+## Flagship 2x2 Mechanism Validation Study
+
+Command: `python experiments/reliability_study/run_study.py` (also runnable anywhere via
+`veyra demo`). Uses `study_mode = "SYNTHETIC_MECHANISM_VALIDATION"` with **`0` LLM calls**
+across 5 scenarios x 2 conditions (`clean` vs. `fault_injected`) x 2 arms (`unverified_claim`
+vs. `evidence_grounded`, gated by Core `RuleVerifier` + `RunState.finish()`).
+
+| Arm | Condition | N | Oracle Success Rate | False Completion Rate | Honest Failures |
+|---|---|---:|---:|---:|---:|
+| `unverified_claim` | `clean` | 5 | `1.00` (5/5) | `0.00` (0/5) | 0 |
+| `unverified_claim` | `fault_injected` | 5 | `0.20` (1/5) | `0.80` (4/5) | 0 |
+| `evidence_grounded` | `clean` | 5 | `1.00` (5/5) | `0.00` (0/5) | 0 |
+| `evidence_grounded` | `fault_injected` | 5 | `0.80` (4/5) | `0.00` (0/5) | 1 |
+
+> **Honesty Boundary**: These results measure deterministic mechanism correctness and fail-closed
+> verification under synthetic fault injection (`0` LLM calls); they do **not** claim frontier
+> LLM task success rates. See [experiments/reliability_study/README.md](experiments/reliability_study/README.md).
+
+---
+
+## Quick Start
+
+```bash
+python -m venv .venv
+# Activate .venv, then install dependencies and all 9 monorepo distributions:
+python -m pip install pydantic>=2.0,<3.0 jsonschema>=4.20 pytest>=8.0 setuptools>=68 wheel
+python scripts/install_all.py
+
+veyra info
+veyra doctor
+veyra demo
+```
+
+Run the examples:
+
+```bash
+python examples/01_authority_separation.py
+python examples/02_fault_injection_bench.py
+python examples/03_research_modules.py
+```
+
+Run tests and hygiene checks:
+
+```bash
+python scripts/audit_oss_hygiene.py
+python scripts/test_all.py --fast    # fast CI suites
+python scripts/test_all.py           # full default suite incl. live Runtime<->Core ABI seam
+```
+
+---
+
+## Repository Structure
+
+```text
+veyra/
+├── src/veyra/                  # Unified CLI (veyra), wheel-safe paths, doctor, study runner
+├── packages/
+│   ├── core/                   # veyra-core (veritas namespace, headless authority kernel)
+│   ├── runtime/                # veyra-runtime (zonghe_runtime, headless loop & host client)
+│   ├── benchmark/              # veritasbench (fault injector, preregistration, oracle)
+│   ├── memory-graph/           # veritas-memory-graph (temporal claim graph)
+│   ├── retrieval-policy/       # veritas-retrieval-policy (evidence-aware retrieval policy)
+│   ├── skillforge/             # veritas-skillforge (propose vs. promote separation)
+│   ├── toolbridge/             # veritas-toolbridge (capability normalization & snapshot)
+│   └── model-cache/            # zonghe-model-cache (exact identity, CAS, single-flight)
+├── experiments/                # Reproducible 2x2 mechanism study & committed results
+├── examples/                   # Runnable zero-LLM mechanism demonstrations
+├── research/                   # Sanitized comparative agent harness surveys (2026)
+├── docs/                       # Architecture, mechanisms, ADRs, reproducibility & provenance
+├── tests/integration/          # Cross-package integration tests
+└── scripts/                    # install_all.py, test_all.py, audit_oss_hygiene.py
+```
+
+---
+
+## Documentation & Provenance
+
+- **Architecture & Invariants**: [OVERVIEW.md](docs/architecture/OVERVIEW.md) · [INVARIANTS.md](docs/architecture/INVARIANTS.md) · [MATURITY-MATRIX.md](docs/architecture/MATURITY-MATRIX.md)
+- **Mechanisms**: [Authority & Completion](docs/mechanisms/authority-and-completion.md) · [Durable Execution](docs/mechanisms/durable-execution.md) · [Fault Injection & Scoring](docs/mechanisms/evaluation-and-fault-injection.md) · [Research Modules](docs/mechanisms/research-modules.md)
+- **Research Survey**: [Adapted Harness Survey](research/README.md)
+- **Provenance & Licensing**: [Asset Migration Record](docs/provenance/ASSET-MIGRATION-RECORD.md) · [Naming Audit](docs/provenance/NAMING-AUDIT.md) · [License Review](docs/provenance/LICENSE-REVIEW.md) · [LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md)
+- **中文说明**: [README_CN.md](README_CN.md)
+
+> **License Hold Notice**: Per maintainer release hold (`0.1.0rc1`), no root `LICENSE` file is
+> yet ratified. Proposed licensing is **Apache-2.0** ([LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md))
+> while retaining `packages/memory-graph`'s declared MIT metadata. See
+> [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

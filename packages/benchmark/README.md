@@ -166,6 +166,7 @@ Metric definitions are frozen research semantics — see
   (verified by a dependency scan in the test suite and an AST import audit).
 - The parent `Documents\Codex` folder is a separate governance repository and
   is not this project's authority.
-- See [AGENTS.md](AGENTS.md) for project rules, [ARCHITECTURE.md](ARCHITECTURE.md)
+- Historical working rules for standalone development (`AGENTS.md`, unmigrated
+  governance file); see [ARCHITECTURE.md](ARCHITECTURE.md)
   for design, [INTEGRATION-CONTRACT.md](INTEGRATION-CONTRACT.md) for the future
   real-agent adapter seam and the offline run importer.

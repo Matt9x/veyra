@@ -63,4 +63,4 @@ tests/                    behavioral proofs incl. the 20-item acceptance gate
 
 Docs: [ARCHITECTURE.md](ARCHITECTURE.md) · [SKILL-SEMANTICS.md](SKILL-SEMANTICS.md) ·
 [PROMOTION-CONTRACT.md](PROMOTION-CONTRACT.md) · [INTEGRATION-CONTRACT.md](INTEGRATION-CONTRACT.md) ·
-[AGENTS.md](AGENTS.md) · [PLAN.md](PLAN.md)
+`AGENTS.md` (unmigrated package rules) · [PLAN.md](PLAN.md)

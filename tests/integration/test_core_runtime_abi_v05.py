@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 
+import pytest
+from pydantic import ValidationError
+
 from veritas.owner_migration import workspace_identity
+from veritas.zr_abi_v05 import HostConfig, IsolatedCheckPolicy
 from veritas.zr_abi_v05 import PROTOCOL_VERSION as CORE_PROTOCOL
 from veritas.zr_abi_v05 import SCHEMA_DIGEST as CORE_SCHEMA_DIGEST
 from veyra.paths import resolve_core_root
@@ -54,6 +61,25 @@ def test_core_and_runtime_abi_v05_handshake_and_authority(tmp_path: Path) -> Non
         "lease_expires_at": "2999-01-01T00:00:00Z",
         "tool_effects": {"read_file": "PURE_READ"},
     }
+    assert HostConfig.model_validate(host_cfg).isolated_check is None
+    policy = {
+        "version": 1,
+        "interpreter_path": sys.executable,
+        "interpreter_sha256": "a" * 64,
+        "staging_root": str(tmp_path / "staging"),
+    }
+    with_policy = {**host_cfg, "isolated_check": policy}
+    parsed = HostConfig.model_validate(with_policy)
+    assert parsed.isolated_check == IsolatedCheckPolicy.model_validate(policy)
+    assert HostConfig.model_validate_json(parsed.model_dump_json()).isolated_check == (
+        parsed.isolated_check
+    )
+    assert "IsolatedCheckPolicy" in HostConfig.model_json_schema()["$defs"]
+    with pytest.raises(ValidationError, match="ISOLATION_POLICY_VERSION_REQUIRED"):
+        HostConfig.model_validate({**host_cfg, "isolated_check": {**policy, "version": True}})
+    with pytest.raises(ValidationError, match="extra_forbidden"):
+        HostConfig.model_validate({**host_cfg, "isolated_check": {**policy, "extra": True}})
+
     host_path = tmp_path / "host.json"
     host_path.write_text(json.dumps(host_cfg), encoding="utf-8")
 
@@ -80,3 +106,20 @@ def test_core_and_runtime_abi_v05_handshake_and_authority(tmp_path: Path) -> Non
         assert owner.valid is True
     finally:
         client.close()
+
+
+def test_exported_wire_schema_matches_runtime_pin() -> None:
+    exported = json.loads(
+        subprocess.check_output(
+            [sys.executable, "-m", "veritas.zr_abi_v05", "--export-schema"],
+            encoding="utf-8",
+            timeout=30,
+        )
+    )
+    assert exported["protocol"] == RT_PROTOCOL
+    assert exported["schema_digest"] == RT_SCHEMA_DIGEST == FROZEN_DIGEST
+    schemas = {key: exported[key] for key in ("operations", "responses")}
+    canonical = json.dumps(schemas, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(canonical).hexdigest() == FROZEN_DIGEST
+    assert schemas["operations"]["open_run"]["additionalProperties"] is False
+    assert schemas["operations"]["open_run"]["properties"]["owner_epoch"]["type"] == "integer"

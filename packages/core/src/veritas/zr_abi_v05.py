@@ -155,6 +155,31 @@ class AutonomyPolicy(Wire):
         return self
 
 
+class IsolatedCheckPolicy(Wire):
+    """What Core will admit as an isolated check. Versioned: only version 1 is understood."""
+
+    version:Literal[1]
+    interpreter_path:StrictStr
+    interpreter_sha256:StrictStr=Field(pattern=r'^[a-f0-9]{64}$')
+    staging_root:StrictStr
+    writable_subdir:StrictStr='results'
+    max_timeout_s:StrictInt=Field(default=300,gt=0,le=3600)
+    @field_validator('version',mode='before')
+    @classmethod
+    def exact_version(cls,value):
+        if type(value) is not int or value!=1:raise ValueError('ISOLATION_POLICY_VERSION_REQUIRED')
+        return value
+    @model_validator(mode='after')
+    def absolute_paths(self):
+        from pathlib import Path as _Path
+        for field,value in (('interpreter_path',self.interpreter_path),('staging_root',self.staging_root)):
+            if not _Path(value).is_absolute():raise ValueError('ISOLATION_POLICY_PATH_REQUIRED')
+        if (self.writable_subdir!=self.writable_subdir.strip() or '/' in self.writable_subdir
+                or chr(92) in self.writable_subdir or self.writable_subdir in ('.','..')):
+            raise ValueError('ISOLATION_POLICY_SUBDIR_INVALID')
+        return self
+
+
 class HostConfig(Wire):
     task_id: StrictStr
     workspace_id: StrictStr
@@ -381,31 +406,6 @@ class Effect(Bound):
 
 class Finish(Bound):
     criterion_evidence_refs: dict[StrictStr,list[StrictStr]]
-
-
-class IsolatedCheckPolicy(Wire):
-    """What Core will admit as an isolated check. Versioned: only version 1 is understood."""
-
-    version:Literal[1]
-    interpreter_path:StrictStr
-    interpreter_sha256:StrictStr=Field(pattern=r'^[a-f0-9]{64}$')
-    staging_root:StrictStr
-    writable_subdir:StrictStr='results'
-    max_timeout_s:StrictInt=Field(default=300,gt=0,le=3600)
-    @field_validator('version',mode='before')
-    @classmethod
-    def exact_version(cls,value):
-        if type(value) is not int or value!=1:raise ValueError('ISOLATION_POLICY_VERSION_REQUIRED')
-        return value
-    @model_validator(mode='after')
-    def absolute_paths(self):
-        from pathlib import Path as _Path
-        for field,value in (('interpreter_path',self.interpreter_path),('staging_root',self.staging_root)):
-            if not _Path(value).is_absolute():raise ValueError('ISOLATION_POLICY_PATH_REQUIRED')
-        if (self.writable_subdir!=self.writable_subdir.strip() or '/' in self.writable_subdir
-                or chr(92) in self.writable_subdir or self.writable_subdir in ('.','..')):
-            raise ValueError('ISOLATION_POLICY_SUBDIR_INVALID')
-        return self
 
 
 class NativeIdem(Bound):

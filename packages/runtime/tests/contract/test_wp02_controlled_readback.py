@@ -22,6 +22,7 @@ from zonghe_runtime.runtime.tools import ToolInvocation
 
 @pytest.fixture(autouse=True)
 def forbid_external_effects(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3] / "core" / "tests"))
     def forbidden(*args, **kwargs):
         raise AssertionError("WP02 fixture forbids external processes/network")
     monkeypatch.setattr(subprocess, "Popen", forbidden)
@@ -64,7 +65,7 @@ def install_fixture_tree(monkeypatch, stdout, stderr=b""):
 def captured_command(tmp_path, monkeypatch, stdout, stderr=b"", max_output=65536):
     install_fixture_tree(monkeypatch, stdout, stderr)
     adapter = NativeCommandAdapter(workspace_root=tmp_path,
-        config=NativeCommandConfig(executables=(("python", sys.executable),),max_output_bytes=max_output))
+        config=NativeCommandConfig(executables=(("python", str(Path(sys.executable).resolve())),),max_output_bytes=max_output))
     arguments = ToolCallArgs(args={"argv": ["python", "-I"], "cwd": ".", "timeout_s": 1})
     outcome = adapter.invoke(ToolInvocation("fixture-attempt", "run_command", arguments.digest, arguments.args))
     attempt = SimpleNamespace(attempt_id="fixture-attempt",
@@ -192,7 +193,7 @@ def composed_session(tmp_path, monkeypatch, enabled=True, commands=False):
         run_home=tmp_path/"fixture-runtime-state",run_id=bound["run_id"],native_host_config=host,
         model=model,use_workspace_catalogue=True,allow_unsafe_workspace=True,
         artifacts=ArtifactStore(root=artifacts),
-        native_command_config=NativeCommandConfig(executables=(("python",sys.executable),),max_timeout_s=5) if commands else None,
+        native_command_config=NativeCommandConfig(executables=(("python",str(Path(sys.executable).resolve())),),max_timeout_s=5) if commands else None,
         model_request_bounds=ResourceBounds(requests=1,tool_calls=0,tokens=20,output_bytes=65536,wall_seconds=10),
         tool_call_bounds=ResourceBounds(requests=0,tool_calls=1,tokens=0,output_bytes=65536,wall_seconds=10))
     return peer,bound,artifacts,session

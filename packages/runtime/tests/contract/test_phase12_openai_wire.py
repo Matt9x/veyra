@@ -84,7 +84,7 @@ def peer(monkeypatch):
                 return
             self.send_response(status)
             for key, value in headers.items():
-                self.send_header(key, value)
+                self.send_header(key, value() if callable(value) else value)
             if not callable(body):
                 self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -318,8 +318,11 @@ def test_permanent_failures_do_not_retry_or_project_response_body(tmp_path, peer
 @pytest.mark.parametrize("retry_after", ["seconds", "date", "server"])
 def test_transient_attempt_is_reserved_and_settled_independently(tmp_path, peer, retry_after):
     status = 503 if retry_after == "server" else 429
-    delay = "" if status == 503 else "0.07" if retry_after == "seconds" else format_datetime(
-        datetime.now(timezone.utc) + timedelta(seconds=2), usegmt=True)
+    def retry_date():
+        # Compute the server date at response time, after Core/session startup.
+        return format_datetime(datetime.now(timezone.utc) + timedelta(seconds=2), usegmt=True)
+
+    delay = "" if status == 503 else "0.07" if retry_after == "seconds" else retry_date
     enqueue(peer, {"error": {"code": "rate_limit_exceeded"}}, status=status, headers={"rEtRy-AfTeR": delay})
     enqueue(peer, response([text_item("Retried")]))
     model = adapter(peer[0])

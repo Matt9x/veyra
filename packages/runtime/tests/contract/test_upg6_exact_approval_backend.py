@@ -13,8 +13,8 @@ from test_upg6_native_config import config_value, save_config
 from test_upg6_native_backend import wait_snapshot
 
 
-@pytest.mark.parametrize("decision", ["allow", "deny"])
-def test_exact_approval_is_queued_then_decided_by_owner_and_never_preexecutes(tmp_path, decision):
+@pytest.mark.parametrize("decision, drifted", [("allow", False), ("deny", False), ("allow", True)])
+def test_exact_approval_is_queued_then_decided_by_owner_and_never_preexecutes(tmp_path, decision, drifted):
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     note = workspace / "note.txt"
@@ -41,10 +41,16 @@ def test_exact_approval_is_queued_then_decided_by_owner_and_never_preexecutes(tm
     thread.start()
     try:
         config = config_value(workspace, f"http://127.0.0.1:{server.server_port}/v1")
+        profile = tmp_path / "read-approval-profile.json"
+        profile.write_text(json.dumps({
+            "policy_version": "v2",
+            "rules": [{"capabilities": ["read"], "authorization": "prompt"}],
+        }), encoding="utf-8")
+        config["permission_profile"] = str(profile)
         backend = load_native_backend(save_config(tmp_path, config), tmp_path / "native")
         with DesktopService(state_root=tmp_path / "service", backend=backend) as service:
             assert service.handle(dict(requestId="start", method="workbench.start", payload=dict(workspacePath=str(workspace), prompt="read note")))["ok"]
-            before = wait_snapshot(service, lambda s: bool(s["pendingApprovals"]) or s["header"]["execution"] not in {"STARTING", "RUNNING"})
+            before = wait_snapshot(service, lambda s: bool(s["pendingApprovals"]) or s["header"]["execution"] in {"FINISHED", "FAILED", "BLOCKED", "CANCELLED"})
             assert before["pendingApprovals"], before
             approval = before["pendingApprovals"][0]
             assert approval["toolId"] == "read_file"
@@ -55,8 +61,8 @@ def test_exact_approval_is_queued_then_decided_by_owner_and_never_preexecutes(tm
             with sqlite3.connect(database) as db:
                 assert db.execute("SELECT status FROM exact_approvals").fetchone()[0] == "PENDING"
                 assert db.execute("SELECT started FROM reservations WHERE idem LIKE 'tool:%'").fetchone()[0] == 0
-            # This later text proves the read happens only after the host decision.
-            note.write_text("changed after ASK", encoding="utf-8")
+            if drifted:
+                note.write_text("changed after ASK", encoding="utf-8")
             injected = service.handle(dict(requestId="injected", method="workbench.approve", payload=dict(requestId=approval["requestId"], decision="allow", actual_args={"path": "other.txt"})))
             assert injected["error"]["code"] == "SCHEMA_INVALID"
             unrelated = service.handle(dict(requestId="unrelated", method="workbench.approve", payload=dict(requestId="unknown-approval", decision="allow")))
@@ -66,16 +72,29 @@ def test_exact_approval_is_queued_then_decided_by_owner_and_never_preexecutes(tm
             assert receipt["ok"] and receipt["result"]["state"] == "ACKNOWLEDGED"
             assert receipt["result"]["applied"] is False
             assert service.handle(command) == receipt
-            after = wait_snapshot(service, lambda s: not s["pendingApprovals"] and s["revision"] != before["revision"])
+            after = wait_snapshot(service, lambda s: any(
+                row["requestId"] == approval["requestId"] and row["state"] in {"DECIDED", "REFUSED"}
+                for row in s["approvalDecisions"]
+            ))
+            settled = next(row for row in after["approvalDecisions"]
+                           if row["requestId"] == approval["requestId"])
+            if drifted:
+                assert settled["state"] == "REFUSED" and settled["code"] == "APPROVAL_DESCRIPTOR_CHANGED"
+                assert not after["artifacts"] and len(requests) == 1
+                with sqlite3.connect(database) as db:
+                    assert db.execute("SELECT started FROM reservations WHERE idem LIKE 'tool:%'").fetchone()[0] == 0
+                return
+            assert settled["state"] == "DECIDED"
+            if decision == "allow":
+                after = wait_snapshot(service, lambda s: s["header"]["responseEnded"])
             assert after["header"]["verdict"] == "UNKNOWN"
             with sqlite3.connect(database) as db:
                 assert db.execute("SELECT status FROM exact_approvals").fetchone()[0] == ("CONSUMED" if decision == "allow" else "DENIED")
                 assert db.execute("SELECT COUNT(*) FROM exact_approvals").fetchone()[0] == 1
                 assert db.execute("SELECT started FROM reservations WHERE idem LIKE 'tool:%'").fetchone()[0] == (1 if decision == "allow" else 0)
             if decision == "allow":
-                after = wait_snapshot(service, lambda s: s["header"]["responseEnded"])
                 assert len(requests) == 2  # never re-fetch the already received tool batch
-                assert "changed after ASK" in json.dumps(requests[1])
+                assert "original note" in json.dumps(requests[1])
                 assert after["artifacts"]
                 replay = service.handle(dict(requestId="replay", method="workbench.approve", payload=command["payload"]))
                 assert replay["error"]["code"] == "UNKNOWN_APPROVAL"

@@ -111,7 +111,9 @@ def test_workspace_denial_before_core_and_no_authority_from_renderer(tmp_path):
     config = NativeBackendConfig(core_root=CORE, runtime_root=RUNTIME, state_root=tmp_path/"state", workspace_allowlist=(workspace,),
         task_budget=bounds, model_request_bounds=bounds, tool_call_bounds=bounds, provider_service=object())
     with DesktopService(state_root=tmp_path/"service", backend=NativeDesktopBackend(config)) as service:
-        response = service.handle(dict(requestId="denied", method="workbench.start", payload=dict(workspacePath=str(tmp_path), prompt="read")))
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        response = service.handle(dict(requestId="denied", method="workbench.start", payload=dict(workspacePath=str(outside), prompt="read")))
         assert response["error"]["code"] == "WORKSPACE_NOT_AUTHORIZED"
         injected = service.handle(dict(requestId="injected", method="workbench.start", payload=dict(workspacePath=str(workspace), prompt="read", budget={"tokens":999999})))
         assert injected["error"]["code"] == "SCHEMA_INVALID"

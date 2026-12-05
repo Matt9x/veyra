@@ -20,6 +20,7 @@ The session used here is the deterministic verification-only entry: a real Core 
 owner thread and no model call, so the control measures the queue and never a model turn.
 """
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -32,22 +33,39 @@ from test_upg6_native_backend import wait_snapshot
 from test_upg6_native_config import config_value, save_config
 
 RUNTIME = Path(__file__).resolve().parents[2]
-PROMPT = '验收命令：["python","-I","checker.py"]\n预期退出码：0'
+CHECK_COMMAND = ["python", "-I", "checker.py"] if os.name == "nt" else ["sh", "checker.sh", "requirement.py"]
+PROMPT = "验收命令：" + json.dumps(CHECK_COMMAND) + "\n预期退出码：0"
 
 
 def _checker(workspace):
     (workspace / "requirement.py").write_bytes(b"class Requirement: pass\n")
-    body = ("import pathlib\n"
+    if os.name == "nt":
+        name = "checker.py"
+        body = (
+            "import pathlib\n"
             "assert pathlib.Path('requirement.py').read_text().strip()=='class Requirement: pass'\n"
-            "print('ACTUAL PHASE CHECK')\n")
-    (workspace / "checker.py").write_text(body, encoding="utf-8")
+            "print('ACTUAL PHASE CHECK')\n"
+        )
+    else:
+        name = "checker.sh"
+        body = (
+            "{ IFS= read -r line || exit 1\n"
+            "  [ \"$line\" = 'class Requirement: pass' ] || exit 1\n"
+            "  if IFS= read -r extra || [ -n \"$extra\" ]; then exit 1; fi\n"
+            "} < \"$1\"\n"
+            "printf '%s\\n' 'ACTUAL PHASE CHECK'\n"
+        )
+    (workspace / name).write_text(body, encoding="utf-8")
 
 
 def _configuration(tmp_path, workspace):
     value = config_value(workspace, "http://127.0.0.1:9/v1")
     value["capabilities"] = ["read", "command"]
     value["tool_effects"].update(run_command="NON_IDEMPOTENT_COMMAND", run_tests="NON_IDEMPOTENT_COMMAND")
-    value["commands"] = dict(enabled=True, executables=[dict(alias="python", path=sys.executable)], max_timeout_s=30)
+    # Use a real checker executable that fits Core's unchanged resource snapshot cap.
+    executable = Path(sys.executable if os.name == "nt" else "/bin/sh").resolve()
+    value["commands"] = dict(enabled=True, executables=[dict(alias=CHECK_COMMAND[0], path=str(executable))],
+                             max_timeout_s=30)
     profile = tmp_path / "permissions.json"
     profile.write_text(json.dumps(dict(policy_version="v2", rules=[
         dict(capabilities=["read"], authorization="allow"),
@@ -71,21 +89,27 @@ def opened_service(tmp_path):
     native_state = tmp_path / "native"
     backend = load_native_backend(configuration, native_state)
     service = DesktopService(state_root=tmp_path / "service", backend=backend)
-    ack = service.handle(dict(requestId="open", method="workbench.startVerification",
-        payload=dict(workspacePath=str(workspace), prompt=PROMPT)))
-    assert ack["ok"], ack
-    # A real Core run exists, and its one declared check has been allowed through so the owner
-    # thread is idle rather than mid-admission.
-    opened = wait_snapshot(service, lambda s: s["header"]["runId"] is not None
-        and s["availability"]["state"] == "available")
-    assert opened["header"]["runId"]
-    pending = wait_snapshot(service, lambda s: bool(s["pendingApprovals"]))
-    approval = pending["pendingApprovals"][0]
-    assert service.handle(dict(requestId="allow", method="workbench.approve",
-        payload=dict(requestId=approval["requestId"], decision="allow")))["ok"]
-    finished = wait_snapshot(service, lambda s: (s.get("verification") or {}).get("state")
-        in {"EVIDENCE_RECORDED", "REFUSED", "OUTCOME_UNKNOWN"}, timeout_s=60)
-    assert finished["verification"]["state"] == "EVIDENCE_RECORDED", finished["verification"]
+    try:
+        ack = service.handle(dict(requestId="open", method="workbench.startVerification",
+            payload=dict(workspacePath=str(workspace), prompt=PROMPT)))
+        assert ack["ok"], ack
+        # Keep the real verification-only admission and one approved checker result.
+        pending = wait_snapshot(service, lambda s: bool(s["pendingApprovals"])
+            or s["header"]["execution"] in {"FAILED", "BLOCKED", "CANCELLED", "UNKNOWN"}
+            or (s.get("verification") or {}).get("state") in {"REFUSED", "OUTCOME_UNKNOWN"})
+        assert pending["pendingApprovals"], pending["header"]
+        assert pending["header"]["runId"]
+        approval = pending["pendingApprovals"][0]
+        assert service.handle(dict(requestId="allow", method="workbench.approve",
+            payload=dict(requestId=approval["requestId"], decision="allow")))["ok"]
+        finished = wait_snapshot(service, lambda s: (s.get("verification") or {}).get("state")
+            in {"EVIDENCE_RECORDED", "REFUSED", "OUTCOME_UNKNOWN"}, timeout_s=60)
+        assert finished["verification"]["state"] == "EVIDENCE_RECORDED", finished["verification"]
+        checks = finished["verification"]["checks"]
+        assert len(checks) == 1 and checks[0]["exit_code"] == 0 and checks[0]["satisfied"] is True
+    except BaseException:
+        service.close()
+        raise
     return service, native_state
 
 
@@ -123,8 +147,17 @@ def test_the_same_request_id_with_different_content_is_a_conflict(tmp_path):
         service.close()
 
 
-def test_the_same_request_id_and_content_replays_without_a_second_record(tmp_path):
+def test_the_same_request_id_and_content_replays_without_a_second_record(tmp_path, monkeypatch):
     service, native_state = opened_service(tmp_path)
+    queued_requests = []
+    write = service.backend._atomic_json
+
+    def observe_write(path, value):
+        write(path, value)
+        if Path(path).parent == native_state / "mcp-queue" and value.get("state") == "QUEUED":
+            queued_requests.append(value["request_id"])
+
+    monkeypatch.setattr(service.backend, "_atomic_json", observe_write)
     try:
         first = service.handle(mcp_request("mcp-1", "get_events"))
         replay = service.handle(mcp_request("mcp-1", "get_events"))
@@ -133,7 +166,7 @@ def test_the_same_request_id_and_content_replays_without_a_second_record(tmp_pat
         assert len(records) == 1
         record = json.loads(records[0].read_text(encoding="utf-8"))
         assert record["request_id"] == "mcp-1"
-        assert record["state"] == "QUEUED"
+        assert queued_requests == ["mcp-1"]
         assert record["payload"] == {"taskId": "task-1", "extensionId": "ext-1",
                                      "resourceId": "server-1", "operation": "get_events"}
         # Nothing wire-shaped or authority-shaped is persisted.

@@ -28,6 +28,7 @@ it becomes an action, or by Core after.
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 import sqlite3
 import subprocess
 import threading
@@ -431,9 +432,7 @@ def test_a_linked_root_is_refused_by_core_admission_without_disclosing_its_targe
 
     Core's admission walks every path component and rejects symlinks and junctions
     (`RESOURCE_LINK_REFUSED`), which is what stops "authorize one directory, disclose another"
-    via a link. On Windows an unprivileged process usually cannot create a symlink, but it CAN
-    create a directory junction, and Core checks `is_junction()` too -- so this control uses a
-    junction, which is the stronger of the two cases in practice.
+    via a link. The fixture uses a Windows directory junction or a POSIX symlink.
 
     The assertion is about what Core did, not about what the Host said: the task must not reach
     a disclosed root, the server must never be contacted, and the link's target path must not
@@ -449,23 +448,23 @@ def test_a_linked_root_is_refused_by_core_admission_without_disclosing_its_targe
         secret = root / "outside"
         secret.mkdir()
         (secret / "credential.txt").write_text("synthetic", encoding="utf-8")
-        junction_state = {}
 
         def prepare(workspace):
-            junction = workspace / "linked"
-            made = subprocess.run(["cmd", "/c", "mklink", "/J", str(junction), str(secret)],
-                capture_output=True, text=True, encoding="utf-8", errors="replace")
-            junction_state["made"] = made
-            junction_state["junction"] = junction
+            link = workspace / "linked"
+            if os.name == "nt":
+                made = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(secret)],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace")
+                if made.returncode != 0 or not link.is_junction():
+                    pytest.skip("directory junction creation unavailable in this test workspace")
+            else:
+                try:
+                    link.symlink_to(secret, target_is_directory=True)
+                except OSError:
+                    pytest.skip("directory symlinks unavailable in this test workspace")
 
         service, native_state = opened_roots_task(root, server,
             f"http://127.0.0.1:{provider_server.server_port}/v1", client_roots=["linked"],
             prepare_workspace=prepare)
-        made = junction_state["made"]
-        junction = junction_state["junction"]
-        if made.returncode != 0 or not junction.is_junction():
-            service.close()
-            pytest.skip("this host cannot create a directory junction: " + made.stderr.strip())
         try:
             assert service.handle(dict(requestId="open", method="workbench.start",
                 payload=dict(workspacePath=str(root / "workspace"), prompt=PROMPT)))["ok"]
@@ -488,8 +487,10 @@ def test_a_linked_root_is_refused_by_core_admission_without_disclosing_its_targe
             print("MCP_ROOTS_LINK_EVIDENCE", str(root))
         finally:
             service.close()
-            provider_server.shutdown(); provider_server.server_close(); provider_worker.join(2)
     finally:
+        provider_server.shutdown()
+        provider_server.server_close()
+        provider_worker.join(2)
         server.close()
 
 

@@ -289,8 +289,8 @@ class RacedStartupServer(SessionServer):
     The original race was timing -- ``server.expire()`` fired while the initialize
     reply was still in flight. Here the server expires the moment the initialize
     arrives, so the initialize itself is answered 404. That is exactly the shape R55
-    measured: initialize 404 -> MCP_INITIALIZE_UNKNOWN -> the rail stops the run and
-    the session row stays STARTING with no server-allocated session id.
+    measured: initialize returns 404 and the run stops. The owner now records the
+    completed transport and reclaims the session without a server-allocated session id.
     """
 
     def record(self, body, headers):
@@ -309,7 +309,7 @@ def test_an_expire_issued_while_the_session_id_is_unknown_is_refused_before_disp
     An expire (``delete_session``) issued against a session whose startup exchange
     never completed must be refused by the product BEFORE it can enter the dispatch
     pipeline: no Exact approval asked for an unknown session, no DELETE planned, and
-    the durable record names the fact (``MCP_SESSION_ID_UNKNOWN``). Issued anyway,
+    the durable record names the fact (``MCP_SESSION_NOT_LIVE``). Issued anyway,
     the expire races the startup exchange exactly as R55 measured.
     """
     root = Path(tempfile.mkdtemp(prefix="zonghe-mcp-expire-race-"))
@@ -331,7 +331,8 @@ def test_an_expire_issued_while_the_session_id_is_unknown_is_refused_before_disp
             assert [f.get("method") for f in server.frames()].count("initialize") == 1, server.frames()
             sessions = core_session_state(native_state)
             assert sessions, sessions
-            assert all(row["state"] == "STARTING" for row in sessions), sessions
+            assert all(row["state"] == "KNOWN_RECLAIMED" for row in sessions), sessions
+            assert all(row["protocol"].get("startup_transfer_complete") is True for row in sessions), sessions
             assert all(row["protocol"].get("session_id") is None for row in sessions), sessions
             # The expire, issued against this unknown session...
             task_id = service.handle(dict(requestId="peek-race", method="workbench.snapshot",
@@ -348,7 +349,7 @@ def test_an_expire_issued_while_the_session_id_is_unknown_is_refused_before_disp
             record = result["mcpOperation"]
             # ...is refused by name at the gate, before any dispatch:
             assert record["state"] == "REFUSED", record
-            assert record["reason"] == "MCP_SESSION_ID_UNKNOWN", record
+            assert record["reason"] == "MCP_SESSION_NOT_LIVE", record
             # no Exact grant was ever asked for an expire on an unknown session,
             tickets = [t for t in result.get("pendingApprovals", [])
                 if str(t.get("invocationId", "")).startswith("mcp-op-")]

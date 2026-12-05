@@ -248,15 +248,17 @@ def test_an_actual_streamable_http_tool_call_completes_the_core_chain_end_to_end
             # Re-deciding an applied approval is Core's APPROVAL_CONSUMED refusal, which is
             # precisely what this structure avoids.
             allowed = []
+            terminal_states = {"BLOCKED", "FINISHED", "FAILED", "CANCELLED"}
             while len(allowed) < 4:
-                # Same signal `drive_until_terminal` uses: a decided grant is one that has
-                # left the pending list, OR one whose run has already reached its terminal
-                # execution state. Under load the ticket list can lag the owner's re-drive,
-                # and waiting only on the timeline row would then mask a finished run.
-                pending = wait_snapshot(service, lambda s: bool(s["pendingApprovals"])
-                    and not any(row["kind"] == "APPROVAL_DECIDED"
-                        and s["pendingApprovals"][0]["requestId"] in row["summary"]
-                        for row in s.get("timeline", {}).get("rows", [])), timeout_s=60)
+                # A final completion can arrive after an approval leaves the
+                # pending list. Keep observing terminal state as well as new tickets.
+                pending = wait_snapshot(service, lambda s: s["header"]["execution"] in terminal_states
+                    or (bool(s["pendingApprovals"])
+                        and not any(row["kind"] == "APPROVAL_DECIDED"
+                            and s["pendingApprovals"][0]["requestId"] in row["summary"]
+                            for row in s.get("timeline", {}).get("rows", []))), timeout_s=60)
+                if pending["header"]["execution"] in terminal_states:
+                    break
                 ticket = pending["pendingApprovals"][0]
                 assert ticket["toolId"] in {"fixture_mcp_start", "echo"}, ticket
                 allowed.append(ticket["toolId"])
@@ -274,17 +276,16 @@ def test_an_actual_streamable_http_tool_call_completes_the_core_chain_end_to_end
                 def decided_or_done(s, rid=request_id):
                     if rid not in {t["requestId"] for t in s.get("pendingApprovals", [])}:
                         return True
-                    return s["header"]["execution"] in {"BLOCKED", "FINISHED", "FAILED", "CANCELLED"}
-                wait_snapshot(service, decided_or_done, timeout_s=60)
-                if service.handle(dict(requestId="peek", method="workbench.snapshot",
-                        payload={}))["result"]["header"]["execution"] in {
-                        "BLOCKED", "FINISHED", "FAILED", "CANCELLED"}:
+                    return s["header"]["execution"] in terminal_states
+                decided = wait_snapshot(service, decided_or_done, timeout_s=60)
+                if decided["header"]["execution"] in terminal_states:
                     break
             # The loop stops with the effect held rather than pretending it closed, and the
             # session stays open so a human can look at it -- `responseEnded` is about the
             # model's reply, and BLOCKED is the terminal execution state here.
-            ended = wait_snapshot(service, lambda s: s["header"]["execution"] in {
-                "BLOCKED", "FINISHED", "FAILED", "CANCELLED"}, timeout_s=60)
+            ended = wait_snapshot(
+                service, lambda s: s["header"]["execution"] in terminal_states, timeout_s=60
+            )
             # The tool call's outcome is UNKNOWN by contract: `unproven_workspace` scope can
             # never be declared a proven remote goal, so the loop stops for human review rather
             # than pretending the echo settled anything.

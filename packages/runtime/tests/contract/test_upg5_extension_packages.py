@@ -424,8 +424,27 @@ def _named_mcp_stdio_composition(tmp_path, server):
     TOOL_RESOURCE_CONTRACT_REQUIRED (the pre-D3 shape this node used to hit).
     """
     import hashlib
+    import os
+    import shutil
     import sys
     from pathlib import Path
+
+    candidates = [Path(sys.executable).resolve()]
+    system_python = shutil.which("python3", path=os.defpath)
+    if system_python is not None:
+        candidates.append(Path(system_python).resolve())
+    # Bind the actual fixture interpreter directly. Some self-contained Linux
+    # Python builds exceed the Core limit for an admitted MCP executable.
+    executable = next(
+        (
+            path for path in candidates
+            if path.is_file() and path.stat().st_size <= 8 * 1024 * 1024 and path.stat().st_nlink == 1
+        ),
+        None,
+    )
+    if executable is None:
+        pytest.fail("No regular, unlinked Python fixture interpreter within the MCP executable size limit")
+
     spec, digest = package(tmp_path, resource_path="server/server.py", resource_kind="mcp_stdio_server",
         script_text=server, manifest_overrides={"kind":"MCP_SERVER", "tool_ids":["echo"],
         "tool_arguments":["text"], "requested_capabilities":["read_file"], "transport":"stdio"})
@@ -452,9 +471,9 @@ def _named_mcp_stdio_composition(tmp_path, server):
         "package_root":str(package_root), "manifest_path":"manifest.json", "package_digest":digest,
         "package_files":[dict(resource_id="check", kind="mcp_stdio_server", path="server/server.py",
             sha256=hashlib.sha256(script.read_bytes()).hexdigest())],
-        "transport":"stdio", "executable":sys.executable,
-        "executable_sha256":hashlib.sha256(Path(sys.executable).read_bytes()).hexdigest(),
-        "argv":[sys.executable, str(script)], "cwd":str(package_root),
+        "transport":"stdio", "executable":str(executable),
+        "executable_sha256":hashlib.sha256(executable.read_bytes()).hexdigest(),
+        "argv":[str(executable), str(script)], "cwd":str(package_root),
         "reviewed_tools":[dict(name="echo", action="echo", descriptor=descriptors["echo"],
             effect_class="PURE_READ", operation_scope="echo_no_workspace",
             input_schema=dict(type="object", properties=dict(text=dict(type="string")), required=["text"]))],

@@ -40,6 +40,7 @@ def real_session(tmp_path, *, expected=1, actual=1, authorization="allow"):
     artifacts.mkdir(parents=True)
     env = dict(os.environ, PYTHONPATH=str(CORE / "src"))
     identity = json.loads(subprocess.check_output([sys.executable, "-B", "-m", "veritas.zr_abi_v05", "--workspace-identity", str(workspace)], env=env))
+    executable = str(Path(sys.executable).resolve())
     host = dict(task_id="verification-task", workspace_id=identity["workspace_id"], draft=draft,
         workspace_registry_path=str(tmp_path / "registry.sqlite3"), entry_qualification="offline_disposable_v05",
         runtime_source_root=None, holder="verification-fixture", lease_expires_at="2999-01-01T00:00:00Z",
@@ -49,14 +50,14 @@ def real_session(tmp_path, *, expected=1, actual=1, authorization="allow"):
         # (EXECUTABLE_NOT_REGISTERED, default-empty = default-deny). The production desktop
         # host writes the same field into host config (backend.py:2580), mirroring the
         # in-process NativeCommandConfig mapping below. A19a Plan A fixture fix (r119 DIAGNOSIS §2.3/§7.1).
-        command_executables={"python": sys.executable})
+        command_executables={"python": executable})
     host_path = tmp_path / "host.json"
     host_path.write_text(json.dumps(host), encoding="utf-8")
     profile = tmp_path / "permission.json"
     profile.write_text(json.dumps(dict(policy_version="v2", rules=[dict(capabilities=["command"], authorization=authorization), dict(capabilities=["read"], authorization="allow")])), encoding="utf-8")
     session = RuntimeSession(core_root=CORE, runtime_root=RUNTIME, workspace=workspace, meta_root=tmp_path / "core",
         run_home=tmp_path / "runtime", native_host_config=host_path, permission_profile=profile, use_workspace_catalogue=True,
-        native_command_config=NativeCommandConfig(executables=(("python", sys.executable),), max_timeout_s=30),
+        native_command_config=NativeCommandConfig(executables=(("python", executable),), max_timeout_s=30),
         tool_call_bounds=ResourceBounds(requests=0, tool_calls=1, tokens=0, output_bytes=65536, wall_seconds=30))
     session.open(spec_ref="verification-task", idempotency_key="native")
     return session, workspace

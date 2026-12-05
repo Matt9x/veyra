@@ -163,6 +163,7 @@ class TestReadWriteScopeMatrix(unittest.TestCase):
         self.assertEqual(self.refuse("tests/link_app.py"), "RESOURCE_LINK_REFUSED")
         link.unlink()
 
+    @unittest.skipUnless(sys.platform == "win32", "NTFS junction probe requires mklink /J")
     def test_8d_junction_is_refused(self):
         junction = self.root / "tests" / "junction_src"
         result = subprocess.run(["cmd", "/c", "mklink", "/J", str(junction), str(self.root / "src")],

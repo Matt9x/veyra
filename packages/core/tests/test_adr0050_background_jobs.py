@@ -29,6 +29,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
+from veritas import process_tree
 from veritas.context_compiler import _TOOL_INVENTORY  # noqa: E402
 from veritas.jobs import (  # noqa: E402
     DEFAULT_MAX_LIVE_JOBS,
@@ -234,6 +235,12 @@ class RealProcessTests(unittest.TestCase):
     """One end-to-end check that the DEFAULT path really launches something."""
 
     def test_a_real_job_runs_and_is_then_killed(self):
+        if not process_tree.ISOLATION_SUPPORTED:
+            registry = JobRegistry()
+            with self.assertRaisesRegex(process_tree.ProcessTreeIsolationError, "NOT_SUPPORTED"):
+                registry.start([sys.executable, "-c", "raise SystemExit('must not run')"])
+            self.assertEqual([], registry.list())
+            return
         registry = JobRegistry()
         record = registry.start(
             [sys.executable, "-c", "import time; time.sleep(30)"]
@@ -244,6 +251,7 @@ class RealProcessTests(unittest.TestCase):
         self.assertEqual(KILLED, killed["state"])
         registry.shutdown()
 
+    @unittest.skipUnless(process_tree.ISOLATION_SUPPORTED, "live owned jobs require Windows Job Objects")
     def test_summary_counts_one_live_job(self):
         registry = JobRegistry()
         registry.start([sys.executable, "-c", "import time; time.sleep(30)"])

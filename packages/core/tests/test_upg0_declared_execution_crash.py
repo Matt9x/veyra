@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 
+from veritas import process_tree
 from veritas.store import StateStore
 from veritas.recovery import build_recovery_report
 
@@ -70,17 +71,22 @@ raise SystemExit('fixture did not fire')
     def test_invalid_utf8_capture_is_unknown_in_both_real_process_branches(self):
         from veritas.subprocess_util import run_bounded,observe_started_process
         from veritas.subprocess_cancellable import run_bounded_cancellable
+        expected_error = (
+            (UnicodeDecodeError, ValueError) if process_tree.ISOLATION_SUPPORTED
+            else process_tree.ProcessTreeIsolationError
+        )
         for cancellable in (False,True):
             with self.subTest(cancellable=cancellable):
                 started=[]
                 with observe_started_process(lambda process,job: started.append(process.pid)):
-                    with self.assertRaises((UnicodeDecodeError,ValueError)):
+                    with self.assertRaises(expected_error):
                         if cancellable:
                             run_bounded_cancellable([sys.executable,'-c',"import sys;sys.stdout.buffer.write(bytes([255]))"],cwd=str(self.work),timeout_s=5,cancel_predicate=lambda:False)
                         else:
                             run_bounded([sys.executable,'-c',"import sys;sys.stdout.buffer.write(bytes([255]))"],cwd=str(self.work),timeout_s=5)
-                self.assertTrue(started)
+                self.assertEqual(bool(started), process_tree.ISOLATION_SUPPORTED)
 
+    @unittest.skipUnless(process_tree.ISOLATION_SUPPORTED, "observer runs after Windows Job Object creation")
     def test_observer_failure_reclaims_started_owned_process(self):
         from veritas.subprocess_util import run_bounded,observe_started_process
         seen=[]
@@ -119,6 +125,7 @@ raise SystemExit('fixture did not fire')
         self.assertTrue(report['replay_guard'])
         self.assertEqual(store.tool_invocations(self.run_id)[0]['outcome'],'OUTCOME_UNKNOWN')
 
+    @unittest.skipUnless(process_tree.ISOLATION_SUPPORTED, "real declared-check effect requires Windows Job Objects")
     def test_after_effect_recovery_does_not_replay_check(self):
         receipt,store=self.run_crash('VC_AFTER_EFFECT')
         self.assertEqual((self.work/'effect-count').read_text(),'1')
@@ -145,6 +152,13 @@ raise SystemExit('fixture did not fire')
         store=StateStore(self.root/'runner.sqlite3');self.addCleanup(store.close)
         result=AgentRunner(provider=self.scope.bind_provider(ScriptedProvider([ActorDecision(kind='propose_finish',criterion_evidence_refs={'C':['declared:check']},rationale='Run declared negative check')])),
             runtime=ToolRuntime(self.work,allow_commands=True),store=store,fixture_scope=self.scope).run(spec)
+        if not process_tree.ISOLATION_SUPPORTED:
+            self.assertEqual(result.terminal_status, 'BLOCKED')
+            observations = [e['payload'] for e in store.events(result.run_id)
+                            if e['event_type'] == 'OBSERVATION']
+            self.assertEqual(observations[-1]['data']['results'][0]['error_class'], 'POLICY_DENIED')
+            self.assertFalse((self.work / 'effect-count').exists())
+            return
         self.assertEqual(result.terminal_status,'DONE')
         invocation=next(row for row in store.tool_invocations(result.run_id) if row['correlation_id']=='declared:check')
         self.assertEqual(invocation['state'],'SETTLED')
@@ -232,8 +246,10 @@ raise SystemExit('fixture did not fire')
         invocation=next(row for row in store.tool_invocations(result.run_id) if row['correlation_id']=='declared:check')
         typed=[event for event in store.typed_events(result.run_id)
             if event['payload'].get('invocation_id')==invocation['invocation_id']]
-        self.assertEqual(['TOOL_INTENT_RECORDED','AUTHORIZATION_DECIDED','TOOL_EXECUTION_STARTED','TOOL_SETTLED'],
-            [event['kind'] for event in typed])
+        kinds = ['TOOL_INTENT_RECORDED', 'AUTHORIZATION_DECIDED']
+        if process_tree.ISOLATION_SUPPORTED:
+            kinds.append('TOOL_EXECUTION_STARTED')
+        self.assertEqual(kinds + ['TOOL_SETTLED'], [event['kind'] for event in typed])
         self.assertTrue(all(event['payload']['tool']=='run_tests' for event in typed))
         self.assertEqual(1,sum(event['kind']=='AUTHORIZATION_DECIDED' for event in typed))
         self.assertEqual('FAILED',[event['payload']['status'] for event in store.events(result.run_id)

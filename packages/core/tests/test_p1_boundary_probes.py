@@ -137,6 +137,7 @@ class ChildProcessProbes(_Base):
             "run_command", {"argv": [sys.executable, str(parent)], "timeout_s": self.TIMEOUT_S}
         )
 
+    @unittest.skipUnless(process_tree.ISOLATION_SUPPORTED, "tree confinement requires Windows Job Objects")
     def test_grandchild_does_not_survive_a_product_level_timeout(self) -> None:
         observation = self._run_parent()
         # the timeout is reported as an unknown outcome, not as a success
@@ -182,14 +183,18 @@ class FailClosedProbes(_Base):
 
     def test_isolation_failure_refuses_the_command_and_never_runs_it(self) -> None:
         sentinel = self.base / "must-not-exist.txt"
-        with mock.patch.object(
-            process_tree,
-            "create_job_object",
-            side_effect=process_tree.ProcessTreeIsolationError("forced failure"),
+        with (
+            mock.patch.dict(os.environ, {process_tree.ISOLATION_ENV_VAR: "require"}),
+            mock.patch.object(
+                process_tree,
+                "create_job_object",
+                side_effect=process_tree.ProcessTreeIsolationError("forced failure"),
+            ) as create_job,
         ):
             observation = self.runtime.call(
                 "run_command", {"argv": self._sentinel_argv(sentinel), "timeout_s": 10}
             )
+        create_job.assert_called_once()
         self.assertEqual(observation.status, ObservationStatus.DENIED)
         self.assertEqual(observation.error_class, "POLICY_DENIED")
         self.assertFalse(

@@ -100,8 +100,13 @@ class RunBoundedDefaultPathTests(unittest.TestCase):
         self.assertTrue(completed.timed_out)
         self.assertLess(elapsed, 20, "the timeout path must always return")
 
-    def test_isolated_success_path_still_returns_output(self):
-        completed = run_bounded([PY, "-c", "print('isolated')"], timeout_s=30, isolate=True)
+    def test_isolated_execution_succeeds_or_refuses_when_unavailable(self):
+        argv = [PY, "-c", "print('isolated')"]
+        if not process_tree.ISOLATION_SUPPORTED:
+            with self.assertRaisesRegex(process_tree.ProcessTreeIsolationError, "NOT_SUPPORTED"):
+                run_bounded(argv, timeout_s=30, isolate=True)
+            return
+        completed = run_bounded(argv, timeout_s=30, isolate=True)
         self.assertFalse(completed.timed_out)
         self.assertEqual(completed.returncode, 0)
         self.assertEqual(completed.stdout.strip(), "isolated")

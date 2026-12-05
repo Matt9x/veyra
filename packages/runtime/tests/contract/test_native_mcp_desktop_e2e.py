@@ -15,8 +15,7 @@ from test_upg6_native_config import config_value,save_config
 from test_upg6_native_backend import wait_snapshot
 from test_native_git_jobs_service_e2e import fixture_provider
 
-ROOT=Path(__file__).resolve().parents[2]
-FIXTURE=ROOT/'work/harness-upgrade-20261014/mcp-native-actual-fixture/fixture.py'
+FIXTURE=Path(__file__).with_name("_native_mcp_fixture.py")
 FIXTURE_SHA='d9eab8020ba3a0353ecda32d72e478c80eb1cd69edb0ef9349346643164e3d8b'
 
 def prepare_package(root,mode='json'):

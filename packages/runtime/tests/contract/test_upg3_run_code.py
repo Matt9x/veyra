@@ -5,9 +5,9 @@ detached grandchild left it running. Section 5.2 makes process-tree reclamation 
 authorised command, and the UPG0 exit condition is explicit that "pure handler return does not
 count as passing" -- the evidence must be a real process, not an assertion about one.
 
-So the headline test here starts a DETACHED grandchild that writes a marker file after the parent
-has been reclaimed, and asserts the marker never appears. Its negative control (disabling the owned
-job) makes that same marker appear, which is what makes this a measurement rather than a ritual.
+The headline test starts a grandchild and checks that its delayed marker never appears after
+reclamation. On Windows the grandchild is detached from its console inside the owning Job
+Object. On POSIX it remains inside the owning process group.
 """
 
 from __future__ import annotations
@@ -32,8 +32,8 @@ class _WithWorkspace(unittest.TestCase):
     def setUp(self):
         self.root = Path(mkdtemp())
 
-    def _detached_grandchild_snippet(self, marker: Path, *, delay: float = 8.0) -> str:
-        """A snippet that spawns a DETACHED grandchild, then blocks past its own timeout."""
+    def _grandchild_snippet(self, marker: Path, *, delay: float = 8.0) -> str:
+        """Spawn a grandchild in the runtime-owned process tree."""
         child = self.root / "grandchild.py"
         child.write_text(
             "import time, pathlib\n"
@@ -43,8 +43,9 @@ class _WithWorkspace(unittest.TestCase):
         )
         return (
             "import subprocess, sys, time\n"
-            + "subprocess.Popen([sys.executable, r\"%s\"], creationflags=0x00000008)\n" % child
-            + "time.sleep(60)\n"
+            f"subprocess.Popen([sys.executable, {str(child)!r}], "
+            "creationflags=subprocess.DETACHED_PROCESS if sys.platform == 'win32' else 0)\n"
+            "time.sleep(60)\n"
         )
 
 
@@ -99,13 +100,13 @@ class TestATimeoutIsUnknownAndStillReclaims(_WithWorkspace):
 class TestTheProcessTreeIsActuallyReclaimed(_WithWorkspace):
     """UPG0 defect #4, restated as a measurement instead of a promise."""
 
-    def test_a_detached_grandchild_does_not_survive_the_parent(self):
+    def test_an_owned_grandchild_does_not_survive_the_parent(self):
         marker = self.root / "grandchild-marker.txt"
         adapter = RunCodeAdapter(workspace_root=self.root, timeout_s=4)
 
         started = time.time()
         outcome = adapter.invoke(
-            _invocation("rc1", code=self._detached_grandchild_snippet(marker, delay=8.0))
+            _invocation("rc1", code=self._grandchild_snippet(marker, delay=8.0))
         )
         elapsed = time.time() - started
 
@@ -117,7 +118,7 @@ class TestTheProcessTreeIsActuallyReclaimed(_WithWorkspace):
         time.sleep(12)
         self.assertFalse(
             marker.exists(),
-            "a detached grandchild survived its parent: the process tree is not owned",
+            "an owned grandchild survived its parent: the process tree is not owned",
         )
 
     def test_the_receipt_names_the_reclamation_mechanism(self):

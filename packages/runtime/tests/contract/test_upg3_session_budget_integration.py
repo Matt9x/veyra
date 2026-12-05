@@ -36,13 +36,27 @@ def test_known_write_settles_output_budget_only_after_real_core_settlement(tmp_p
     import json
     monkeypatch.delenv("ZONGHE_RUN_HOME",raising=False)
     ws,host,profile=native_files(tmp_path)
-    config=json.loads(host.read_text());config["capabilities"].append("write");config["tool_effects"]["apply_patch"]="RECONCILABLE_WRITE"
-    host.write_text(json.dumps(config),encoding="utf-8")
+    from veritas.authority import TaskDraft
+
+    config = json.loads(host.read_text())
+    config["capabilities"].append("write")
+    config["tool_effects"]["apply_patch"] = "RECONCILABLE_WRITE"
+    draft = config["draft"]
+    draft["user_intent"] = "Replace notes.txt with the approved text"
+    draft["request"] = {"value": draft["user_intent"], "origin": "user"}
+    draft["allowed_paths"] = [{"value": "notes.txt", "origin": "user"}]
+    config["confirmation"] = {
+        "confirmation_id": "edit-notes-confirmed",
+        "draft_digest": TaskDraft.model_validate(draft).digest(),
+        "confirmed_by": "offline-fixture-owner",
+        "confirmed_by_user": True,
+    }
+    host.write_text(json.dumps(config), encoding="utf-8")
     profile.write_text(json.dumps({"policy_version":"v2","rules":[{"capabilities":["read","write"],"authorization":"allow"}]}),encoding="utf-8")
     session=RuntimeSession(core_root=CORE,runtime_root=RUNTIME,workspace=ws,meta_root=tmp_path/"meta",run_home=tmp_path/"state",native_host_config=host,tool_call_bounds=bounds(),permission_profile=profile,use_workspace_catalogue=True)
     try:
         session.open(spec_ref="T-NATIVE-SESSION",idempotency_key="known-tool-budget")
-        args={"path":"notes.txt","content":"changed by real authorized adapter"}
+        args={"op":"replace","path":"notes.txt","content":"changed by real authorized adapter"}
         dispatch=session.broker.dispatch(proposal=ActionProposal(tool_id="apply_patch",args_digest=args_digest_of(args),call=ToolCallArgs(args=args)),
             attempt_id="write-budget",invocation_id="write-inv",authority_epoch=session._epoch,log=session.log,wall_time=0)
         assert not dispatch.refused_before_start
@@ -111,14 +125,18 @@ def test_native_local_pregrant_cannot_bypass_real_core_policy(tmp_path,monkeypat
     import json
     monkeypatch.delenv("ZONGHE_RUN_HOME",raising=False)
     ws,host,profile=native_files(tmp_path)
-    session=RuntimeSession(core_root=CORE,runtime_root=RUNTIME,workspace=ws,meta_root=tmp_path/"meta",run_home=tmp_path/"state",native_host_config=host,tool_call_bounds=bounds(),permission_profile=None,use_workspace_catalogue=True)
+    profile.write_text(json.dumps({
+        "policy_version": "v2",
+        "rules": [{"capabilities": ["read"], "authorization": "forbidden"}],
+    }), encoding="utf-8")
+    session=RuntimeSession(core_root=CORE,runtime_root=RUNTIME,workspace=ws,meta_root=tmp_path/"meta",run_home=tmp_path/"state",native_host_config=host,tool_call_bounds=bounds(),permission_profile=profile,use_workspace_catalogue=True)
     try:
         session.open(spec_ref="T-NATIVE-SESSION",idempotency_key="pregrant-core")
         args={"path":"notes.txt"};digest=args_digest_of(args)
         session.approvals.record("read_file",digest,"allow-once")
         result=session.broker.dispatch(proposal=ActionProposal(tool_id="read_file",args_digest=digest,call=ToolCallArgs(args=args)),
             attempt_id="pregrant",invocation_id="pregrant-inv",authority_epoch=session._epoch,log=session.log,wall_time=0)
-        assert result.refused_before_start
+        assert result.refused_before_start and "DENY" in result.refusal_reason
         assert not session.broker.adapters["read_file"].invocations
     finally:session.close()
 

@@ -1045,7 +1045,8 @@ class _OwnedProcessTree:
         job = _create_job_object()
         if require_owned and os.name == "nt" and job is None:
             raise RuntimeError("OWNED_PROCESS_TREE_UNAVAILABLE")
-        if require_owned and os.name != "nt":
+        if os.name == "posix":
+            # Group reclamation requires a session owned by this child.
             kwargs["start_new_session"] = True
         if job is not None:
             # Suspend FIRST: the child must not execute an instruction before it belongs to us, or
@@ -1068,16 +1069,14 @@ class _OwnedProcessTree:
                 raise
             self._job = job
             self._mechanism = "job_object"
-        elif hasattr(os, "killpg"):
+        elif kwargs.get("start_new_session") and hasattr(os, "killpg"):
             self._mechanism = "process_group"
         else:
             self._mechanism = "direct_child_only"
 
     def _communicate(self, stdin_text: str, *, timeout_s: int, max_bytes: int) -> "tuple[str, str]":
         assert self._process is not None and self._process.stdin is not None
-        self._process.stdin.write(stdin_text.encode("utf-8"))
-        self._process.stdin.close()
-        out, err = self._process.communicate(timeout=timeout_s)
+        out, err = self._process.communicate(input=stdin_text.encode("utf-8"), timeout=timeout_s)
         return (
             out[:max_bytes].decode("utf-8", errors="replace"),
             err[:max_bytes].decode("utf-8", errors="replace"),
@@ -1093,7 +1092,7 @@ class _OwnedProcessTree:
             _close_job(self._job)
         elif self._mechanism == "process_group":
             try:
-                os.killpg(os.getpgid(self._process.pid), signal.SIGKILL)
+                os.killpg(self._process.pid, signal.SIGKILL)
             except (OSError, ProcessLookupError):
                 pass
         if self._process.poll() is None:

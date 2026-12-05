@@ -199,6 +199,12 @@ def test_parent_v2_sdk_action_settles_core_callback_then_stops_unknown(tmp_path,
         sdk_config=SDKCallbackConfig(bounds=ResourceBounds(requests=0,tool_calls=1,tokens=0,output_bytes=8192,wall_seconds=10),max_callbacks=2))
     try:
         session.open(spec_ref="T-NATIVE-SESSION",idempotency_key="parent-v2-sdk")
+        waiting = session.execute_loop()
+        assert waiting.outcome.value == "ASKED_HUMAN"
+        assert not session.broker.adapters["run_code"].invocations
+        ticket, = session.core.list_approvals()
+        assert ticket.status == "PENDING" and "code" in ticket.actual_args
+        assert session.core.host_decide_approval(ticket.request_id, decision="allow").status == "ALLOWED"
         result=session.execute_loop()
         assert result.outcome.value!="RESPONSE_ENDED" and result.core_decision is None
         assert len(parent_transport.requests)==1

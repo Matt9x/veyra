@@ -252,28 +252,34 @@ def test_the_client_protocol_has_no_authority_setter() -> None:
     assert "no `mark_done`" in source, "the seam's absent-by-design note was removed"
 
 
-@pytest.mark.legacy
-def test_neither_side_imports_the_other() -> None:
-    """§5/§21 — process isolation, asserted structurally on both trees."""
+def test_protocol_peers_are_import_isolated_except_for_the_cli_shim() -> None:
+    """Only the Core CLI compatibility entry point may route into Runtime."""
+    assert CORE_SRC.is_dir()
     offenders = []
-    for path in sorted(RUNTIME_SRC.rglob("*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        for node in ast.walk(tree):
-            names = []
-            if isinstance(node, ast.Import):
-                names = [alias.name for alias in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                names = [node.module]
-            offenders += [f"{path.name} imports {n}" for n in names if n.split(".")[0] == "veritas"]
-    assert not offenders, f"the Runtime imports Core: {offenders}"
-
-    if CORE_SRC.is_dir():
-        core_offenders = [
-            path.name
-            for path in CORE_SRC.rglob("*.py")
-            if re.search(r"^\s*(from|import)\s+zonghe_runtime", path.read_text(encoding="utf-8"), re.M)
-        ]
-        assert not core_offenders, f"Core imports the Runtime: {core_offenders}"
+    for src, forbidden in ((RUNTIME_SRC, "veritas"), (CORE_SRC, "zonghe_runtime")):
+        for path in sorted(src.rglob("*.py")):
+            relative = path.relative_to(src).as_posix()
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    if (
+                        src == CORE_SRC
+                        and relative == "native_entrypoints.py"
+                        and node.module == "zonghe_runtime.runtime.native_cli"
+                        and [(alias.name, alias.asname) for alias in node.names] == [("main", None)]
+                    ):
+                        continue
+                    names = [node.module]
+                else:
+                    continue
+                offenders.extend(
+                    f"{relative}:{node.lineno} imports {name}"
+                    for name in names
+                    if name.split(".")[0] == forbidden
+                )
+    assert not offenders, offenders
 
 
 @pytest.mark.legacy

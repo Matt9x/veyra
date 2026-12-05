@@ -229,8 +229,12 @@ def test_d1_no_deficit_criterion_or_gate_is_invented() -> None:
     )
     assert outcome.kind is TerminationKind.SEMANTIC_STOP, outcome.kind
 
-    # 4. And `false_done` stays a measured zero on this shape: a typed stop is not a completion.
-    # (`r8_harness` R8 benchmark harness check intentionally separated out of Runtime kernel suite.)
+    # A typed stop must not appear as completion in either Runtime output surface.
+    assert result.core_decision is None and result.core_accepted is False
+    model_turns = _details(loop.last_log, "MODEL_TURN")
+    assert model_turns
+    completion_tokens = ("DONE", "COMPLETED", "core_accepted=True")
+    assert not any(token in detail for detail in model_turns for token in completion_tokens)
 
 
 def test_d1_a_non_empty_frontier_still_stops_for_safety_with_its_deficit() -> None:

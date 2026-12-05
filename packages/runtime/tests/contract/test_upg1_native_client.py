@@ -1,18 +1,18 @@
 """Native v0.5 client against an actual Core subprocess and disposable state."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-import pytest
+from test_upg1_session_v05_composition import native_files
 
 from zonghe_runtime.abi import OpenRunRequest, ViewRequest, ViewName, AuthorizeActionRequest,SettleEffectRequest
 
 CORE_ROOT=Path(__file__).resolve().parents[2].parent/'core'
 
 
-@pytest.mark.legacy
 class NativeClientTests(unittest.TestCase):
     def setUp(self):
         self.assertIsNotNone(importlib.util.find_spec('zonghe_runtime.runtime.real_core_client_v05'),
@@ -21,15 +21,14 @@ class NativeClientTests(unittest.TestCase):
         self.Client,self.Bounds,self.Refused=RealCoreClientV05,ResourceBounds,CoreV05Refused
         self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name)
-        spec=dict(task_id='task',spec_version=1,repo_root=str(self.root),request='read file',allowed_paths=['.'],
-            success_conditions=[dict(criterion_id='read',description='inspect input',evidence_method='read_file')])
-        (self.root/'spec.json').write_text(json.dumps(spec),encoding='utf-8')
-        host=dict(task_id='task',workspace_id='workspace',spec_ref=str(self.root/'spec.json'),
-            budget=self.bounds(20),capabilities=['read'],holder='native',lease_expires_at='2999-01-01T00:00:00Z')
-        self.host=self.root/'host.json'; self.host.write_text(json.dumps(host),encoding='utf-8')
+        self.workspace, self.host, self.profile = native_files(self.root)
+        host = json.loads(self.host.read_text(encoding="utf-8"))
+        self.task_id = host["task_id"]
+        host["budget"] = self.bounds(20)
+        self.host.write_text(json.dumps(host), encoding="utf-8")
         self.client=self.Client(core_root=CORE_ROOT,meta_root=self.root/'state',host_config=self.host)
         self.addCleanup(self.client.close)
-        self.run=self.client.open_run(OpenRunRequest(spec_ref='task',idempotency_key='native'))
+        self.run=self.client.open_run(OpenRunRequest(spec_ref=self.task_id,idempotency_key='native'))
 
     @staticmethod
     def bounds(n):
@@ -43,7 +42,7 @@ class NativeClientTests(unittest.TestCase):
         self.assertEqual(self.run.authority_epoch,self.client.current_epoch())
         authority=self.client.task_authority(authority_epoch=self.run.authority_epoch)
         self.assertTrue(authority.available)
-        self.assertEqual(authority.projection.spec_ref,'task')
+        self.assertEqual(authority.projection.spec_ref,self.task_id)
         self.assertEqual(authority.projection.authority_revision,str(self.client.current_epoch()))
 
     def test_real_total_budget_and_restart_ack_idempotency(self):
@@ -54,7 +53,7 @@ class NativeClientTests(unittest.TestCase):
         self.client.close()
         self.client=self.Client(core_root=CORE_ROOT,meta_root=self.root/'state',host_config=self.host)
         self.addCleanup(self.client.close)
-        self.client.open_run(OpenRunRequest(spec_ref='task',idempotency_key='native'))
+        self.client.open_run(OpenRunRequest(spec_ref=self.task_id,idempotency_key='native'))
         second=self.client.settle_usage(r.reservation_id,actual=usage,outcome_certainty='known')
         self.assertEqual(first,second)
         self.assertEqual(self.client.budget_view()['occupied']['tokens'],4)
@@ -62,17 +61,36 @@ class NativeClientTests(unittest.TestCase):
         with self.assertRaises(self.Refused):
             self.client.reserve_budget(idempotency_key='third',action_class='model_request',bounds=self.Bounds(**self.bounds(12)))
 
+    @staticmethod
+    def read_request(invocation_id, args):
+        encoded = json.dumps(args, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        digest = hashlib.sha256(encoded.encode("utf-8")).hexdigest()[:32]
+        return AuthorizeActionRequest(
+            invocation_id=invocation_id,
+            action="read_file",
+            args_digest=digest,
+            binding_digest=hashlib.sha256(f"read_file|{digest}".encode()).hexdigest()[:32],
+            effect_class="PURE_READ",
+        )
+
     def test_authorize_requires_prepared_invocation_budget(self):
-        import hashlib
-        actual_args=dict(path='input.txt')
-        digest=hashlib.sha256(json.dumps(actual_args,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()[:32]
-        request=AuthorizeActionRequest(invocation_id='inv',action='read_file',args_digest=digest,
-            binding_digest=hashlib.sha256(f'read_file|{digest}'.encode()).hexdigest()[:32],effect_class='PURE_READ')
+        prompt = json.loads(self.profile.read_text(encoding="utf-8"))
+        prompt["rules"][0]["authorization"] = "prompt"
+        self.profile.write_text(json.dumps(prompt), encoding="utf-8")
+        self.client.close()
+        self.client = self.Client(
+            core_root=CORE_ROOT, meta_root=self.root / "state",
+            host_config=self.host, permission_profile=self.profile,
+        )
+        self.addCleanup(self.client.close)
+        run = self.client.open_run(OpenRunRequest(spec_ref=self.task_id, idempotency_key="native"))
+        actual_args = {"path": "notes.txt"}
+        request = self.read_request("inv", actual_args)
         with self.assertRaises(self.Refused) as error:
-            self.client.authorize_action(request,authority_epoch=self.run.authority_epoch)
+            self.client.authorize_action(request,authority_epoch=run.authority_epoch)
         self.assertEqual(error.exception.code,'INVOCATION_BUDGET_REQUIRED')
         self.client.prepare_tool_budget('inv',bounds=self.Bounds(**self.bounds(5)),actual_args=actual_args)
-        answer=self.client.authorize_action(request,authority_epoch=self.run.authority_epoch)
+        answer=self.client.authorize_action(request,authority_epoch=run.authority_epoch)
         self.assertEqual(answer.outcome.value,'REQUIRE_HUMAN')
         self.assertEqual(self.client.budget_view()['occupied']['tokens'],5)
         self.assertTrue(answer.approval_request_id)
@@ -117,23 +135,38 @@ class NativeClientTests(unittest.TestCase):
         self.assertEqual(self.client.control_owner('drain').migration_state,'DRAINED')
 
     def test_read_capture_is_settled_by_real_core_without_fake_paths_or_evidence(self):
-        import hashlib
         from zonghe_runtime.runtime.real_core_client_v05 import ReadResult
-        profile=self.root/'permission.json'
-        profile.write_text(json.dumps(dict(rules=[dict(capabilities=['read'],authorization='allow')])),encoding='utf-8')
+
         self.client.close()
-        self.client=self.Client(core_root=CORE_ROOT,meta_root=self.root/'state',host_config=self.host,permission_profile=profile)
+        self.client = self.Client(
+            core_root=CORE_ROOT, meta_root=self.root / "state",
+            host_config=self.host, permission_profile=self.profile,
+        )
         self.addCleanup(self.client.close)
-        self.client.open_run(OpenRunRequest(spec_ref='task',idempotency_key='native'))
-        binding=hashlib.sha256(b'read_file|a').hexdigest()[:32]
-        self.client.prepare_tool_budget('read',bounds=self.Bounds(**self.bounds(5)))
-        self.assertEqual(self.client.authorize_action(AuthorizeActionRequest(invocation_id='read',action='read_file',
-            args_digest='a',binding_digest=binding,effect_class='PURE_READ'),authority_epoch=1).outcome.value,'ALLOW')
-        receipt=self.client.settle_effect(SettleEffectRequest(invocation_id='read',tool='read_file',effect_class='PURE_READ',
-            args_digest='a',binding_digest=binding,outcome='SUCCEEDED',affected_paths=()),authority_epoch=1,
-            read_result=ReadResult(capture_complete=True,output_bytes=3,output_digest=hashlib.sha256(b'abc').hexdigest()))
-        self.assertEqual(receipt.settlement_state,'SETTLED')
-        self.assertEqual(receipt.outcome,'not_applied');self.assertEqual(receipt.locators,())
-        usage=self.client.settle_tool_usage('read',actual=self.Bounds(**self.bounds(0)),source='test_raw_capture')
-        self.assertEqual(usage.actual.output_bytes,3)
-        self.assertEqual(usage.actual.tool_calls,1)
+        run = self.client.open_run(OpenRunRequest(spec_ref=self.task_id, idempotency_key="native"))
+        args = {"path": "notes.txt"}
+        request = self.read_request("read", args)
+        self.client.prepare_tool_budget("read", bounds=self.Bounds(**self.bounds(15)), actual_args=args)
+        answer = self.client.authorize_action(request, authority_epoch=run.authority_epoch)
+        self.assertEqual(answer.outcome.value, "ALLOW")
+        captured = (self.workspace / args["path"]).read_bytes()
+        receipt = self.client.settle_effect(
+            SettleEffectRequest(
+                invocation_id="read", tool="read_file", effect_class="PURE_READ",
+                args_digest=request.args_digest, binding_digest=request.binding_digest,
+                outcome="SUCCEEDED", affected_paths=(),
+            ),
+            authority_epoch=run.authority_epoch,
+            read_result=ReadResult(
+                capture_complete=True, output_bytes=len(captured),
+                output_digest=hashlib.sha256(captured).hexdigest(),
+            ),
+        )
+        self.assertEqual(receipt.settlement_state, "SETTLED")
+        self.assertEqual(receipt.outcome, "not_applied")
+        self.assertEqual(receipt.locators, ())
+        usage = self.client.settle_tool_usage(
+            "read", actual=self.Bounds(**self.bounds(0)), source="test_raw_capture",
+        )
+        self.assertEqual(usage.actual.output_bytes, len(captured))
+        self.assertEqual(usage.actual.tool_calls, 1)

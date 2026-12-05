@@ -4,7 +4,6 @@ These are wire-contract assertions, not prose tests: every parameter the model c
 send for the 15 tools observed in the REAL-MODEL-02 request must carry a non-empty
 description, and unsupported fields must not be advertised.
 """
-import pytest
 from zonghe_runtime.runtime.tool_catalog import CATALOG
 from zonghe_runtime.runtime.model_turns import CONTROL_DESCRIPTORS
 from zonghe_runtime.runtime.tool_contracts import ToolManifest
@@ -29,10 +28,13 @@ def test_every_visible_parameter_has_a_description():
             assert spec.get("description", "").strip(), f"{name}.{parameter} has no description"
 
 
-@pytest.mark.legacy
-def test_apply_patch_does_not_advertise_unsupported_expected_hash():
-    schema = _schemas()["apply_patch"]
-    assert set(schema["parameters"]["properties"]) == {"op", "path", "content"}
+def test_apply_patch_advertises_only_supported_edit_parameters():
+    schema = _schemas()["apply_patch"]["parameters"]
+    splice_fields = {"expected_sha256", "expected_source_id", "start_byte", "delete_bytes"}
+    assert set(schema["properties"]) == {"op", "path", "content"} | splice_fields
+    assert set(schema["required"]) == {"op", "path"}
+    for name in splice_fields:
+        assert "splice only, required" in schema["properties"][name]["description"]
 
 
 def test_run_tests_says_exactly_one_argv_list():

@@ -19,8 +19,10 @@ those same surfaces.
 from __future__ import annotations
 
 import sys
+import types
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
@@ -238,23 +240,11 @@ class TestABuiltinCannotBeShadowed(unittest.TestCase):
 
 
 class TestTheNegativeControlsThisRoundUsed(unittest.TestCase):
-    """Section 10.2: a safety gate needs a planted defect that turns it red.
-
-    Both controls below were verified by temporarily editing the source and re-running,
-    then restoring. The mutation is recorded rather than left in the tree, and each control
-    also asserts the mutation APPLIED, so it cannot quietly become decoration.
-    """
+    """Plant the shipped guard's mutation in an isolated module for this control."""
 
     SOURCE = REPO_ROOT / "src" / "zonghe_runtime" / "runtime" / "extension_tool_bridge.py"
-    ORIGINAL = SOURCE.read_text(encoding="utf-8")
-
-    def reload_bridge(self):
-        import importlib
-
-        reloaded = importlib.reload(extension_tool_bridge_module)
-        self.addCleanup(self.SOURCE.write_text, self.ORIGINAL, encoding="utf-8")
-        self.addCleanup(importlib.reload, extension_tool_bridge_module)
-        return reloaded
+    ORIGINAL_BYTES = SOURCE.read_bytes()
+    ORIGINAL = ORIGINAL_BYTES.decode("utf-8").replace("\r\n", "\n")
 
     def test_removing_the_shadow_guard_lets_an_extension_take_a_builtins_id(self):
         module, applied = self.mutate(
@@ -284,11 +274,15 @@ class TestTheNegativeControlsThisRoundUsed(unittest.TestCase):
 
     def mutate(self, old: str, new: str):
         mutated = self.ORIGINAL.replace(old, new, 1)
-        self.SOURCE.write_text(mutated, encoding="utf-8")
-        return self.reload_bridge(), mutated != self.ORIGINAL
+        module = types.ModuleType(f"{extension_tool_bridge_module.__name__}_mutation")
+        module.__package__ = extension_tool_bridge_module.__package__
+        module.__file__ = str(self.SOURCE)
+        with patch.dict(sys.modules, {module.__name__: module}):
+            exec(compile(mutated, module.__file__, "exec"), module.__dict__)
+        return module, mutated != self.ORIGINAL
 
     def test_the_source_is_restored_and_clean(self):
-        self.assertEqual(self.SOURCE.read_text(encoding="utf-8"), self.ORIGINAL)
+        self.assertEqual(self.SOURCE.read_bytes(), self.ORIGINAL_BYTES)
         self.assertNotIn("NEGATIVE CONTROL", self.ORIGINAL)
         self.assertNotIn("if False", self.ORIGINAL)
 

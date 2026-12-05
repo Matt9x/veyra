@@ -4,14 +4,14 @@ The atomic candidate's RUNTIME text is the reusable rule. The source's literal c
 failure signature, paths and task id are SOURCE EVIDENCE: they belong in the audit,
 StepProvenance and pattern facts, not in the procedure an unrelated future task receives.
 
-G1  unfiltered v2 digests unchanged
+G1  synthetic unfiltered v2 digests unchanged
 G2  atomic generic procedure has no literal source command
 G3  atomic generic procedure has no literal source failure signature
 G4  source command/signature remain in provenance/audit
 G5  same pattern, different instance values -> same runtime rule
 G6  different pattern -> different runtime rule
-G7  project-0010 unavailable -> candidate content unchanged
-G8  v1 historical digest unchanged
+G7  adjacent Core project unavailable -> candidate content unchanged
+G8  synthetic v1 digest unchanged
 """
 
 from __future__ import annotations
@@ -88,15 +88,25 @@ def blind_arc(command: str, signature: str):
 # --- G1 / G8 ------------------------------------------------------------------
 
 
-def test_G8_v1_historical_digest_unchanged(s7_sessions):
+def test_G1_unfiltered_v2_matches_synthetic_baseline(s7_sessions):
+    expected = {
+        "success_alpha": "521a9d2d685f239828ccd7ccf9fc594653ed78c3880090458d1d078db64fc1d6",
+        "success_beta": "25a6746bc09f1757600896de5eee59f1fb8dcff291b29dd7bebc8dddc018184e",
+        "primary_failure": "0895c541b8138560c0c5a34fe5d2c0ee2c385533647bb6cc0ccaf5d70228ff68",
+        "related_failure": "46fd68c1ad7ec34d3d8a355eb6c92e5d9d534af4ba5a61ac7e1fd3e2eedb5797",
+    }
+    assert s7_sessions.keys() == expected.keys()
+    for key, path in s7_sessions.items():
+        result = extract_v2(path, name=f"dry-run-{key}")
+        assert result.spec.content_hash() == expected[key], key
+
+
+def test_G8_v1_matches_synthetic_baseline(s7_sessions):
     traj = load_trajectory(need(s7_sessions, "success_alpha"))
-    v1_a = derive_candidate_spec(traj,
-                                 name="verify-before-finish-minimal-fix",
-                                 scope_qualifier="synthetic-alpha")
-    v1_b = derive_candidate_spec(traj,
-                                 name="verify-before-finish-minimal-fix",
-                                 scope_qualifier="synthetic-alpha")
-    assert v1_a.content_hash() == v1_b.content_hash()
+    result = derive_candidate_spec(
+        traj, name="verify-before-finish-minimal-fix", scope_qualifier="synthetic-alpha"
+    )
+    assert result.content_hash() == "350f2c7ae91022895555ba6a5ace5e7f786a7010513fd4c6bea3be7292ef596a"
 
 
 # --- G2 / G3 / G4 -------------------------------------------------------------

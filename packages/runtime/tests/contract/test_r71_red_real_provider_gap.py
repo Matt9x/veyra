@@ -127,40 +127,28 @@ def _env_reads(sources: dict[str, str]) -> list[tuple[str, int, str]]:
 # ======================================================================================
 
 
-@pytest.mark.legacy
-def test_a_only_the_provider_layer_can_reach_a_provider() -> None:
-    """§8 A (FLIPPED). Measured before R7, preserved verbatim: *"no production module reaches a
-    provider — nothing imports an HTTP client and nothing names a completion endpoint."*
-
-    Now: exactly the R7 provider modules may. The control is written as an **exact set** rather than
-    as "at least one", because §7's rule is about confinement — an HTTP import anywhere else in the
-    production package would be a second, unaccounted path from the kernel to a vendor, which is the
-    thing the `ModelAdapter` seam exists to prevent.
-    """
+def test_model_http_clients_and_route_literals_are_confined() -> None:
+    """Separate direct HTTP access from named model protocol metadata."""
     sources = _production_sources()
     http_imports = re.compile(
         r"^\s*(?:import|from)\s+(urllib\.request|http\.client|httpx|requests|aiohttp|urllib3)\b",
         re.MULTILINE,
     )
-    endpoint_literals = re.compile(r"chat/completions|/v1/chat")
+    direct = {rel for rel, text in sources.items() if http_imports.search(text)}
+    assert "src/zonghe_runtime/runtime/provider_transport.py" in direct
+    assert direct <= NETWORK_LAYER_MODULES, direct - NETWORK_LAYER_MODULES
 
-    reaching = {
-        rel
-        for rel, text in sources.items()
-        if http_imports.search(text) or endpoint_literals.search(text)
+    route_modules = {
+        rel for rel, text in sources.items() if re.search(r"chat/completions|/v1/chat", text)
     }
-    assert reaching, "R7 added a provider layer, so something must reach a provider"
-    assert reaching <= NETWORK_LAYER_MODULES, (
-        "§7: only the provider layer may reach a vendor, plus the named tool-side network "
-        f"exception; anything else is a second path from the kernel to a provider "
-        f"(found {sorted(reaching - NETWORK_LAYER_MODULES)})"
-    )
-    assert "src/zonghe_runtime/runtime/provider_transport.py" in reaching, (
-        "the transport is the module that owns the HTTP client"
-    )
-    assert "src/zonghe_runtime/runtime/loop.py" not in reaching, (
-        "§7: RuntimeLoop must not reach a provider — it sees a ModelAdapter and nothing below it"
-    )
+    allowed_routes = R7_PROVIDER_MODULES | {
+        "src/zonghe_runtime/desktop/native_config.py",  # configured-model qualification probe
+        "src/zonghe_runtime/runtime/cache_marker.py",  # cache identity route vocabulary
+        "src/zonghe_runtime/runtime/native_model.py",  # production protocol adapters
+        "src/zonghe_runtime/runtime/native_repair.py",  # tool-call repair route identity
+    }
+    assert route_modules
+    assert route_modules <= allowed_routes, route_modules - allowed_routes
 
 
 def test_the_tool_network_exception_is_narrow_and_does_not_reach_a_vendor() -> None:
@@ -294,26 +282,28 @@ def test_d_provider_usage_telemetry_exists_beside_an_unchanged_char_budget() -> 
 # ======================================================================================
 
 
-@pytest.mark.legacy
-def test_e_the_stream_boundary_exists_and_is_confined_to_the_adapter() -> None:
-    """§8 E (FLIPPED). Measured before R7, preserved verbatim: *"no stream-protocol vocabulary exists
-    in production, so there is no normalization boundary to cross."*
-
-    Now the vocabulary exists — and it exists in exactly one module. §23 says the kernel must not
-    import or name `delta`, `chunk`, `SSE`, `finish_reason` or `tool_calls.delta`, so the control
-    asserts the set of modules containing any of them is a subset of the adapter module.
-    """
+def test_stream_protocol_values_terminate_at_the_provider_boundary() -> None:
+    """The Runtime kernel has no reason to interpret provider response fields."""
     sources = _production_sources()
     carrying = {
         rel
         for rel, text in sources.items()
-        if any(token in text for token in STREAM_PROTOCOL_TOKENS)
+        if any(
+            isinstance(node, ast.Constant) and isinstance(node.value, str)
+            and node.value in STREAM_PROTOCOL_TOKENS
+            for node in ast.walk(ast.parse(text, filename=rel))
+        )
     }
-    assert carrying, "the stream assembler exists"
-    assert carrying == {"src/zonghe_runtime/runtime/openai_compatible.py"}, (
-        "§23: stream vocabulary terminates inside the adapter — the kernel must not name it "
-        f"(found {sorted(carrying)})"
-    )
+    assert {
+        "src/zonghe_runtime/runtime/native_model.py",
+        "src/zonghe_runtime/runtime/openai_compatible.py",
+    } <= carrying
+    assert carrying <= {
+        "src/zonghe_runtime/desktop/native_config.py",  # configured-model probe response
+        "src/zonghe_runtime/runtime/native_model.py",
+        "src/zonghe_runtime/runtime/openai_compatible.py",
+    }, carrying
+
 
 
 # ======================================================================================

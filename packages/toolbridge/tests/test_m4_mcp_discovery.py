@@ -185,6 +185,9 @@ if config.get("linger_after_tools"):
     # Deterministic by construction: no sleep, no marker file, no elapsed bound.
     threading.Event().wait()
 
+if config.get("wait_for_eof"):
+    sys.stdin.read()
+
 write_marker()
 sys.exit(0)
 '''
@@ -1214,7 +1217,7 @@ def test_mcp_guard_state_is_a_stable_security_fact(tmp_path):
     M5's export gate depends on it.
     """
 
-    spec = _spec(tmp_path, {"tools": _ok_tools()})
+    spec = _spec(tmp_path, {"tools": _ok_tools(), "wait_for_eof": True})
 
     states = set()
     for _ in range(10):
@@ -1234,5 +1237,5 @@ def test_mcp_guard_state_is_a_stable_security_fact(tmp_path):
     assert secret_guard is False
     assert availability is AvailabilityStatus.AVAILABLE
     assert reason is AvailabilityReason.PROBE_OK
-    assert exit_code == 0 or isinstance(exit_code, int)
+    assert exit_code == 0
     assert len(tool_ids) == 2

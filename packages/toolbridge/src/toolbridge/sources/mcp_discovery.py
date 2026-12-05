@@ -20,8 +20,10 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import time
 from collections.abc import Mapping
+from contextlib import suppress
 from typing import Any, NamedTuple
 
 from pydantic import Field, field_validator
@@ -812,6 +814,15 @@ def discover_mcp_tools(spec: McpServerSpec) -> McpDiscoveryResult:
             "the stdio channel failed",
         )
 
+    # MCP stdio closes the input stream first. Cap the cooperative wait by the
+    # remaining probe time and retain termination for a server that stays alive.
+    if proc.stdin is not None:
+        with suppress(OSError):
+            proc.stdin.close()
+    if handshake is not None:
+        grace = min(0.5, max(0.0, deadline - time.monotonic()))
+        with suppress(subprocess.TimeoutExpired):
+            proc.wait(timeout=grace)
     terminate_and_reap(proc)
     if proc.poll() is not None:
         err_channel.thread.join(0.25)

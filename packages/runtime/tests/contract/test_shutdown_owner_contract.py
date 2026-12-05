@@ -42,6 +42,8 @@ def test_owner_close_failure_and_repeat_close_never_ack_success(tmp_path):
     b._facade=SimpleNamespace(stop=stop,running=False)
     for _ in range(2):
         with pytest.raises(ServiceError,match='SHUTDOWN_OUTCOME_UNKNOWN'):b.close()
+    # The owner publishes its outcome before returning from the worker loop.
+    b._worker.join(timeout=2)
     assert owner==[b._worker.ident] and not b._worker.is_alive()
 
 def test_duplicate_close_waits_on_same_owner_and_rejects_new_work(tmp_path):

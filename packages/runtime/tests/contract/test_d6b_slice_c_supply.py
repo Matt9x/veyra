@@ -22,14 +22,15 @@ import hashlib
 import shutil
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
 from zonghe_runtime.runtime.process_isolation import IsolationUnavailable, SupplyManifest
 
-# The same support set the product binds (native_verification._bind_factory).
-SUPPORT = ("python314.dll", "python3.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+WINDOWS_PYTHON_TAG = f"{sys.version_info.major}{sys.version_info.minor}"
 
 
 def sha(path: Path) -> str:
@@ -38,26 +39,47 @@ def sha(path: Path) -> str:
 
 @pytest.fixture()
 def supply_tree(tmp_path):
-    """A read-only-source copy of the running interpreter's exe + support DLLs."""
-    source = Path(sys.executable).resolve().parent
+    """Stage real files without copying the Windows virtualenv launcher."""
     root = tmp_path / "supply"
     root.mkdir()
-    copied = []
-    for name in ("python.exe", *SUPPORT):
-        candidate = source / name
-        if candidate.is_file():
-            shutil.copy2(candidate, root / name)
-            copied.append(name)
-    assert "python.exe" in copied
-    entries = {name: sha(root / name) for name in copied if name != "python.exe"}
+    stdlib = Path(sysconfig.get_path("stdlib"))
+    if sys.platform == "win32":
+        source = Path(sys.base_prefix)
+        interpreter_dll = f"python{WINDOWS_PYTHON_TAG}.dll"
+        assert (source / interpreter_dll).is_file()
+        for name in ("python.exe", interpreter_dll, "python3.dll",
+                     "vcruntime140.dll", "vcruntime140_1.dll"):
+            candidate = source / name
+            if candidate.is_file():
+                shutil.copy2(candidate, root / name)
+    else:
+        # Non-Windows can exercise the supplied-file digests without executing
+        # a Windows bundle.
+        shutil.copy2(Path(sys.executable).resolve(), root / "python.exe")
+        shutil.copy2(stdlib / "os.py", root / "os.py")
+    entries = {file.name: sha(file) for file in sorted(root.iterdir()) if file.name != "python.exe"}
     return root, entries, sha(root / "python.exe")
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="executes a staged Windows CPython bundle")
 def test_c1_staged_copy_runs_synthetic_check_and_digest_matches_admission(supply_tree):
     root, entries, digest = supply_tree
+    # Stage the stdlib needed for normal CPython startup, excluding unrelated
+    # test, GUI and installed-package trees from the executable supply.
+    stdlib = Path(sysconfig.get_path("stdlib"))
+    archive_path = root / f"python{WINDOWS_PYTHON_TAG}.zip"
+    with ZipFile(archive_path, "w") as archive:
+        for entry in sorted(stdlib.iterdir()):
+            if entry.name in {"site-packages", "test", "idlelib", "tkinter", "turtledemo"}:
+                continue
+            modules = entry.rglob("*.py") if entry.is_dir() else (entry,)
+            for module in sorted(modules):
+                if module.suffix == ".py":
+                    archive.write(module, module.relative_to(stdlib).as_posix())
+    entries[archive_path.name] = sha(archive_path)
     manifest = SupplyManifest(python_exe_sha256=digest, entries=entries, root=str(root))
     manifest.verify("after_build")
-    completed = subprocess.run([str(root / "python.exe"), "-c", "print('supply-c1-ok')"],
+    completed = subprocess.run([str(root / "python.exe"), "-I", "-S", "-c", "print('supply-c1-ok')"],
                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert completed.returncode == 0, completed.stderr[-400:]
     assert "supply-c1-ok" in completed.stdout
@@ -83,10 +105,10 @@ def test_c2_one_byte_tamper_is_refused_before_start_and_starts_nothing(supply_tr
     assert sha(target) != digest
 
 
-def test_c3_support_dll_change_is_refused_by_the_whole_manifest_digest(supply_tree):
+def test_c3_support_file_change_is_refused_by_the_whole_manifest_digest(supply_tree):
     root, entries, digest = supply_tree
     manifest = SupplyManifest(python_exe_sha256=digest, entries=entries, root=str(root))
-    name = next(iter(entries))
+    name = f"python{WINDOWS_PYTHON_TAG}.dll" if sys.platform == "win32" else "os.py"
     data = bytearray((root / name).read_bytes())
     data[-1] ^= 0x01
     (root / name).write_bytes(bytes(data))
@@ -104,11 +126,9 @@ def test_c4_missing_supply_is_a_named_refusal_not_the_system_interpreter(supply_
     assert refused.value.code == "ISOLATION_RUNTIME_INVALID"
 
 
-def test_c5_receipt_digest_mismatch_never_falls_back_to_the_observed_file(tmp_path):
-    root = tmp_path / "supply"
-    root.mkdir()
-    shutil.copy2(Path(sys.executable).resolve(), root / "python.exe")
-    manifest = SupplyManifest(python_exe_sha256="0" * 64, entries={}, root=str(root))
+def test_c5_receipt_digest_mismatch_never_falls_back_to_the_observed_file(supply_tree):
+    root, entries, _ = supply_tree
+    manifest = SupplyManifest(python_exe_sha256="0" * 64, entries=entries, root=str(root))
     with pytest.raises(IsolationUnavailable) as refused:
         manifest.verify("after_build")
     assert refused.value.code == "ISOLATION_INTERPRETER_CHANGED"

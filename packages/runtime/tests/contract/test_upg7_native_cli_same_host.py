@@ -54,12 +54,17 @@ def test_actual_core_native_cli_and_desktop_api_share_question_answer_and_contro
                 assert answer["result"]["accepted"] and not answer["result"]["applied"]
                 _, resume = cli(["resume"])
                 assert resume["result"]["accepted"]
-                final = wait_snapshot(service, lambda s:s["header"]["responseEnded"])
+                def reply_and_owner_ready(snapshot):
+                    # The public reply can be visible before the worker releases the session.
+                    with backend._lock:
+                        return snapshot["header"]["responseEnded"] and not backend._busy
+
+                final = wait_snapshot(service, reply_and_owner_ready)
                 assert final["header"]["runId"] == waiting["header"]["runId"]
                 assert final["header"]["verdict"] == "UNKNOWN" and len(calls) == 2
                 assert "the first note" in json.dumps(calls[-1])
                 selected, selected_reply = cli(["select", final["activeSessionId"]])
-                assert selected == 0 and selected_reply["ok"] and len(calls) == 2
+                assert selected == 0 and selected_reply["ok"] and len(calls) == 2, selected_reply
                 # Completed replies cannot be silently resumed or re-run.
                 _, ended = cli(["resume"])
                 assert ended["ok"] is False and ended["error"]["code"] == "TASK_ENDED_NEW_ADMISSION_REQUIRED"

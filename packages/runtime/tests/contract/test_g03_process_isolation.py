@@ -105,18 +105,33 @@ def test_a_multi_link_file_is_refused(tmp_path: Path) -> None:
     assert any(item["code"] == "MULTI_LINK_REFUSED" for item in scanned.refusals)
 
 
-def test_an_unidentifiable_entry_is_refused(tmp_path: Path) -> None:
+def test_an_acl_denied_entry_is_not_eligible_for_isolation(tmp_path: Path) -> None:
+    import csv
+
     root = tree(tmp_path)
-    victim = root / "src" / "denied.txt"
+    relative = "src/denied.txt"
+    victim = root / relative
     victim.write_text("x\n", encoding="utf-8")
-    user = os.environ.get("USERNAME", "")
+    account = subprocess.run(["whoami", "/user", "/fo", "csv", "/nh"],
+                             capture_output=True, text=True, errors="replace", check=True)
+    _, sid = next(csv.reader(account.stdout.strip().splitlines()))
+    trustee = f"*{sid}"
     try:
-        assert subprocess.run(["icacls", str(victim), "/deny", f"{user}:(R)"],
-                              capture_output=True).returncode == 0
+        denied = subprocess.run(["icacls", str(victim), "/deny", f"{trustee}:(RD)"],
+                                capture_output=True)
+        assert denied.returncode == 0
+        with pytest.raises(PermissionError):
+            victim.read_bytes()
+
         scanned = iso.scan(root)
-        assert any(item["code"] == "ENTRY_IDENTITY_UNAVAILABLE" for item in scanned.refusals)
+        assert relative not in scanned.entries
+        assert any(item["relative"] == relative
+                   and item["code"] in {"ENTRY_IDENTITY_UNAVAILABLE", "ENTRY_UNREADABLE"}
+                   for item in scanned.refusals), scanned.refusals
     finally:
-        subprocess.run(["icacls", str(victim), "/remove:d", user], capture_output=True)
+        restored = subprocess.run(["icacls", str(victim), "/remove:d", trustee],
+                                  capture_output=True)
+        assert restored.returncode == 0
 
 
 def test_materialize_refuses_a_source_swapped_for_a_hardlink_after_the_scan(tmp_path: Path) -> None:

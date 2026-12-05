@@ -9,6 +9,7 @@ from pathlib import Path
 
 RUNTIME_CWD = "packages/runtime"
 BATCH_SIZES = {"core-abi": 5, "full-extra": 6}
+ISOLATED_RECOVERY_TEST = "tests/contract/test_gap_g01_model_recovery.py"
 MODES = ("structural", "unit", "core-abi", "full-extra")
 
 
@@ -65,7 +66,27 @@ def test_batches(
 
 
 def runtime_batches(root: Path, mode: str) -> list[tuple[str, tuple[str, ...]]]:
-    return test_batches(f"runtime:{mode}", inventory(root)[mode], size=BATCH_SIZES.get(mode))
+    batches = test_batches(f"runtime:{mode}", inventory(root)[mode], size=BATCH_SIZES.get(mode))
+    if mode != "full-extra":
+        return batches
+
+    expanded = []
+    extra_parts = []
+    for label, paths in batches:
+        if ISOLATED_RECOVERY_TEST not in paths:
+            expanded.append((label, paths))
+            continue
+        # Real peer/restart tests need a deadline independent of their neighbors.
+        # Append the extra parts so existing batches retain their shard assignment.
+        index = paths.index(ISOLATED_RECOVERY_TEST)
+        boundaries = (paths[:index], paths[index:index + 1], paths[index + 1:])
+        first, *rest = (part for part in boundaries if part)
+        expanded.append((label, first))
+        extra_parts.extend(
+            (f"{label}:{suffix}", part)
+            for suffix, part in zip(("b", "c"), rest)
+        )
+    return expanded + extra_parts
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -165,14 +165,18 @@ def test_symlink_selection_refused(tmp_path, monkeypatch):
     config, workspace, _ = build_config(tmp_path, monkeypatch, [])
     target = tmp_path / "outside.txt"
     target.write_text("x", encoding="utf-8")
-    try:
-        (workspace / "hello.py").symlink_to(target)
-    except OSError:
-        pytest.skip("filesystem refuses symlinks")
     with DesktopService(state_root=tmp_path / "service", backend=NativeDesktopBackend(config)) as service:
         pending = start_draft_task(service, workspace)
+        # Change the selected path after drafting so this reaches the selection check.
+        try:
+            (workspace / "hello.py").symlink_to(target)
+        except OSError:
+            pytest.skip("filesystem refuses symlinks")
         reply = update_review(service, pending, {"path": "hello.py"}, "symlink")
         assert not reply["ok"], reply
+        snap = call(service, "workbench.snapshot", {}, "after-symlink")["result"]
+        assert snap["pendingDraft"]["digest"] == pending["digest"]
+        assert target.read_text(encoding="utf-8") == "x"
 
 
 def test_selection_amends_draft_and_requires_fresh_confirmation(tmp_path, monkeypatch):

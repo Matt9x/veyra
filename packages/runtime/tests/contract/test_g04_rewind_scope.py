@@ -52,7 +52,7 @@ def make_config(root: Path, ws: Path) -> Path:
         capabilities=["read", "command"],
         tool_effects={"read_file": "PURE_READ", "run_tests": "NON_IDEMPOTENT_COMMAND",
                       "run_command": "NON_IDEMPOTENT_COMMAND"},
-        commands=dict(enabled=True, executables=[dict(alias="python", path=sys.executable)],
+        commands=dict(enabled=True, executables=[dict(alias="python", path=str(Path(sys.executable).resolve()))],
                       max_output_bytes=65536, max_timeout_s=30),
         provider=dict(provider_id="synthetic-local", name="Temporary local fixture", model="synthetic-v2",
                       protocol="chat_completions", base_url="http://127.0.0.1:9/v1", credential_mode="none",
@@ -81,27 +81,31 @@ def record_of(svc):
 
 
 def start(svc, ws: Path):
-    svc.handle(dict(requestId="start", method="workbench.startVerification",
-                    payload=dict(workspacePath=str(ws),
-                                 prompt='验收命令：["python","-I","checker.py"]\n预期退出码：0')))
-    end = time.monotonic() + 180
-    while time.monotonic() < end:
-        snap = svc.handle(dict(requestId="s", method="workbench.snapshot", payload={}))["result"]
-        draft = snap.get("pendingDraft")
-        if draft:
-            svc.handle(dict(requestId="confirm", method="workbench.confirmDraft",
-                            payload=dict(draftId=draft["draftId"], digest=draft["digest"],
-                                         decision="accept",
-                                         displayBinding=draft.get("confirmationBinding"))))
-            break
+    posted = svc.handle(dict(requestId="start", method="workbench.startVerification",
+                             payload=dict(workspacePath=str(ws),
+                                          prompt='验收命令：["python","-I","checker.py"]\n预期退出码：0')))
+    assert posted.get("ok") is True, posted
+    deadline = time.monotonic() + 180
+    confirmed = False
+    while time.monotonic() < deadline:
+        reply = svc.handle(dict(requestId="s", method="workbench.snapshot", payload={}))
+        assert reply.get("ok") is True, reply
+        snapshot = reply["result"]
+        draft = snapshot.get("pendingDraft")
+        header = snapshot.get("header") or {}
+        if draft and not confirmed:
+            confirmation = svc.handle(dict(
+                requestId="confirm", method="workbench.confirmDraft",
+                payload=dict(draftId=draft["draftId"], digest=draft["digest"],
+                             decision="accept", displayBinding=draft.get("confirmationBinding"))))
+            assert confirmation.get("ok") is True, confirmation
+            confirmed = True
+        elif not draft and not svc.backend._busy:
+            assert header.get("execution") not in {"FAILED", "BLOCKED", "CANCELLED"}, header
+            if header.get("runId"):
+                return snapshot
         time.sleep(0.05)
-    end = time.monotonic() + 180
-    while time.monotonic() < end:
-        snap = svc.handle(dict(requestId="s", method="workbench.snapshot", payload={}))["result"]
-        if (snap.get("header") or {}).get("runId"):
-            return snap
-        time.sleep(0.05)
-    return snap
+    raise AssertionError(f"Verification did not open a live run: {header}")
 
 
 def anchor_by_name(svc, name: str):
@@ -254,9 +258,21 @@ def test_session_context_is_really_restored_to_the_named_anchor(rewritable_env):
         store_path, anchor = anchor_by_name(svc, "before-edit")
         assert anchor is not None
         # move the session context with a REAL interaction and verify the digest moved
-        svc.handle(dict(requestId="t4-msg", method="workbench.submitMessage",
-                        payload=dict(kind="steer", content="after the anchor")))
-        time.sleep(0.5)
+        posted = svc.handle(dict(requestId="t4-msg", method="workbench.submitMessage",
+                                 payload=dict(kind="steer", content="after the anchor")))
+        assert posted.get("ok") is True, posted
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            reply = svc.handle(dict(requestId="s", method="workbench.snapshot", payload={}))
+            assert reply.get("ok") is True, reply
+            rows = reply["result"]["timeline"]["rows"]
+            if not svc.backend._busy and any(
+                row["kind"] == "INBOX_APPLIED" and row["summary"].startswith("t4-msg:") for row in rows
+            ):
+                break
+            time.sleep(0.05)
+        else:
+            pytest.fail("The owner did not settle the steer message before rewind")
         record = record_of(svc)
         moved_digest = svc.backend._rewind_conversation_digest(record)
         assert moved_digest != anchor.conversation_digest, "context did not actually move"
@@ -305,8 +321,8 @@ REWIND_COUNT_CANDIDATES = 560
 
 
 def test_root_relative_anchor_paths_are_refused_before_any_write(rewritable_env):
-    """A tampered anchor entry with a ROOT-RELATIVE path (backslash/anchor form) must be
-    refused by name before any path math or write -- Windows root-relative escapes."""
+    """A tampered anchor entry with a Windows-rooted path must be
+    refused by name before any write on either host platform."""
     root, ws, config, state = rewritable_env
     svc = open_service(config, state)
     try:
@@ -320,13 +336,13 @@ def test_root_relative_anchor_paths_are_refused_before_any_write(rewritable_env)
         legacy = RewindAnchor(anchor_name="root-rel-attack", parent_task_id=anchor.parent_task_id,
                               parent_run_id=anchor.parent_run_id,
                               conversation_digest=anchor.conversation_digest,
-                              workspace_digests=(("\evil\share.txt", preimage),),
+                              workspace_digests=((r"\evil\share.txt", preimage),),
                               recorded_at=anchor.recorded_at, generation=anchor.generation)
         store.record(legacy)
         res, err = call(svc, "t6b", dict(action="restore", anchorName="root-rel-attack"))
         assert res is not None, f"err={err}"
         refused = {row.get("path"): row.get("code") for row in (res.get("files_refused") or [])}
-        assert refused.get("\evil\share.txt") == "PATH_INVALID", str(refused)
+        assert refused.get(r"\evil\share.txt") == "PATH_INVALID", str(refused)
         assert not (ws / "evil").exists()  # nothing was created inside the workspace
         assert res.get("files_written") == []
     finally:

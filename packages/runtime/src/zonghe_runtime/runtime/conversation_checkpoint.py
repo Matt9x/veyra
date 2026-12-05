@@ -34,7 +34,7 @@ import json
 import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from .context import ItemKind, WorkingMaterial
@@ -940,7 +940,9 @@ def restore_rewind_files(
         # so a tampered/crafted entry must never redirect the write outside the workspace
         # (absolute rel replaces the base; ".." escapes it). Same conditions the writeback
         # gate refuses, under the policy's own code.
-        if Path(rel).is_absolute() or Path(rel).anchor or ".." in Path(rel).parts:
+        relative = Path(rel)
+        windows = PureWindowsPath(rel)
+        if relative.anchor or windows.anchor or ".." in relative.parts or ".." in windows.parts:
             refused.append({"path": rel, "code": "PATH_INVALID"})
             continue
         # R-a (owner ruling 2026-11-14): EVERY path is re-adjudicated against the CURRENT

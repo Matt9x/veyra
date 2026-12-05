@@ -16,9 +16,11 @@
 
 from __future__ import annotations
 
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from veritas.context import ContextBuilder
 from veritas.context_compiler import ContextCompiler
@@ -248,8 +250,14 @@ class M1ScopeIsolationTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         with tmp as directory:
             memory = self._memory(directory)
-            memory.remember("deploy uses the blue-green script", scope="project:A", source="agent", confidence=0.9)
-            memory.remember("deploy uses the blue-green script", scope="project:B", source="agent", confidence=0.9)
+            content = "deploy uses the blue-green script"
+            with patch("veritas.memory.time.time", return_value=1_700_000_000.0):
+                first = memory.remember(content, scope="project:A", source="agent", confidence=0.9)
+                second = memory.remember(content, scope="project:B", source="agent", confidence=0.9)
+            self.assertEqual(first.id, f"l2-1700000000000-{content[:16]}")
+            self.assertNotEqual(first.id, second.id)
+            with self.assertRaises(sqlite3.IntegrityError):
+                memory.remember(content, scope="project:B", source="agent", confidence=0.9, memory_id=first.id)
             hits_a = memory.recall("deploy blue-green", scopes=["project:A"])
             hits_b = memory.recall("deploy blue-green", scopes=["project:B"])
             self.assertEqual([hit.scope for hit in hits_a], ["project:A"])

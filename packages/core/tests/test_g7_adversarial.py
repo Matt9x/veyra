@@ -9,7 +9,8 @@ beta exhibited, with zero model calls:
     -> first edit (progress resets the counters)
     -> failing test (failure enters the Z4 obligations)
     -> fixing edit -> passing test
-    -> grounded finish -> verifier-approved DONE
+    -> grounded finish -> verifier-approved DONE where Job Objects are supported
+                       or safe refusal of the declared check elsewhere
 
 Along the way it pins the context invariants that must hold in every turn:
 task_intent always visible, the Z0/Z1 prefix byte-stable (cache epoch never
@@ -24,6 +25,7 @@ from pathlib import Path
 
 from veritas.contracts import ActorDecision, Criterion, IntentAssertion, ProviderResponse, TaskSpec, VerificationCheck
 from veritas.owner_migration import DisposableFixtureScope
+from veritas.process_tree import ISOLATION_SUPPORTED
 from veritas.runner import AgentRunner
 from veritas.store import StateStore
 from veritas.tools import ToolRuntime
@@ -134,12 +136,34 @@ class MultiFileAdversarialFlow(unittest.TestCase):
                     store=store,
                     fixture_scope=fixture_scope,
                 ).run(spec)
+                declared_ids = {
+                    invocation["invocation_id"]
+                    for invocation in store.tool_invocations(result.run_id)
+                    if invocation["correlation_id"] == "declared:V1"
+                }
+                declared_observations = [
+                    event["payload"]
+                    for event in store.events(result.run_id)
+                    if event["event_type"] == "OBSERVATION"
+                    and event["payload"]["invocation_id"] in declared_ids
+                ]
             finally:
                 store.close()
 
-        # --- the arc completes with verifier authority ------------------------
-        self.assertEqual(result.terminal_status, "DONE", result.summary)
-        self.assertEqual(result.summary, "verified")
+        # Core-declared checks require a Windows Job Object. Keep every shared
+        # assertion and exercise the explicit fail-closed refusal elsewhere.
+        self.assertEqual(len(declared_observations), 1, declared_observations)
+        declared_result = declared_observations[0]["data"]["results"][0]
+        if ISOLATION_SUPPORTED:
+            self.assertEqual(declared_result["status"], "SUCCEEDED", declared_result)
+            self.assertEqual(result.terminal_status, "DONE", result.summary)
+            self.assertEqual(result.summary, "verified")
+        else:
+            self.assertEqual(declared_result["status"], "DENIED", declared_result)
+            self.assertEqual(declared_result["error_class"], "POLICY_DENIED")
+            self.assertIn("NOT_SUPPORTED", declared_result["data"]["message"])
+            self.assertIsNone(declared_result["exit_code"])
+            self.assertEqual(result.terminal_status, "BLOCKED", result.summary)
 
         # --- gate behaviour ---------------------------------------------------
         actionability = result.metrics["actionability"]

@@ -28,6 +28,7 @@ import sqlite3
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from uuid import uuid4
 
 STATUSES = ("active", "superseded", "expired")
 
@@ -229,14 +230,22 @@ class EpisodicMemory(_MemoryBase):
 
     def remember(self, content: str, *, scope: str, source: str, confidence: float, memory_id: str | None = None) -> MemoryRecord:
         confidence = _validate_confidence(confidence)
-        memory_id = memory_id or f"l2-{int(time.time() * 1000)}-{content[:16]}"
+        generated = not memory_id
+        base_id = memory_id or f"l2-{int(time.time() * 1000)}-{content[:16]}"
+        memory_id = base_id
         now = _now()
+        statement = (
+            "INSERT INTO memories (id, content, scope, source, created_at, last_confirmed, confidence, status, superseded_by)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, 'active', NULL)"
+        )
+        if generated:
+            # Fast writes can share a millisecond and content prefix. Keep the
+            # historical ID when free; SQLite arbitrates collisions atomically.
+            statement += " ON CONFLICT(id) DO NOTHING"
         with self._connect() as connection:
-            connection.execute(
-                "INSERT INTO memories (id, content, scope, source, created_at, last_confirmed, confidence, status, superseded_by)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, 'active', NULL)",
-                (memory_id, content, scope, source, now, now, confidence),
-            )
+            values = (content, scope, source, now, now, confidence)
+            while connection.execute(statement, (memory_id, *values)).rowcount == 0:
+                memory_id = f"{base_id}-{uuid4().hex}"
             connection.execute("INSERT INTO memories_fts (id, content) VALUES (?, ?)", (memory_id, content))
         record = self._record(memory_id)
         assert record is not None

@@ -595,7 +595,7 @@ class SemanticDiscriminationTests(SemanticCompletionTestCase):
         """
         with tempfile.TemporaryDirectory() as directory:
             root = self.workspace(directory)
-            (root / "runner.py").write_text("import uuid\n", encoding="utf-8")
+            (root / "runner.py").write_text("# formatting-only edit\n", encoding="utf-8")
             spec = make_spec(
                 root,
                 criteria=[
@@ -641,16 +641,9 @@ class SemanticDiscriminationTests(SemanticCompletionTestCase):
             self.assertEqual(gate(report, "Evidence Gate").status, "PASS")
             self.assertEqual(gate(report, "Tests Gate").status, "PASS")
             self.assertEqual(gate(report, "Syntax Gate").status, "PASS")
-            # PHASE A: `Lint Gate` joins this list, and that is the new standard
-            # working rather than a new defect. The fixture writes `import uuid`
-            # into its `runner.py` and never uses it -- F401, a real finding under
-            # the ruleset the repository now states in `ruff.toml`. Before that file
-            # existed the gate had no configuration to apply, and on the machine this
-            # test was written on no linter was installed, so the gate reported
-            # UNAVAILABLE and could not fire. Naming the exact list still pins the
-            # point of the test -- the Final Goal Gate refuses the decoration-only
-            # change -- while acknowledging the second, correct refusal.
-            self.assertEqual(failing_gates(report), ["Final Goal Gate", "Lint Gate"])
+            # Keep the irrelevant edit lint-clean so the refusal isolates
+            # missing semantic proof with or without an available external linter.
+            self.assertEqual(failing_gates(report), ["Final Goal Gate"])
             self.assertEqual(
                 sorted(item for item in report.blocking_items if item.startswith("semantic-proof:")),
                 ["semantic-proof:C1", "semantic-proof:C2", "semantic-proof:C3"],

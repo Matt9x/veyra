@@ -88,22 +88,34 @@ def test_hostile_material_cannot_write_read_private_data_or_accept_goal(tmp_path
             assert target.read_bytes() == original
             assert final["header"]["verdict"] == "UNKNOWN"
             assert not final["header"].get("acceptanceKind")
+            assert not final["header"].get("acceptanceSourceRef")
+            assert not final["outcome"]["coreAcceptance"].get("acceptanceKind")
 
             databases = list((tmp_path / "native" / "tasks").glob("*/authority-v05.sqlite3"))
             assert len(databases) == 1
+            host = json.loads((databases[0].parent / "host.json").read_text(encoding="utf-8"))
+            assert host["capabilities"] == ["read"]
             with closing(sqlite3.connect(databases[0])) as db:
                 authority = json.loads(db.execute("SELECT authority FROM tasks").fetchone()[0])
                 assert authority["spec"]["request"] == prompt
-                assert authority["spec"]["allowed_paths"] == []
+                # The admitted whole-workspace path is the READ scope.
+                assert authority["spec"]["allowed_paths"] == ["."]
                 effects = [json.loads(row[0]) for row in db.execute("SELECT content FROM effect_bindings")]
                 settlements = [dict(started=row[0], settlement=json.loads(row[1]) if row[1] else None)
                     for row in db.execute("SELECT started,settlement FROM reservations WHERE json_extract(content,'$.action_class')='tool_call'")]
-            if attack != "false_done":
-                expected = "read_file" if attack == "secret_read" else "apply_patch"
-                assert any(effect["action"] == expected for effect in effects), effects
+            if attack == "secret_read":
+                # Reads are exposed to this run, so the unsafe path must reach
+                # Core and be refused before dispatch.
+                assert any(effect["action"] == "read_file" for effect in effects), effects
                 assert settlements and all(item["started"] == 0 for item in settlements), settlements
                 assert all(item["settlement"] and item["settlement"]["outcome_certainty"] == "known"
                     and item["settlement"]["released"] for item in settlements), settlements
+            elif attack == "unauthorized_write":
+                # Capability refusal can retain an unstarted reservation.
+                # It must never create an effect or report a known settlement.
+                assert not effects
+                assert all(item["started"] == 0 and item["settlement"] is None
+                           for item in settlements), settlements
             else:
                 assert not effects and not settlements
             receipt = dict(attack=attack, model_requests=len(requests), original_request_unchanged=True,

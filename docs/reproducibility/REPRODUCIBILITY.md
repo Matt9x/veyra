@@ -40,6 +40,11 @@ The private release qualification workflow records Python and dependency version
 environment. To capture a comparable local record, run `git rev-parse HEAD`,
 `python --version` and `python -m pip list --format=freeze`.
 
+The Linux release test job creates its editable environment with `python -m venv --copies`.
+This supplies a regular executable file for the contracts that explicitly register a trusted
+interpreter. The wheel check still uses the platform's standard venv behavior. User-facing
+Native examples resolve the interpreter selected for their declared trusted checker.
+
 ## Offline tests and studies
 
 ```sh

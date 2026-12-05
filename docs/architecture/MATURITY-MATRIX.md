@@ -30,6 +30,10 @@ research mechanisms.
 | SkillForge -> Trajectory Logs | Offline candidate extractor (`S7`) | Manual CLI/API | `packages/skillforge/tests/test_evidence_summary_live.py` |
 | ToolBridge -> Core (`X4`) | Designed seam contract | Not wired live | `packages/toolbridge/docs/x4/X4_INTEGRATION_CONTRACT.md` |
 
+The frozen Model Cache workspace namespace normalizes backslashes as path separators.
+On POSIX, its qualified workspace path names use forward slashes for hierarchy and exclude
+literal backslash characters in path components.
+
 ## Explicit Non-Goals in `0.1.0rc2`
 
 - No PySide6 Desktop GUI or Textual TUI shells (`DESKTOP_SURFACE_EXCLUDED`).

@@ -46,6 +46,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
+      - name: Prepare the Linux interpreter for trusted-executable tests
+        if: runner.os == 'Linux'
+        run: |
+          qualified_env="$RUNNER_TEMP/veyra-editable"
+          python -m venv --copies "$qualified_env"
+          printf '%s\n' "$qualified_env/bin" >> "$GITHUB_PATH"
       - name: Install editable packages and record dependencies
         run: |
           python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel

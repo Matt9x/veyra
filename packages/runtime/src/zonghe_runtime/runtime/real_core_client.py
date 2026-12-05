@@ -387,8 +387,7 @@ class RealCoreClient:
             return 0
         proc, self._proc = self._proc, None
         try:
-            if proc.stdin is not None:
-                proc.stdin.close()
+            # communicate() closes stdin to send EOF and drains both output pipes.
             proc.communicate(timeout=120)
             return proc.returncode if proc.returncode is not None else 0
         except subprocess.TimeoutExpired:

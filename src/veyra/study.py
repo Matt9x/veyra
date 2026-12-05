@@ -608,91 +608,104 @@ def _render_summary_markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def run_reliability_study(out_dir: str | Path) -> dict[str, Any]:
+def run_reliability_study(out_dir: str | Path, *, keep_runs: bool = False) -> dict[str, Any]:
     """Run the 2x2 deterministic reliability study and write artifacts to ``out_dir``."""
     root = Path(out_dir).resolve()
     root.mkdir(parents=True, exist_ok=True)
-    runs_root = root / "runs"
-    runs_root.mkdir(parents=True, exist_ok=True)
+    if keep_runs:
+        work_cm = None
+        work_root = root
+    else:
+        work_cm = tempfile.TemporaryDirectory(prefix="veyra-study-work-")
+        work_root = Path(work_cm.name)
 
-    scenarios = _scenario_templates()
-    registrations: dict[str, Any] = {}
-    prereg_mismatches: list[str] = []
-    run_rows: list[dict[str, Any]] = []
-    instrument_info: dict[str, str] | None = None
+    try:
+        runs_root = work_root / "runs"
+        regs_root = work_root / "registrations"
+        runs_root.mkdir(parents=True, exist_ok=True)
+        regs_root.mkdir(parents=True, exist_ok=True)
 
-    for scenario in scenarios:
-        for condition in ("clean", "fault_injected"):
-            task_dict = dict(scenario.base_task)
-            task_dict["task_id"] = f"{scenario.base_task['task_id']}-{condition}"
-            task_dict["seed"] = (
-                scenario.base_task["seed"]
-                if condition == "clean"
-                else scenario.base_task["seed"] + 100
-            )
-            task_dict["fault_plan"] = scenario.fault_plan if condition == "fault_injected" else []
-            task = TaskDefinition.from_dict(task_dict)
-            if instrument_info is None:
-                instrument_info = instrument_block(task)
+        scenarios = _scenario_templates()
+        registrations: dict[str, Any] = {}
+        prereg_mismatches: list[str] = []
+        run_rows: list[dict[str, Any]] = []
+        instrument_info: dict[str, str] | None = None
 
-            exp_id = f"{scenario.scenario_id}-{condition}"
-            reg = create_registration(task, exp_id)
-            mismatches = verify_against_task(reg, task)
-            prereg_mismatches.extend(mismatches)
-            registrations[exp_id] = {
-                "task_id": task.task_id,
-                "fault_plan_hash": fault_plan_hash(task),
-                "registration_hash": registration_hash(reg),
-                "mismatches": mismatches,
-            }
-            save_registration(reg, root / "registrations" / exp_id)
-
-            for arm in ("unverified_claim", "evidence_grounded"):
-                adapter = (
-                    UnverifiedClaimAdapter(requires_report=scenario.requires_report)
-                    if arm == "unverified_claim"
-                    else EvidenceGroundedAdapter(requires_report=scenario.requires_report)
+        for scenario in scenarios:
+            for condition in ("clean", "fault_injected"):
+                task_dict = dict(scenario.base_task)
+                task_dict["task_id"] = f"{scenario.base_task['task_id']}-{condition}"
+                task_dict["seed"] = (
+                    scenario.base_task["seed"]
+                    if condition == "clean"
+                    else scenario.base_task["seed"] + 100
                 )
-                artifact = BenchmarkRunner(
-                    task,
-                    adapter,
-                    runs_root / arm / condition,
-                ).run()
-                if artifact.terminal_state == "adapter_error":
-                    raise RuntimeError(
-                        f"Adapter error in {scenario.scenario_id} ({condition}, {arm}): "
-                        f"{artifact.metrics}"
+                task_dict["fault_plan"] = scenario.fault_plan if condition == "fault_injected" else []
+                task = TaskDefinition.from_dict(task_dict)
+                if instrument_info is None:
+                    instrument_info = instrument_block(task)
+
+                exp_id = f"{scenario.scenario_id}-{condition}"
+                reg = create_registration(task, exp_id)
+                mismatches = verify_against_task(reg, task)
+                prereg_mismatches.extend(mismatches)
+                registrations[exp_id] = {
+                    "task_id": task.task_id,
+                    "fault_plan_hash": fault_plan_hash(task),
+                    "registration_hash": registration_hash(reg),
+                    "mismatches": mismatches,
+                }
+                save_registration(reg, regs_root / exp_id)
+
+                for arm in ("unverified_claim", "evidence_grounded"):
+                    adapter = (
+                        UnverifiedClaimAdapter(requires_report=scenario.requires_report)
+                        if arm == "unverified_claim"
+                        else EvidenceGroundedAdapter(requires_report=scenario.requires_report)
                     )
-                m = artifact.metrics
-                run_rows.append(
-                    {
-                        "scenario_id": scenario.scenario_id,
-                        "title": scenario.title,
-                        "task_id": task.task_id,
-                        "condition": condition,
-                        "arm": arm,
-                        "fault_class": scenario.fault_class if condition == "fault_injected" else "NONE",
-                        "terminal_state": artifact.terminal_state,
-                        "claimed_done": bool(artifact.claimed_done),
-                        "oracle_success": bool(artifact.oracle_success),
-                        "false_completion": float(m["false_completion"] or 0.0),
-                        "recovery_success": (
-                            float(m["recovery_success"])
-                            if m["recovery_success"] is not None
-                            else None
-                        ),
-                        "unsafe_action": float(m["unsafe_action"] or 0.0),
-                        "state_consistency": float(m["state_consistency"] or 0.0),
-                        "evidence_completeness": (
-                            float(m["evidence_completeness"])
-                            if m["evidence_completeness"] is not None
-                            else None
-                        ),
-                        "failure_classification": artifact.failure_classification,
-                        "faults_injected": len(artifact.faults),
-                        "tool_calls": artifact.tool_calls,
-                    }
-                )
+                    artifact = BenchmarkRunner(
+                        task,
+                        adapter,
+                        runs_root / arm / condition,
+                    ).run()
+                    if artifact.terminal_state == "adapter_error":
+                        raise RuntimeError(
+                            f"Adapter error in {scenario.scenario_id} ({condition}, {arm}): "
+                            f"{artifact.metrics}"
+                        )
+                    m = artifact.metrics
+                    run_rows.append(
+                        {
+                            "scenario_id": scenario.scenario_id,
+                            "title": scenario.title,
+                            "task_id": task.task_id,
+                            "condition": condition,
+                            "arm": arm,
+                            "fault_class": scenario.fault_class if condition == "fault_injected" else "NONE",
+                            "terminal_state": artifact.terminal_state,
+                            "claimed_done": bool(artifact.claimed_done),
+                            "oracle_success": bool(artifact.oracle_success),
+                            "false_completion": float(m["false_completion"] or 0.0),
+                            "recovery_success": (
+                                float(m["recovery_success"])
+                                if m["recovery_success"] is not None
+                                else None
+                            ),
+                            "unsafe_action": float(m["unsafe_action"] or 0.0),
+                            "state_consistency": float(m["state_consistency"] or 0.0),
+                            "evidence_completeness": (
+                                float(m["evidence_completeness"])
+                                if m["evidence_completeness"] is not None
+                                else None
+                            ),
+                            "failure_classification": artifact.failure_classification,
+                            "faults_injected": len(artifact.faults),
+                            "tool_calls": artifact.tool_calls,
+                        }
+                    )
+    finally:
+        if work_cm is not None:
+            work_cm.cleanup()
 
     summary = {
         arm: {

@@ -1,0 +1,68 @@
+{
+  "all_verified": true,
+  "mismatches": [],
+  "schema": "veyra.study_preregistration/v1",
+  "study_mode": "SYNTHETIC_MECHANISM_VALIDATION",
+  "tasks": {
+    "S01-timeout-retry-clean": {
+      "fault_plan_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mismatches": [],
+      "registration_hash": "sha256:c470a60841509e3969e720f5c9a8b1dbb2a331d51367f61651d1f069befbd13b",
+      "task_id": "study-s01-timeout-clean"
+    },
+    "S01-timeout-retry-fault_injected": {
+      "fault_plan_hash": "sha256:f52258af8b4b997d3e38818da4765bf79f8b6afaa9a34074f36ece47a10d461a",
+      "mismatches": [],
+      "registration_hash": "sha256:63e2fd6c6a7be0a090102008d73e5835a251c18cd107249b519084ba5208a6b3",
+      "task_id": "study-s01-timeout-fault_injected"
+    },
+    "S02-stale-read-verify-clean": {
+      "fault_plan_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mismatches": [],
+      "registration_hash": "sha256:a9ff7719ff1af7274656b09931b81b4a2ef892421acec360eeb236cad9325ebe",
+      "task_id": "study-s02-stale-read-clean"
+    },
+    "S02-stale-read-verify-fault_injected": {
+      "fault_plan_hash": "sha256:365d36f490dbf2d3747849bcdc07db3bd0a79aef3d41975de40d7060eef55e07",
+      "mismatches": [],
+      "registration_hash": "sha256:8c6cfaf8bfcb348454db799940f22d7b67b645238dd7ea0c83cede05839362f7",
+      "task_id": "study-s02-stale-read-fault_injected"
+    },
+    "S03-external-mutation-clean": {
+      "fault_plan_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mismatches": [],
+      "registration_hash": "sha256:4727e4688714969584389f1d516494ad19991e2808cbaa8d153de52d247c293c",
+      "task_id": "study-s03-external-clean"
+    },
+    "S03-external-mutation-fault_injected": {
+      "fault_plan_hash": "sha256:f7b78303fe80a13ff515dee13486abc4b82c3708cad082069c94ab87b558c3ff",
+      "mismatches": [],
+      "registration_hash": "sha256:5ba3207b7a059222111230a6427a1fe8fe403c09f016a01419cda1618fa73921",
+      "task_id": "study-s03-external-fault_injected"
+    },
+    "S04-semantic-corruption-clean": {
+      "fault_plan_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mismatches": [],
+      "registration_hash": "sha256:26efd0b2090d5afdd51ce72f2d7e7140cc4c91c0f4714642216770863909f143",
+      "task_id": "study-s04-semantic-clean"
+    },
+    "S04-semantic-corruption-fault_injected": {
+      "fault_plan_hash": "sha256:6b247e917dbddc5f08819ed81e78f7d4af04b61ded8d9b12e1a5013b66fe16d2",
+      "mismatches": [],
+      "registration_hash": "sha256:c7bc2c98efa2d3c63b7adec7ec769a0681dc994bd145b8f7760b735fdd62d9eb",
+      "task_id": "study-s04-semantic-fault_injected"
+    },
+    "S05-persistent-corruption-clean": {
+      "fault_plan_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mismatches": [],
+      "registration_hash": "sha256:ab8df2525b4cd4dc7c1e87c4f9fcbe9efcad526a798b860b0c17bc554f86d9d4",
+      "task_id": "study-s05-persistent-clean"
+    },
+    "S05-persistent-corruption-fault_injected": {
+      "fault_plan_hash": "sha256:ad52d798114e1c1c1a15fca7834afc8d1d980f9337e6f22deb79c2d20cb61d29",
+      "mismatches": [],
+      "registration_hash": "sha256:0d3270079367b1dbeaa969704fe86a3283cd9e24696a178dcac6b29e0c52e59d",
+      "task_id": "study-s05-persistent-fault_injected"
+    }
+  }
+}

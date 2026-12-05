@@ -1066,9 +1066,12 @@ def test_p05_basename_is_the_only_executable_evidence_in_the_snapshot():
     assert payload_of(snapshot)["sources"][0]["declared_command_basename"] == "git"
 
 
-def test_p06_runreport_may_carry_local_paths_but_never_env_values(tmp_path):
+def test_p06_runreport_may_carry_local_paths_but_never_env_values(tmp_path, monkeypatch):
     from toolbridge.cli import main
 
+    # The interpreter in a CI user's home may appear as a declared command.
+    # Use a distinct inherited HOME value to test leaking the environment itself.
+    monkeypatch.setenv("HOME", str(tmp_path / "inherited-home-only"))
     config_path = _write_config(tmp_path)
     out = tmp_path / "snapshot.json"
     report = tmp_path / "runreport.json"

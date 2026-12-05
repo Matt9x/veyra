@@ -7,6 +7,7 @@ import signal
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import BinaryIO
 
 
 def run_test_process(
@@ -26,23 +27,29 @@ def run_test_process(
         )
         try:
             returncode = process.wait(timeout=timeout_s)
-        except subprocess.TimeoutExpired:
-            try:
-                if os.name == "nt":
-                    subprocess.run(
-                        ["taskkill.exe", "/T", "/F", "/PID", str(process.pid)],
-                        stdout=output,
-                        stderr=subprocess.STDOUT,
-                        timeout=15,
-                        check=False,
-                    )
-                else:
-                    os.killpg(process.pid, signal.SIGKILL)
-            except (ProcessLookupError, subprocess.TimeoutExpired):
-                pass
-            if process.poll() is None:
-                process.kill()
-            process.wait(timeout=15)
+        except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
+            _terminate_tree(process, output)
+            if isinstance(exc, KeyboardInterrupt):
+                raise
             returncode = 124
         output.seek(0)
         return returncode, output.read().decode("utf-8", errors="replace")
+
+
+def _terminate_tree(process: subprocess.Popen, output: BinaryIO) -> None:
+    try:
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill.exe", "/T", "/F", "/PID", str(process.pid)],
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                timeout=15,
+                check=False,
+            )
+        else:
+            os.killpg(process.pid, signal.SIGKILL)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    if process.poll() is None:
+        process.kill()
+    process.wait(timeout=15)

@@ -162,10 +162,20 @@ def test_the_same_request_id_and_content_replays_without_a_second_record(tmp_pat
         first = service.handle(mcp_request("mcp-1", "get_events"))
         replay = service.handle(mcp_request("mcp-1", "get_events"))
         assert replay["result"] == first["result"]
+
+        def operation_published(snapshot):
+            operation = snapshot.get("mcpOperation") or {}
+            return (operation.get("requestId") == "mcp-1"
+                    and operation.get("state") in {"APPLIED", "REFUSED", "UNKNOWN"})
+
+        # The owner writes its terminal record before publishing the snapshot.
+        # Windows can refuse a file open while the owner is replacing it.
+        settled = wait_snapshot(service, operation_published)
         records = list((native_state / "mcp-queue").glob("*.json"))
         assert len(records) == 1
         record = json.loads(records[0].read_text(encoding="utf-8"))
         assert record["request_id"] == "mcp-1"
+        assert record["state"] == settled["mcpOperation"]["state"]
         assert queued_requests == ["mcp-1"]
         assert record["payload"] == {"taskId": "task-1", "extensionId": "ext-1",
                                      "resourceId": "server-1", "operation": "get_events"}

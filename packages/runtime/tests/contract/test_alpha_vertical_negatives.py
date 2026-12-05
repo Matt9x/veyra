@@ -41,7 +41,8 @@ def new_session(root, protected=False, timeout_case=False):
     env["PYTHONPATH"] = str(CORE / "src")
     identity = json.loads(subprocess.check_output([sys.executable, "-B", "-m", "veritas.zr_abi_v05",
         "--workspace-identity", str(workspace)], env=env))
-    command = NativeCommandConfig(executables=(("python", sys.executable),), max_timeout_s=30)
+    executable = str(Path(sys.executable).resolve())
+    command = NativeCommandConfig(executables=(("python", executable),), max_timeout_s=30)
     host = dict(task_id="alpha02-negative", workspace_id=identity["workspace_id"], draft=draft,
         confirmation=dict(confirmation_id="labelled-fixture", draft_digest=draft_digest(draft),
             confirmed_by="synthetic-test-operator", confirmed_by_user=True),

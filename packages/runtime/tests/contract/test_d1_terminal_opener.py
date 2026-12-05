@@ -54,7 +54,7 @@ class TestTheCoreApprovedTerminalOpener(unittest.TestCase):
         self.addCleanup(lambda: __import__("shutil").rmtree(self.holder, ignore_errors=True))
         workspace, host, profile = native_files(self.holder)
         self.workspace = workspace
-        executables = {"python": sys.executable}
+        executables = {"python": str(Path(sys.executable).resolve())}
         document = json.loads(host.read_text(encoding="utf-8"))
         document["capabilities"] = ["read", "command"]
         document["approval_capability"] = "a" * 64
@@ -72,7 +72,7 @@ class TestTheCoreApprovedTerminalOpener(unittest.TestCase):
         from zonghe_runtime.runtime.session import RuntimeSession
 
         job_config = NativeJobConfig(
-            executables=(("python", sys.executable),), max_output_bytes=65536,
+            executables=tuple(executables.items()), max_output_bytes=65536,
             max_lifetime_s=20, max_argument_bytes=4096, interactive_stdin=True)
         self.session = RuntimeSession(
             core_root=CORE, runtime_root=RUNTIME, workspace=workspace,

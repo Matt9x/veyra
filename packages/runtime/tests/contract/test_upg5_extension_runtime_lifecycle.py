@@ -71,6 +71,13 @@ def make_session(tmp_path, family, monkeypatch, *, allow_hook=True):
             "resources": list(descriptor.resources), "visibility": descriptor.visibility.value,
             "source": descriptor.source, "configured": descriptor.configured,
             "unavailable_reason": descriptor.unavailable_reason,
+            "process_contract": dict(
+                version=1, kind="plugin_hook", extension_id=binding.extension_id,
+                resource_id=binding.resource_id, points=list(binding.hook_points),
+                package_root=str(binding.package_root.resolve()),
+                script_path=binding.script_path.relative_to(binding.package_root).as_posix(),
+                python_executable=str(Path(sys.executable).resolve()),
+            ),
         }
     host.write_text(json.dumps(host_config), encoding="utf-8")
     profile_config = json.loads(profile.read_text(encoding="utf-8"))
@@ -102,6 +109,17 @@ def make_session(tmp_path, family, monkeypatch, *, allow_hook=True):
     return session, transport
 
 
+def approve_pending_hook(session, family):
+    result = session.execute_loop()
+    assert result.outcome.value == "ASKED_HUMAN", (result.outcome.value, result.termination_reason)
+    tickets = [ticket for ticket in session.core.list_approvals() if ticket.status == "PENDING"]
+    assert len(tickets) == 1
+    ticket = tickets[0]
+    assert ticket.action in family.internal_hook_adapters
+    assert not family.internal_hook_adapters[ticket.action].invocations
+    session.core.host_decide_approval(ticket.request_id, decision="allow")
+
+
 def test_native_hook_dispatch_is_budgeted_captured_and_unknown_never_replays(tmp_path, monkeypatch):
     marker = tmp_path / "hook-runs.txt"
     script = tmp_path / "budgeted_hook.py"
@@ -116,6 +134,7 @@ def test_native_hook_dispatch_is_budgeted_captured_and_unknown_never_replays(tmp
     session, transport = make_session(tmp_path, family, monkeypatch)
     try:
         session.open(spec_ref="T-NATIVE-SESSION", idempotency_key="upg5-hook-budgeted-unknown")
+        approve_pending_hook(session, family)
         first = session.execute_loop()
         assert first.outcome.value == "ASKED_HUMAN"
         assert first.termination_reason == "EXTENSION_HOOK_ASK:session"
@@ -127,13 +146,19 @@ def test_native_hook_dispatch_is_budgeted_captured_and_unknown_never_replays(tmp
         assert any("STARTED" in item.entry.detail and hook_id in item.entry.detail for item in session.log.entries)
         assert any("EXTENSION_HOOK_RESULT" in item.entry.detail and "SETTLEMENT_UNKNOWN" in item.entry.detail
                    for item in session.log.entries)
-        result_record = next(json.loads(item.entry.detail) for item in session.log.entries
-                             if "EXTENSION_HOOK_RESULT" in item.entry.detail)
-        artifact = session.artifacts.get(result_record["artifact_id"])
+        records = [json.loads(item.entry.detail) for item in session.log.entries
+                   if "EXTENSION_HOOK_RESULT" in item.entry.detail]
+        waiting, dispatched = records
+        assert waiting["state"] == "WAITING_FOR_APPROVAL" and not waiting["started"]
+        assert dispatched["core_state"] == "SETTLEMENT_UNKNOWN" and dispatched["started"]
+        assert dispatched["invocation_id"] == waiting["invocation_id"]
+        artifact = session.artifacts.get("artifact:" + dispatched["invocation_id"])
+        assert artifact is not None
         raw_capture = json.loads(artifact.content)
         assert json.loads(base64.b64decode(raw_capture["stdout_base64"])) == {
             "outcome": "no_opinion", "reason": "budgeted fixture"}
-        assert result_record["raw_sha256"] and "budgeted fixture" not in json.dumps(family.facts()["hook_diagnostics"])
+        assert raw_capture["raw_sha256"]
+        assert "budgeted fixture" not in json.dumps(family.facts()["hook_diagnostics"])
         # A repeated loop observes the durable UNKNOWN result and cannot start the same hook again.
         second = session.execute_loop()
         assert second.outcome.value == "ASKED_HUMAN"
@@ -167,6 +192,8 @@ def test_core_ask_never_starts_hook_process_or_target_dispatch(tmp_path, monkeyp
         hook_result = next(json.loads(item.entry.detail) for item in session.log.entries
                            if "EXTENSION_HOOK_RESULT" in item.entry.detail)
         assert hook_result["started"] is False and hook_result["decision"] == "ASK"
+        tickets = [ticket for ticket in session.core.list_approvals() if ticket.status == "PENDING"]
+        assert len(tickets) == 1 and tickets[0].action == hook_id
     finally:
         session.close()
 
@@ -186,6 +213,7 @@ def test_user_cancel_kills_owned_hook_process_and_wins_over_hook_ask(tmp_path, m
     errors = []
     try:
         session.open(spec_ref="T-NATIVE-SESSION", idempotency_key="upg5-hook-cancel")
+        approve_pending_hook(session, family)
         service = session.attach_inbox()
 
         def cancel_when_started():
@@ -233,6 +261,7 @@ def test_hook_timeout_is_settled_unknown_and_not_replayed(tmp_path, monkeypatch)
     session, transport = make_session(tmp_path, family, monkeypatch)
     try:
         session.open(spec_ref="T-NATIVE-SESSION", idempotency_key="upg5-hook-timeout")
+        approve_pending_hook(session, family)
         result = session.execute_loop()
         assert result.outcome.value == "ASKED_HUMAN"
         assert result.termination_reason == "EXTENSION_HOOK_ASK:session"
@@ -263,6 +292,7 @@ def test_real_pre_tool_hook_denial_blocks_native_broker_dispatch(tmp_path, monke
     session, transport = make_session(tmp_path, family, monkeypatch)
     try:
         session.open(spec_ref="T-NATIVE-SESSION", idempotency_key="upg5-hook-pre-tool")
+        approve_pending_hook(session, family)
         result = session.execute_loop()
         assert result.outcome.value == "STOPPED_FOR_SAFETY"
         assert result.termination_reason == "EXTENSION_HOOK_DENIED:pre_tool"
@@ -270,7 +300,7 @@ def test_real_pre_tool_hook_denial_blocks_native_broker_dispatch(tmp_path, monke
         assert session.broker.adapters["read_file"].invocations == []
         assert session.core.budget_view()["occupied"]["tool_calls"] == 1
         points = [item["point"] for item in family.hook_diagnostics]
-        assert points == ["session", "turn", "pre_tool"]
+        assert points == ["session", "turn", "pre_tool", "session", "pre_tool"]
         assert "EXTENSION_HOOK" in "\n".join(entry.entry.detail for entry in session.log.entries)
     finally:
         session.close()
@@ -286,13 +316,14 @@ def test_turn_hook_runs_through_core_and_unknown_blocks_before_provider(tmp_path
     session, transport = make_session(tmp_path, family, monkeypatch)
     try:
         session.open(spec_ref="T-NATIVE-SESSION", idempotency_key="upg5-hook-lifecycle")
+        approve_pending_hook(session, family)
         result = session.execute_loop()
         assert result.outcome.value == "ASKED_HUMAN"
         assert result.termination_reason == "EXTENSION_HOOK_ASK:turn"
         assert len(transport.requests) == 0
         assert len(session.broker.adapters["read_file"].invocations) == 0
         points = [item["point"] for item in family.hook_diagnostics]
-        assert points == ["session", "turn"]
+        assert points == ["session", "turn", "session", "turn"]
         facts = family.facts()["hook_diagnostics"]
         assert [item["point"] for item in facts] == points
         assert all("arguments" not in item for item in facts)
@@ -310,6 +341,7 @@ def test_post_tool_hook_uses_core_after_read_then_unknown_blocks_next_turn(tmp_p
     session, transport = make_session(tmp_path, family, monkeypatch)
     try:
         session.open(spec_ref="T-NATIVE-SESSION", idempotency_key="upg5-hook-post-tool")
+        approve_pending_hook(session, family)
         result = session.execute_loop()
         assert result.outcome.value == "ASKED_HUMAN"
         assert result.termination_reason == "EXTENSION_HOOK_ASK:post_tool"
@@ -321,7 +353,9 @@ def test_post_tool_hook_uses_core_after_read_then_unknown_blocks_next_turn(tmp_p
         assert any("SETTLEMENT_UNKNOWN" in item.entry.detail for item in session.log.entries
                    if "EXTENSION_HOOK_RESULT" in item.entry.detail)
         points = [item["point"] for item in family.hook_diagnostics]
-        assert points == ["session", "turn", "pre_tool", "post_tool"]
+        assert points == ["session", "turn", "pre_tool", "post_tool", "session", "post_tool"]
+        assert session.execute_loop().termination_reason == "EXTENSION_HOOK_ASK:post_tool"
+        assert len(transport.requests) == 1 and len(adapter.invocations) == 1
     finally:
         session.close()
 
@@ -359,6 +393,7 @@ def test_stop_veto_is_bounded_and_never_replays_completed_turn(tmp_path, monkeyp
     session, transport = make_session(tmp_path, family, monkeypatch)
     try:
         session.open(spec_ref="T-NATIVE-SESSION", idempotency_key="upg5-stop-veto")
+        approve_pending_hook(session, family)
         first = session.execute_loop()
         assert first.outcome.value == "ASKED_HUMAN"
         assert first.termination_reason == "EXTENSION_STOP_VETO:response_ended"

@@ -212,6 +212,7 @@ class _V2Replay:
     public_text: str = ""
     response_artifact_id: str = ""
     stop_results: dict = field(default_factory=dict)
+    lifecycle_hooks: dict[tuple[str, int, str], set[str]] = field(default_factory=dict)
     hook_results: dict = field(default_factory=dict)
     hook_intents: set = field(default_factory=set)
     advisory_hook_attempts: dict = field(default_factory=dict)
@@ -258,10 +259,15 @@ class _V2Replay:
                 state.advisory_hook_attempts[str(item.get("invocation_id", ""))] = item.get("point")
             elif item.get("event") == "EXTENSION_HOOK_RESULT":
                 invocation_id = str(item.get("invocation_id", ""))
-                state.hook_results[invocation_id] = dict(item,
+                entry = {key: value for key, value in item.items() if key not in ("event", "version")}
+                state.hook_results[invocation_id] = dict(entry,
                     state=item.get('state') or ('RECORDED' if item.get('core_state')=='SETTLED'
                         else 'WAITING_FOR_APPROVAL' if not item.get('started',True) else 'UNKNOWN'))
-                if item.get("point") == "stop" and item.get("decision") in ("ASK", "DENY"):
+                point = item.get("point")
+                if point in ("post_tool", "stop") and isinstance(state.pending, dict):
+                    boundary = (state.pending.get("batch_id"), state.pending.get("cursor"), point)
+                    state.lifecycle_hooks.setdefault(boundary, set()).add(invocation_id)
+                if point == "stop" and item.get("decision") in ("ASK", "DENY"):
                     batch_id = state.pending.get("batch_id", "") if isinstance(state.pending, dict) else ""
                     if batch_id:
                         state.stop_results[batch_id] = dict(outcome=RunOutcome.ASKED_HUMAN.value,
@@ -2159,6 +2165,7 @@ class RuntimeLoop:
         history = replay.history; argument_feedback = replay.argument_feedback
         stop_results = replay.stop_results; hook_results = replay.hook_results
         hook_intents = replay.hook_intents; repair_identities = replay.repair_identities
+        hook_checkpoint["entries"] = hook_results
         hook_checkpoint["advisory"] = replay.advisory_hook_attempts
         model_history = replay.model_history; count = replay.count
         public_text = replay.public_text; response_artifact_id = replay.response_artifact_id
@@ -2189,7 +2196,14 @@ class RuntimeLoop:
                 finish_attempts=self.finish_attempts_at_boundary, core_decision=None,
                 termination_reason=reason, public_text=public_text,
                 response_artifact_id=response_artifact_id)
-        # A completed response is a terminal presentation checkpoint. New demands require new admission.
+        def lifecycle_records(point):
+            if pending is None:
+                return ()
+            boundary = (pending["batch_id"], pending["cursor"], point)
+            return tuple(hook_results[ref] for ref in replay.lifecycle_hooks.get(boundary, ()))
+
+        # A completed response is a terminal presentation checkpoint. The only
+        # executable continuation is an original stop hook awaiting Core approval.
         if (pending is not None and pending.get("status") in ("pending","complete")
                 and not (self.autonomy_mode in {"auto_edit", "full_auto"}
                          and pending["batch_id"] in replay.autonomy_repair_batches)):
@@ -2206,6 +2220,26 @@ class RuntimeLoop:
                     publish_response(terminal, batch_sources.get(terminal.turn_id))
                 if pending["status"]!="complete":pending["status"]="complete";save(pending)
                 persisted_stop = stop_results.get(terminal.turn_id)
+                if (persisted_stop is not None
+                        and persisted_stop.get("reason") == "EXTENSION_HOOK_ASK:stop"
+                        and any(item["state"] == "WAITING_FOR_APPROVAL"
+                                for item in lifecycle_records("stop"))
+                        and not any(item["state"] == "UNKNOWN" for item in lifecycle_records("stop"))):
+                    if self._drain_inbox is not None:
+                        drain()
+                    cancelled = control_reason()
+                    if cancelled:
+                        return stop(cancelled)
+                    if not self._writer_is_live():
+                        return stop("Runtime writer lease/claim heartbeat failed")
+                    authority = self.core.task_authority(authority_epoch=epoch)
+                    if isinstance(authority, ABIRefusal) or not authority.available:
+                        return stop("CORE_AUTHORITY_UNAVAILABLE")
+                    binding = hashlib.sha256(authority.projection.model_dump_json().encode()).hexdigest()
+                    if pending["epoch"] != epoch or pending.get("authority_binding") != binding:
+                        return stop("PENDING_AUTHORITY_CHANGED")
+                    public_text = terminal.public_text
+                    return stop("RESPONSE_ENDED", outcome=RunOutcome.RESPONSE_ENDED)
                 if persisted_stop is not None and persisted_stop.get("outcome") == RunOutcome.ASKED_HUMAN.value:
                     return RunResult(outcome=RunOutcome.ASKED_HUMAN,turns=count,finish_attempts=0,
                         termination_reason=str(persisted_stop.get("reason") or "EXTENSION_HOOK_ASK:stop"),
@@ -2251,6 +2285,25 @@ class RuntimeLoop:
             gate_refusal = repair_gate(pending_result)
             if gate_refusal is not None:
                 return stop(gate_refusal)
+            post_hook = lifecycle_records("post_tool")
+            if post_hook:
+                if pending["epoch"] != epoch or pending.get("authority_binding") != binding:
+                    return stop("PENDING_AUTHORITY_CHANGED")
+                if any(item["decision"] == "DENY" for item in post_hook):
+                    return stop("EXTENSION_HOOK_DENIED:post_tool")
+                if any(item["state"] == "UNKNOWN" for item in post_hook):
+                    return stop("EXTENSION_HOOK_ASK:post_tool", outcome=RunOutcome.ASKED_HUMAN)
+                if any(item["state"] == "WAITING_FOR_APPROVAL" for item in post_hook):
+                    resumed_hook = hook("post_tool")
+                    cancelled = control_reason()
+                    if cancelled:
+                        return stop(cancelled)
+                    if resumed_hook is HookOutcome.DENY:
+                        return stop("EXTENSION_HOOK_DENIED:post_tool")
+                    if resumed_hook is HookOutcome.ASK or any(
+                            item["state"] == "WAITING_FOR_APPROVAL"
+                            for item in lifecycle_records("post_tool")):
+                        return stop("EXTENSION_HOOK_ASK:post_tool", outcome=RunOutcome.ASKED_HUMAN)
             if pending_result is not None and pending_result.private_continuation_required:
                 identity = pending_result.recovery.model_identity_digest if pending_result.recovery else None
                 if not self.adapter.has_private_continuation(identity, pending_result.turn_id):

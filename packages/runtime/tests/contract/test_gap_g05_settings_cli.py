@@ -260,15 +260,26 @@ def test_error_code_request_id_and_prompt_values_cannot_control_terminal(tmp_pat
     assert "\x1b" not in out.getvalue()+err.getvalue() and "\u202e" not in out.getvalue()+err.getvalue()
 
 
-def test_native_cli_parser_routes_settings_without_default_state_or_generic_request(tmp_path,monkeypatch,capsys):
+def test_native_cli_parser_routes_settings_without_default_state_or_generic_request(
+    tmp_path, monkeypatch, capsys
+):
     from zonghe_runtime.runtime import native_cli
-    module=cli_module();seen=[]
-    monkeypatch.setattr(module,"run_settings",lambda args,**kwargs:seen.append(args) or 0)
-    def forbidden(*args):raise AssertionError("new flow reached old default/generic path")
-    monkeypatch.setattr(native_cli,"default_state_root",forbidden)
-    monkeypatch.setattr(native_cli,"local_request",forbidden)
-    assert native_cli.main(["--state-root",str(tmp_path),"settings","show","--json"])==0
-    assert seen[0].settings_action=="show" and seen[0].json is True
+
+    def forbidden(*args):
+        raise AssertionError("settings flow reached the old default/generic path")
+
+    monkeypatch.setattr(native_cli, "default_state_root", forbidden)
+    monkeypatch.setattr(native_cli, "local_request", forbidden)
+    subject = store(tmp_path)
+    with DesktopService(state_root=subject.state_root, settings_store=subject) as service:
+        with local_channel.LocalChannelServer(service):
+            assert native_cli.main([
+                "--state-root", str(subject.state_root), "settings", "show", "--json",
+            ]) == 0
+
+    shown = json.loads(capsys.readouterr().out)
+    assert shown["context"] == subject.context()
+    assert shown["status"] == subject.read()["status"]
 
 
 # --- Real LocalChannel consumers (Task 3): no bind monkeypatch; real pipe+service+store. ---

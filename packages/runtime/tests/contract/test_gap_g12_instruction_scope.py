@@ -708,10 +708,16 @@ def test_review_m3_reparse_refusal_does_not_depend_on_the_native_flag(tmp_path):
     (workspace / "other" / "AGENTS.md").write_text("OTHER RULE", encoding="utf-8")
     linked = workspace / "sub" / "linked"
     linked.parent.mkdir(parents=True, exist_ok=True)
-    made = subprocess.run(["cmd", "/c", "mklink", "/J", str(linked), str(workspace / "other")],
-                          capture_output=True)
-    if made.returncode != 0:
-        pytest.skip("junction creation unavailable on this host")
+    if os.name == "nt":
+        made = subprocess.run(["cmd", "/c", "mklink", "/J", str(linked), str(workspace / "other")],
+                              capture_output=True)
+        if made.returncode != 0:
+            pytest.skip("junction creation unavailable on this host")
+    else:
+        try:
+            linked.symlink_to(workspace / "other", target_is_directory=True)
+        except OSError:
+            pytest.skip("directory symlinks unavailable in this test workspace")
     result = module.discover_for_target(
         target=linked / "deep" / "notes.txt", workspace_root=workspace,
         allowed_paths=[".", "sub", "other"], native_safe_targets=False)

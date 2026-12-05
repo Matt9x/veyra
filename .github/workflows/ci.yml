@@ -49,7 +49,7 @@ jobs:
       - name: Prepare a canonical Windows temporary directory
         if: runner.os == 'Windows'
         run: |
-          qualified_temp="$(python -c 'import os, sys; from pathlib import Path; p = Path(os.environ["RUNNER_TEMP"]) / "veyra-fixtures"; p.mkdir(exist_ok=True); p = p.resolve(strict=True); assert not any(x.is_symlink() or x.is_junction() for x in (p, *p.parents)); sys.stdout.write(str(p))')"
+          qualified_temp="$(python -c 'import os, sys; from pathlib import Path; p = Path(os.environ["LOCALAPPDATA"]).resolve(strict=True) / "Temp" / "veyra-fixtures"; p.mkdir(parents=True, exist_ok=True); p = p.resolve(strict=True); assert not any(x.is_symlink() or x.is_junction() for x in (p, *p.parents)); sys.stdout.write(str(p))')"
           printf 'TEMP=%s\nTMP=%s\nTMPDIR=%s\n' "$qualified_temp" "$qualified_temp" "$qualified_temp" >> "$GITHUB_ENV"
       - name: Prepare the Linux interpreter for trusted-executable tests
         if: runner.os == 'Linux'
@@ -114,7 +114,7 @@ jobs:
       - name: Prepare a canonical Windows temporary directory
         if: runner.os == 'Windows'
         run: |
-          qualified_temp="$(python -c 'import os, sys; from pathlib import Path; p = Path(os.environ["RUNNER_TEMP"]) / "veyra-fixtures"; p.mkdir(exist_ok=True); p = p.resolve(strict=True); assert not any(x.is_symlink() or x.is_junction() for x in (p, *p.parents)); sys.stdout.write(str(p))')"
+          qualified_temp="$(python -c 'import os, sys; from pathlib import Path; p = Path(os.environ["LOCALAPPDATA"]).resolve(strict=True) / "Temp" / "veyra-fixtures"; p.mkdir(parents=True, exist_ok=True); p = p.resolve(strict=True); assert not any(x.is_symlink() or x.is_junction() for x in (p, *p.parents)); sys.stdout.write(str(p))')"
           printf 'TEMP=%s\nTMP=%s\nTMPDIR=%s\n' "$qualified_temp" "$qualified_temp" "$qualified_temp" >> "$GITHUB_ENV"
       - name: Prepare the Linux interpreter for trusted-executable tests
         if: runner.os == 'Linux'

@@ -463,6 +463,16 @@ def test_reviewed_mcp_environment_pin_and_live_descriptor_revocation(tmp_path, m
     assert producer.health == "EXPIRED"
 
 
+def _python_startup_stderr_kind(stderr: bytes, executable: Path) -> str | None:
+    """Recognize the CPython startup warning without exposing captured text."""
+    if not stderr:
+        return None
+    warning = f"Failed to find real location of {executable}".encode("utf-8")
+    if stderr.lower() in (warning.lower() + b"\n", warning.lower() + b"\r\n"):
+        return "CPYTHON_EXECUTABLE_REALPATH_FAILED"
+    return "UNCLASSIFIED"
+
+
 def build_extension_supply(tmp_path):
     from zonghe_runtime.runtime.process_isolation import IsolationConfig, SupplyManifest
 
@@ -577,6 +587,7 @@ def test_advisory_hook_isolation_refuses_raw_or_unbounded_output(tmp_path, exten
         output_summary.update(
             stdout_bytes=len(stdout), stderr_bytes=len(stderr), capture_failure=failure,
             valid_stdout=advisory_code(stdout) in ADVISORY_CODES,
+            stderr_kind=_python_startup_stderr_kind(stderr, isolation.runtime_root / "python.exe"),
         )
         return stdout, stderr, failure
 
@@ -912,8 +923,11 @@ def test_formal_mcp_catalog_call_through_daily_host(tmp_path, exported, transpor
                     read_capture = getattr(runtime_transport, "snapshot", None)
                     capture = None
                     if callable(read_capture):
-                        _, observed, eof, lost = read_capture()
+                        streams, observed, eof, lost = read_capture()
                         capture = {"observed_bytes": observed, "eof": eof, "capture_lost": lost}
+                        if transport == "isolated_stdio":
+                            capture["stderr_kind"] = _python_startup_stderr_kind(
+                                streams[1], Path(contract["executable"]))
                     statuses.append({
                         "phase": producer.protocol_state, "health": producer.health,
                         "reason": producer.health_reason, "ready": producer.protocol_ready,

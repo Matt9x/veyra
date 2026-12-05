@@ -11,17 +11,15 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from uuid import uuid4
 
 import pytest
 
-from test_ov03_file_delivery import setup_task as _setup_task, preview
+from test_ov03_file_delivery import setup_task as _setup_task, preview, evidence
 from test_ov02_runtime_truth import configuration, call, wait
 from zonghe_runtime.desktop.backend import NativeDesktopBackend
 from zonghe_runtime.desktop.service import DesktopService
 
 
-EVIDENCE = Path(__file__).resolve().parents[2] / "work/ov03-file-delivery-01-20261024/negative-controls"
 REAL = "REAL_CORE_REAL_RUNTIME_OFFLINE_SYNTHETIC_PROVIDER"
 
 
@@ -42,10 +40,7 @@ def setup_task(tmp_path, monkeypatch, operations, **kwargs):
 
 
 def record(name, **values):
-    EVIDENCE.mkdir(parents=True, exist_ok=True)
-    destination = EVIDENCE / (name + "-" + uuid4().hex[:12] + ".json")
-    with destination.open("x", encoding="utf-8") as output:
-        json.dump(dict(evidenceClass=REAL, **values), output, ensure_ascii=False, indent=2)
+    evidence(name, dict(evidenceClass=REAL, **values))
 
 
 def change(snapshot):

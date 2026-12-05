@@ -159,28 +159,64 @@ def test_external_changes_preserve_settlement_and_refuse_preview(tmp_path, monke
 
 @pytest.mark.parametrize("operations,before,operation", [
     ([dict(op="replace",path="hello.py",content="new")], {"hello.py":b"old"}, "MODIFY"),
-    ([dict(op="delete",path="hello.py")], {"hello.py":b"old"}, "DELETE"),
     ([dict(op="replace",path="hello.py",content="same")], {"hello.py":b"same"}, "UNCHANGED"),
     ([dict(op="create",path="hello.py",content="first"),dict(op="replace",path="hello.py",content="last")], None, "CREATE"),
-    ([dict(op="create",path="hello.py",content="first"),dict(op="delete",path="hello.py")], None, "UNCHANGED"),
 ])
 def test_real_net_path_change_types(tmp_path, monkeypatch, operations, before, operation):
     service, backend, workspace, _, _, snap = setup_task(tmp_path, monkeypatch, operations, before=before)
     try:
-        # DELETE requires the existing Core Exact approval. This is a synthetic
-        # test operator's decision, not a human output-review acceptance.
-        for index in range(3):
-            if not snap.get("pendingApprovals"): break
-            for ticket in snap["pendingApprovals"]:
-                answer=call(service,"workbench.approve",dict(requestId=ticket["requestId"],decision="allow"),"delete-approval-"+str(index))
-                assert answer["ok"], answer
-            snap=wait(service,backend)
         evidence("net-observed-"+operation.lower(),dict(snapshot=snap))
         change, = snap["outcome"]["delivery"]["changes"]
         assert change["operation"] == operation and change["settlement"] == "SETTLED_KNOWN", change
         assert len(change["invocationIds"]) == len(operations)
         if not (workspace/"hello.py").exists(): assert change["fileRef"] is None and not change["capabilities"]["preview"]
         evidence("net-"+operation.lower(), dict(snapshot=snap))
+    finally:
+        service.close()
+
+
+@pytest.mark.parametrize("operations,before,pre_delete", [
+    ([dict(op="delete", path="hello.py")], {"hello.py": b"old"}, b"old"),
+    ([dict(op="create", path="hello.py", content="first"), dict(op="delete", path="hello.py")],
+     None, b"first"),
+], ids=["delete-existing", "create-then-delete"])
+def test_exact_approved_delete_without_proven_core_settlement_stays_unknown(
+    tmp_path, monkeypatch, operations, before, pre_delete,
+):
+    service, backend, workspace, transport, config, queued = setup_task(
+        tmp_path, monkeypatch, operations, before=before,
+    )
+    try:
+        target = workspace / "hello.py"
+        assert target.read_bytes() == pre_delete
+        assert queued["header"]["execution"] == "WAITING_FOR_APPROVAL"
+        ticket, = queued["pendingApprovals"]
+        assert ticket["toolId"] == "apply_patch" and ticket["argsDigest"] and ticket["invocationId"]
+        answer = call(
+            service, "workbench.approve", dict(requestId=ticket["requestId"], decision="allow"),
+            "delete-approval",
+        )
+        assert answer["ok"], answer
+
+        snapshot = wait(service, backend)
+        assert not target.exists()
+        assert transport.calls == len(operations)
+        assert snapshot["header"]["terminationReason"] == "CORE_SETTLEMENT_UNKNOWN_REQUIRES_REVIEW"
+        assert snapshot["header"]["verdict"] == "UNKNOWN"
+        assert not snapshot["header"]["responseEnded"]
+        assert any(decision["state"] == "DECIDED" for decision in snapshot["approvalDecisions"])
+        by_operation = {
+            effect["binding"]["actual_args"]["op"]: effect["settled"]
+            for effect in fixture_core_facts(config)["effects"]
+        }
+        assert by_operation == ({"delete": False} if before else {"create": True, "delete": False})
+        # Absence on disk is observable. The ordinary ABI has no separate
+        # deletion proof that can attribute absence to the authorized invocation.
+        change, = snapshot["outcome"]["delivery"]["changes"]
+        assert change["operation"] == "UNKNOWN"
+        assert change["settlement"] == "UNAVAILABLE"
+        assert change["fileRef"] is None
+        assert "FILE_SOURCE_CHAIN_INCOMPLETE" in change["reasonCodes"]
     finally:
         service.close()
 

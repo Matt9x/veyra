@@ -113,8 +113,13 @@ def test_unknown_is_durable_consistent_and_read_only_on_restart(tmp_path, monkey
         capture_snapshot("unknown-restored", restored)
 
 
-def test_desktop_outside_workspace_blocks_before_admission(tmp_path):
+def test_desktop_outside_workspace_blocks_before_admission(tmp_path, monkeypatch):
+    from zonghe_runtime.desktop import task_drafts
+
     config, workspace, transport = configuration(tmp_path)
+    desktop = tmp_path / "synthetic-desktop"
+    desktop.mkdir()
+    monkeypatch.setattr(task_drafts, "resolve_windows_desktop", lambda: desktop)
     with DesktopService(state_root=tmp_path/"service", backend=NativeDesktopBackend(config)) as service:
         result = call(service, "workbench.start", dict(workspacePath=str(workspace), prompt="在桌面上新建一个py文件，输出helloworld"), "desktop-conflict")
         assert result.get("error", {}).get("code") == "TARGET_OUTSIDE_WORKSPACE", result

@@ -17,13 +17,30 @@ def test_real_native_peer_projection_read_proof_and_edit_scope_are_separate(tmp_
     workspace=tmp_path/"workspace";workspace.mkdir()
     (workspace/"checks.py").write_text("synthetic proof",encoding="utf-8")
     (workspace/"answer.txt").write_text("old answer",encoding="utf-8")
-    spec=dict(task_id="path-task",spec_version=2,repo_root=str(workspace),request="edit answer only",allowed_paths=["answer.txt"],must_not_modify=[],
-        success_conditions=[dict(criterion_id="C",description="read proof",evidence_method="read_file",evidence_paths=["checks.py","answer.txt"])])
-    spec_path=workspace/"spec.json";spec_path.write_text(json.dumps(spec),encoding="utf-8")
+    # The host submits a draft; the Core owns admission and the resulting path projection.
+    draft = dict(
+        draft_id="native-path-fixture",
+        schema_version=3,
+        repo_root=str(workspace),
+        user_intent="edit answer only",
+        request=dict(value="edit answer only", origin="user"),
+        allowed_paths=[dict(value="answer.txt", origin="user")],
+        success_conditions=[
+            dict(
+                value=dict(
+                    criterion_id="C",
+                    description="review proof and answer",
+                    evidence_method="human_review",
+                    evidence_paths=["checks.py", "answer.txt"],
+                ),
+                origin="trusted_template",
+            )
+        ],
+    )
     environment={key:os.environ[key] for key in ("SystemRoot","WINDIR","TEMP","TMP") if key in os.environ}
     environment["PYTHONPATH"]=str(CORE/"src")
     identity=json.loads(subprocess.check_output([sys.executable,"-B","-m","veritas.zr_abi_v05","--workspace-identity",str(workspace)],env=environment))
-    host=dict(task_id="path-task",workspace_id=identity["workspace_id"],spec_ref=str(spec_path),workspace_registry_path=str(tmp_path/"registry.sqlite3"),
+    host=dict(task_id="path-task",workspace_id=identity["workspace_id"],draft=draft,workspace_registry_path=str(tmp_path/"registry.sqlite3"),
         entry_qualification="offline_disposable_v05",runtime_source_root=None,holder="path-fixture",lease_expires_at="2999-01-01T00:00:00Z",
         budget=dict(requests=10,tool_calls=10,tokens=100000,output_bytes=1000000,wall_seconds=1000),capabilities=["read","write"],tool_effects={"read_file":"PURE_READ","apply_patch":"RECONCILABLE_WRITE"})
     host_path=tmp_path/"host.json";host_path.write_text(json.dumps(host),encoding="utf-8")

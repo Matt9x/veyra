@@ -4,7 +4,7 @@ import pytest
 from zonghe_runtime.runtime.session import RuntimeSession
 from zonghe_runtime.runtime.loop import RuntimeLoop
 from zonghe_runtime.runtime.broker import Broker
-from zonghe_runtime.runtime.native_mcp import NativeMcpAdapter
+from zonghe_runtime.runtime.native_mcp import NativeMcpAdapter, NativeMcpProducer
 from zonghe_runtime.runtime.real_core_client_v05 import HostMcpContract,McpResponse,RealCoreClientV05
 from zonghe_runtime.runtime.action import ActionAuthorization
 from zonghe_runtime.runtime.tools import ToolRegistry,ToolRegistration
@@ -22,9 +22,12 @@ def test_real_loop_running_boundary_logs_without_generic_settlement_or_usage(tmp
     core=SimpleNamespace(prepare_tool_budget=lambda *a,**k:None,tool_budget_binding=lambda _:dict(reservation_id='res',actual_args=arguments),
         mcp_public_receipt=RealCoreClientV05.mcp_public_receipt,pending_approval_for=lambda _:SimpleNamespace(status='CONSUMED'),
         dispatch_started=lambda *a,**k:None,settle_tool_usage=forbidden,settle_effect=forbidden)
-    producer=SimpleNamespace(start_action=None,session_id=None,closed=False,protocol_ready=False,core=core,completions={})
+    producer=NativeMcpProducer(core=core,contract=contract,artifact_root=tmp_path,transport_factory=forbidden)
     def start(action):producer.start_action=action;producer.session_id='original-core-session'
-    def initialize():producer.protocol_ready=True;return McpResponse(state='OBSERVED',run_id='run',session_id=producer.session_id,protocol_state='READY')
+    def initialize():
+        producer.protocol_ready=True
+        producer.protocol_state='READY'
+        return McpResponse(state='OBSERVED',run_id='run',session_id=producer.session_id,protocol_state='READY')
     producer.start=start;producer.initialize=initialize
     adapter=NativeMcpAdapter(contract,tool_id='start',enabled=lambda:True);adapter.bind(producer)
     class Authorizer:
@@ -33,7 +36,8 @@ def test_real_loop_running_boundary_logs_without_generic_settlement_or_usage(tmp
     broker=Broker(registry=ToolRegistry((ToolRegistration(tool_id='start',effect_class=EffectClass.NON_IDEMPOTENT_COMMAND,permission_class=PermissionClass.COMMAND),)),
         authorizer=Authorizer(),adapter=adapter,adapters={'start':adapter})
     broker.budget_core=core
-    session=object.__new__(RuntimeSession);session._native_mcp_starts={};session.run_id='run';session._epoch=1;session.core=core;session.broker=broker
+    session=object.__new__(RuntimeSession);session._native_mcp_starts={};session._native_mcp_phase_counts={}
+    session.run_id='run';session._epoch=1;session.core=core;session.broker=broker
     session.extension_tools=SimpleNamespace(internal_mcp_adapters={'start':adapter});events=[]
     session._log=SimpleNamespace(append=lambda **event:events.append(event))
     loop=object.__new__(RuntimeLoop);loop.broker=broker;loop.core=core

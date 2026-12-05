@@ -23,6 +23,8 @@ def backend(tmp_path):
     value._snapshot=empty_snapshot('fixture');value._snapshot['activeSessionId']='task';value._snapshot['header']['taskId']='task'
     record=dict(task_id='task',host=dict(artifact_root=str(tmp_path),capabilities=['read'],draft=dict(verification_plan=[])),payload=dict(workspacePath=str(tmp_path)))
     value._starts={'request':record};value._tasks={'task':record};value._facade_task='task';value._rows=[]
+    value._approval_commands={}
+    value._activity_journals={}
     value.config=SimpleNamespace(workspace_allowlist=(tmp_path,),native_command_config=None)
     facade=object.__new__(IntegratedDesktopFacade);facade._session=None
     facade.view=lambda:SimpleNamespace(run_id='run');facade.native_output_reviews=lambda:();facade.native_approval_records=lambda:()

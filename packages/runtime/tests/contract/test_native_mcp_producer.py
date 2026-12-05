@@ -232,7 +232,8 @@ def test_host_bootstrap_keeps_original_ask_identity_and_dispatches_after_answer_
     from zonghe_runtime.runtime.loop import RunOutcome
     p=producer(tmp_path,None,None);adapter=SimpleNamespace(contract=p.contract,producer=p,enabled=lambda:True)
     session=object.__new__(RuntimeSession);session.extension_tools=SimpleNamespace(internal_mcp_adapters={'start':adapter})
-    session._native_mcp_starts={};session.run_id='run';session._log=object();session._epoch=1
+    session._native_mcp_starts={};session._native_mcp_phase_counts={}
+    session.run_id='run';session._log=object();session._epoch=1
     status={'value':'PENDING'};calls=[];settled=[]
     session.core=SimpleNamespace(pending_approval_for=lambda _:SimpleNamespace(status=status['value']))
     def dispatch(proposal,**kwargs):

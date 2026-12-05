@@ -1,6 +1,7 @@
 """Actual Core/Broker/Windows owned processes; numeric loopback provider only."""
 import hashlib,json,os,shutil,sqlite3,subprocess,sys,threading,time
 from pathlib import Path
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import pytest
 from zonghe_runtime.desktop.native_config import load_native_backend
@@ -213,9 +214,8 @@ def test_service_job_queries_and_exact_kill_close_only_control_invocation(tmp_pa
     try:
         value=config_value(workspace,f'http://127.0.0.1:{server.server_port}/v1');configured_jobs(value,tmp_path)
         value['task_max_turns']=6
-        # R55 negative control: the lifetime reclaims the original job long before the
-        # model's scripted job_kill round trips can arrive, so the scenario is
-        # deterministically kill-after-reclaim (the stop_reason asserted below proves it).
+        # R55 negative control: approve the kill only after observing the
+        # original job's actual timeout settlement, independent of model turn speed.
         # timeout_s must stay inside max_lifetime_s (native_jobs.py:202 JOB_LIFETIME_INVALID).
         value['jobs']['max_lifetime_s']=6
         with DesktopService(state_root=tmp_path/'service',backend=load_native_backend(save_config(tmp_path,value),tmp_path/'native')) as service:
@@ -228,11 +228,18 @@ def test_service_job_queries_and_exact_kill_close_only_control_invocation(tmp_pa
             assert len(calls)==4
             # Pre-kill proof: the original job was already reclaimed by its lifetime.
             database=next((tmp_path/'native'/'tasks').glob('*/authority-v05.sqlite3'))
-            with sqlite3.connect(database) as db:
-                pre=db.execute('SELECT result,payload FROM native_jobs WHERE result IS NOT NULL').fetchone()
-                assert pre,'original job must be timeout-reclaimed before the kill is approved'
-                pre_receipt=json.loads(pre[0]);pre_payload=json.loads(pre[1])
-                assert pre_receipt['state']=='UNKNOWN' and pre_payload['terminal']['stop_reason']=='timeout' and pre_payload['terminal']['reclaimed'],(pre_receipt,pre_payload['terminal'])
+            deadline = time.monotonic() + 12
+            pre = None
+            with closing(sqlite3.connect(database)) as db:
+                while pre is None and time.monotonic() < deadline:
+                    pre = db.execute(
+                        'SELECT result,payload FROM native_jobs WHERE result IS NOT NULL'
+                    ).fetchone()
+                    if pre is None:
+                        time.sleep(.05)
+            assert pre, 'original job must be timeout-reclaimed before the kill is approved'
+            pre_receipt=json.loads(pre[0]);pre_payload=json.loads(pre[1])
+            assert pre_receipt['state']=='UNKNOWN' and pre_payload['terminal']['stop_reason']=='timeout' and pre_payload['terminal']['reclaimed'],(pre_receipt,pre_payload['terminal'])
             assert service.handle(dict(requestId='approve-kill',method='workbench.approve',payload=dict(requestId=next(a['requestId'] for a in kill['pendingApprovals'] if a['toolId']=='job_kill'),decision='allow')))['ok']
             # R55: the terminal criterion excludes the waiting states. responseEnded alone
             # misses a run that stops blocked, and terminationReason alone is wrong
@@ -298,7 +305,40 @@ def test_service_job_partial_terminal_keeps_original_unknown_reservation(tmp_pat
     finally:server.shutdown();server.server_close();worker.join(2)
 
 
+def observe_owned_process(process, request):
+    """Hold a kernel handle to the exact started process until the test returns."""
+    pid = process["owned_pid"]
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        assert process["ownership_mechanism"] == "windows_job"
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel.CloseHandle.restype = wintypes.BOOL
+        observed = kernel.OpenProcess(0x00100000, False, pid)
+        assert observed
+        request.addfinalizer(lambda: kernel.CloseHandle(observed))
+        return lambda timeout_ms: kernel.WaitForSingleObject(observed, timeout_ms) == 0
+
+    import select
+
+    assert process["ownership_mechanism"] == "process_group"
+    assert os.getpgid(pid) == pid
+    observed = os.pidfd_open(pid)
+    request.addfinalizer(lambda: os.close(observed))
+    poll = select.poll()
+    poll.register(observed, select.POLLIN)
+    return lambda timeout_ms: bool(poll.poll(timeout_ms))
+
+
 def test_service_live_job_queries_and_exact_kill_close_only_control_invocation(tmp_path,request):
+    if os.name != "nt" and not hasattr(os, "pidfd_open"):
+        pytest.skip("requires a Windows process handle or Linux pidfd for exact lifetime observation")
     request.addfinalizer(lambda:preserve_evidence(tmp_path,'job-live-queries-kill'))
     workspace=tmp_path/'workspace';workspace.mkdir()
     (workspace/'job.py').write_text("import time,pathlib\nprint('owned job bytes',flush=True)\ndeadline=time.monotonic()+120\nwhile not pathlib.Path('release.marker').exists() and time.monotonic()<deadline:time.sleep(.05)\n")
@@ -345,16 +385,9 @@ def test_service_live_job_queries_and_exact_kill_close_only_control_invocation(t
             ticket=next(a for a in kill['pendingApprovals'] if a['toolId']=='job_kill')
             assert json.loads(ticket['summary'][len('job_kill '):])=={'job_id':job_id}
             assert not (workspace/'release.marker').exists()
-            import ctypes
-            from ctypes import wintypes
-            kernel=ctypes.WinDLL('kernel32',use_last_error=True)
-            kernel.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD];kernel.OpenProcess.restype=wintypes.HANDLE
-            kernel.WaitForSingleObject.argtypes=[wintypes.HANDLE,wintypes.DWORD];kernel.WaitForSingleObject.restype=wintypes.DWORD
-            kernel.CloseHandle.argtypes=[wintypes.HANDLE];kernel.CloseHandle.restype=wintypes.BOOL
-            observed=kernel.OpenProcess(0x00100000,False,process['owned_pid']);assert observed
-            request.addfinalizer(lambda:kernel.CloseHandle(observed))
-            assert kernel.WaitForSingleObject(observed,0)==258
-            fixture.update(start_ticket=pending['pendingApprovals'][0],kill_ticket=ticket,core_job_id=job_id,run_id=original_run,process_ref=process,active_wait=258,marker_released=False)
+            exited = observe_owned_process(process, request)
+            assert not exited(0)
+            fixture.update(start_ticket=pending['pendingApprovals'][0],kill_ticket=ticket,core_job_id=job_id,run_id=original_run,process_ref=process,process_active=True,marker_released=False)
             receipt_path.write_text(json.dumps(fixture,sort_keys=True,indent=2))
             assert service.handle(dict(requestId='approve-kill',method='workbench.approve',payload=dict(requestId=next(a['requestId'] for a in kill['pendingApprovals'] if a['toolId']=='job_kill'),decision='allow')))['ok']
             final=wait_snapshot(service,lambda s:s['header']['responseEnded'] or s['header']['execution']=='BLOCKED' or s['availability']['state']=='unavailable' and s['availability']['reason']!='CORE_ADMISSION_PENDING')
@@ -369,10 +402,11 @@ def test_service_live_job_queries_and_exact_kill_close_only_control_invocation(t
                 control_usage=json.loads(db.execute('SELECT settlement FROM reservations WHERE reservation_id=?',(control['reservation_id'],)).fetchone()[0])
                 assert original_usage['outcome_certainty']=='unknown' and original_usage['actual'] is None
                 assert control_usage['outcome_certainty']=='known'
-                assert not original_usage['released'] and original['output_bytes_floor']==17
+                assert not original_usage['released']
+                assert original['output_bytes_floor'] == len(('owned job bytes' + os.linesep).encode('ascii'))
                 assert db.execute('SELECT run_id FROM native_job_controls').fetchone()[0]==original_run
                 assert original['scope_state']==control['scope_state']=='UNPROVEN'
-                assert kernel.WaitForSingleObject(observed,1000)==0
-                fixture.update(original_completion=original,control_completion=control,original_usage=original_usage,control_usage=control_usage,terminal_wait=0)
+                assert exited(1000)
+                fixture.update(original_completion=original,control_completion=control,original_usage=original_usage,control_usage=control_usage,process_exited=True)
                 receipt_path.write_text(json.dumps(fixture,sort_keys=True,indent=2))
     finally:server.shutdown();server.server_close();worker.join(2)

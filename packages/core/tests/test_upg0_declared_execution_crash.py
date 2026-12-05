@@ -13,6 +13,26 @@ from veritas.store import StateStore
 from veritas.recovery import build_recovery_report
 
 
+def test_disposable_scope_binds_the_resolved_temporary_root():
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from veritas.owner_migration import DisposableFixtureScope
+
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary).resolve() / "scope"
+        anchor = root / "anchor"
+        anchor.mkdir(parents=True)
+        alias = SimpleNamespace(name=str(anchor / ".."), cleanup=lambda: None)
+        with patch("veritas.owner_migration.tempfile.TemporaryDirectory", return_value=alias):
+            with DisposableFixtureScope() as scope:
+                workspace = root / "workspace"
+                workspace.mkdir()
+                provider = scope.bind_provider(object())
+                assert scope.root == root
+                assert scope.permits(provider, workspace, root / "state.sqlite3")
+
+
 class DeclaredExecutionCrashTests(unittest.TestCase):
     def setUp(self):
         self.assertIsNotNone(importlib.util.find_spec('veritas.declared_execution'),'Declared checks need a durable execution seam')

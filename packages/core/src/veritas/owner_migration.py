@@ -107,7 +107,7 @@ class DisposableFixtureScope:
     """Host-only opaque grant bound to a newly allocated temporary tree and provider."""
     def __init__(self):
         self._temporary=tempfile.TemporaryDirectory(prefix='veritas-offline-')
-        self.root=Path(self._temporary.name);self._providers={};self._token=uuid.uuid4().hex
+        self.root=Path(self._temporary.name).resolve(strict=True);self._providers={};self._token=uuid.uuid4().hex
     def bind_provider(self,provider):self._providers[id(provider)]=provider;return provider
     def close(self):self._temporary.cleanup();self._token=None
     def __enter__(self):return self

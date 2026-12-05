@@ -169,7 +169,10 @@ LOCAL_PUBLISH_OPTIONS = {"publish_mode": "local_owner_handle_lock"}
 def local_windows_publish_fixture():
     if os.name != "nt":
         pytest.skip("local owner publication requires Windows")
-    with TemporaryDirectory(prefix="phase2b-s1b-", dir=os.environ["TEMP"]) as directory:
+    # A hosted TEMP value can be an 8.3 spelling. Supply the fixture's physical path
+    # so the live publisher still detects aliases within its managed namespace.
+    temp_root = Path(os.environ["TEMP"]).resolve(strict=True)
+    with TemporaryDirectory(prefix="phase2b-s1b-", dir=temp_root) as directory:
         root = Path(directory)
         workspace, state = root / "workspace", root / "state"
         workspace.mkdir()

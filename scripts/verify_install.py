@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import sysconfig
 from importlib.metadata import distribution
 from importlib.resources import files
 from pathlib import Path
@@ -65,7 +66,7 @@ def main() -> int:
     args = parser.parse_args()
 
     python = Path(sys.executable)
-    cli = python.with_name("veyra.exe" if os.name == "nt" else "veyra")
+    cli = Path(sysconfig.get_path("scripts")) / ("veyra.exe" if os.name == "nt" else "veyra")
     env = os.environ.copy()
     for name in ("PYTHONPATH", "VEYRA_CORE_ROOT", "VEYRA_RUNTIME_ROOT", "VEYRA_BENCHMARK_ROOT"):
         env.pop(name, None)

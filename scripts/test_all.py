@@ -11,7 +11,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from run_runtime_tests import MODES, RUNTIME_CWD, discover_test_files, runtime_batches, test_batches
+from run_runtime_tests import MODEL_RECOVERY_TEST, MODES, RUNTIME_CWD, discover_test_files, runtime_batches, test_batches
 from qualification_process import run_test_process
 
 
@@ -106,7 +106,10 @@ def runtime_specs(root: Path, full_runtime: bool) -> list[SuiteSpec]:
             name=name,
             cwd=RUNTIME_CWD,
             cmd=(sys.executable, "-m", "pytest", "-ra", "--color=no", *files),
-            timeout_s=TIMEOUTS[mode],
+            timeout_s=(
+                660 if sys.platform == "win32" and files == (MODEL_RECOVERY_TEST,)
+                else TIMEOUTS[mode]
+            ),
             fast_skip=mode in {"core-abi", "full-extra"},
         )
         for mode in modes

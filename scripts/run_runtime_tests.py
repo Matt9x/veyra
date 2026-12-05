@@ -10,8 +10,9 @@ from string import ascii_lowercase
 
 RUNTIME_CWD = "packages/runtime"
 BATCH_SIZES = {"core-abi": 5, "full-extra": 6}
+MODEL_RECOVERY_TEST = "tests/contract/test_gap_g01_model_recovery.py"
 EXTENDED_SPLIT_BEFORE = frozenset({
-    "tests/contract/test_gap_g01_model_recovery.py",
+    MODEL_RECOVERY_TEST,
     "tests/contract/test_gap_g01_repair_diagnostics.py",
     "tests/contract/test_ov03_negative_controls.py",
     "tests/contract/test_overnight_review_recovery.py",

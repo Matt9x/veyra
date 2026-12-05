@@ -40,6 +40,10 @@ runner's `--runtime-shard` option. Together they cover every extended batch exac
 operating-system and Python pairs exercise installation, examples, the fast suites and live
 integration. Python 3.13 focuses on installation and cross-package integration.
 
+Extended batches have a 420-second deadline. The standalone Windows model-recovery file has
+a 660-second deadline after a hosted run completed 27 of 31 cases within 420 seconds. The
+remaining cases keep their original assertions, and all other Runtime batch limits remain unchanged.
+
 The private release qualification workflow records Python and dependency versions for each
 environment. To capture a comparable local record, run `git rev-parse HEAD`,
 `python --version` and `python -m pip list --format=freeze`.

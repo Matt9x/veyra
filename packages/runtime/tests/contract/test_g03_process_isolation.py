@@ -113,7 +113,7 @@ def test_an_acl_denied_entry_is_not_eligible_for_isolation(tmp_path: Path) -> No
     victim = root / relative
     victim.write_text("x\n", encoding="utf-8")
     account = subprocess.run(["whoami", "/user", "/fo", "csv", "/nh"],
-                             capture_output=True, text=True, errors="replace", check=True)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     _, sid = next(csv.reader(account.stdout.strip().splitlines()))
     trustee = f"*{sid}"
     try:

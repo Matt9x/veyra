@@ -35,6 +35,20 @@ CORE = RUNTIME.parent / "core"
 
 def _verification_config(tmp_path, workspace, *, executable, endpoint="http://127.0.0.1:9/v1"):
     """Trusted host config with exactly one declared check and no provider use."""
+    candidates = (executable, Path("/usr/bin/python3")) if sys.platform.startswith("linux") else (executable,)
+    checker = workspace / "checker.py"
+    checker_size = checker.stat().st_size if checker.is_file() else 0
+    for candidate in candidates:
+        candidate = candidate.resolve()
+        # Some standalone Linux builds bundle more than Core's complete
+        # resource snapshot limit in the executable. The test checker only
+        # needs stdlib, so register the regular system interpreter if needed.
+        if candidate.is_file() and candidate.stat().st_size + checker_size <= 8 * 1024 * 1024:
+            executable = candidate
+            break
+    else:
+        raise AssertionError("No test checker executable fits the Core resource snapshot limit")
+
     value = config_value(workspace, endpoint)
     value["capabilities"] = ["read", "command"]
     value["tool_effects"].update(run_command="NON_IDEMPOTENT_COMMAND", run_tests="NON_IDEMPOTENT_COMMAND")

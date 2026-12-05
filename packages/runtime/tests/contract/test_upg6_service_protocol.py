@@ -138,7 +138,9 @@ def test_acknowledged_command_preserves_original_input_for_recovery(tmp_path):
             return {"accepted": True, "state": "QUEUED"}
         def close(self):
             pass
-    original = request("workbench.start", {"workspacePath": str(tmp_path), "prompt": "retain this original intent"})
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    original = request("workbench.start", {"workspacePath": str(workspace), "prompt": "retain this original intent"})
     with DesktopService(state_root=tmp_path / "state", backend=Queued()) as service:
         assert service.handle(original)["ok"]
     with sqlite3.connect(tmp_path / "state" / "desktop.sqlite3") as db:

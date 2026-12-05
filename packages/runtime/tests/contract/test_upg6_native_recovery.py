@@ -1,4 +1,4 @@
-"""Graceful close preserves waiting work, and explicit resume binds the original run."""
+"""Graceful close preserves the durable wait, and explicit resume binds the original run."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import threading
@@ -12,7 +12,8 @@ from test_upg6_native_backend import wait_snapshot
 
 
 @pytest.mark.parametrize("wait_kind", ["question", "approval"])
-def test_graceful_close_pauses_and_restart_resumes_original_wait_without_model_replay(tmp_path, wait_kind):
+def test_graceful_close_and_restart_preserves_original_wait_without_model_replay(tmp_path, monkeypatch, wait_kind):
+    monkeypatch.delenv("ZONGHE_RUN_HOME", raising=False)
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     (workspace / "note.txt").write_text("Original durable read", encoding="utf-8")
@@ -36,7 +37,16 @@ def test_graceful_close_pauses_and_restart_resumes_original_wait_without_model_r
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
     try:
-        configuration = save_config(tmp_path, config_value(workspace, f"http://127.0.0.1:{server.server_port}/v1"))
+        value = config_value(workspace, f"http://127.0.0.1:{server.server_port}/v1")
+        if wait_kind == "approval":
+            profile = tmp_path / "read-prompt.json"
+            profile.write_text(json.dumps({
+                "policy_version": "v2",
+                "rules": [{"capabilities": ["read"], "authorization": "prompt"}],
+            }), encoding="utf-8")
+            value["permission_profile"] = str(profile)
+        configuration = save_config(tmp_path, value)
+
         def service():
             return DesktopService(state_root=tmp_path / "service", backend=load_native_backend(configuration, tmp_path / "native"))
         with service() as original:
@@ -47,7 +57,8 @@ def test_graceful_close_pauses_and_restart_resumes_original_wait_without_model_r
             task_id, run_id = before["header"]["taskId"], before["header"]["runId"]
             assert len(requests) == 1
         projection = json.loads((tmp_path / "native" / "projection.json").read_text(encoding="utf-8"))
-        assert projection["snapshot"]["header"]["execution"] == "PAUSED"
+        waiting_state = "WAITING_FOR_INPUT" if wait_kind == "question" else "WAITING_FOR_APPROVAL"
+        assert projection["snapshot"]["header"]["execution"] == waiting_state
         with service() as restored:
             snapshot = restored.handle(dict(requestId="read", method="workbench.snapshot", payload={}))["result"]
             assert snapshot["header"]["taskId"] == task_id

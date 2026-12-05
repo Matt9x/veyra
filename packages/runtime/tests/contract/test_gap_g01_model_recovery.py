@@ -16,6 +16,7 @@ import hashlib
 import json
 import sys
 from dataclasses import replace as dataclass_replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -104,7 +105,7 @@ def repair_host_files(tmp_path, *, policy=True, capabilities=("read", "write"), 
               "capabilities": list(capabilities), "holder": "runtime-session-test",
               "lease_expires_at": "2999-01-01T00:00:00Z",
               "tool_effects": {"read_file": "PURE_READ", "run_tests": "NON_IDEMPOTENT_COMMAND"},
-              "command_executables": {"python": sys.executable}}
+              "command_executables": {"python": str(Path(sys.executable).resolve())}}
     if finish:
         config["artifact_root"] = str(tmp_path / "state" / "artifacts")
     if policy:

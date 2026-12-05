@@ -3,6 +3,7 @@ import base64
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
 import sqlite3
 import sys
 import threading
@@ -77,7 +78,7 @@ def test_failed_check_tail_reaches_next_actual_consumer_request(tmp_path):
         value = config_value(workspace, f"http://127.0.0.1:{server.server_port}/v1")
         value["capabilities"] = ["read", "command"]
         value["tool_effects"].update(run_command="NON_IDEMPOTENT_COMMAND", run_tests="NON_IDEMPOTENT_COMMAND")
-        value["commands"] = dict(enabled=True, executables=[dict(alias="python", path=sys.executable)], max_timeout_s=30)
+        value["commands"] = dict(enabled=True, executables=[dict(alias="python", path=str(Path(sys.executable).resolve()))], max_timeout_s=30)
         profile = tmp_path / "permissions.json"
         profile.write_text(json.dumps(dict(policy_version="v2", rules=[dict(capabilities=["read", "command"], authorization="allow")])), encoding="utf-8")
         value["permission_profile"] = str(profile)

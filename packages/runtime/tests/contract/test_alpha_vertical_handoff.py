@@ -65,7 +65,7 @@ def test_ordinary_completion_hands_off_to_new_formal_check_on_same_run(tmp_path)
         value = config_value(workspace, f"http://127.0.0.1:{server.server_port}/v1")
         value.update(task_max_turns=5, capabilities=["read", "write", "command"])
         value["tool_effects"].update(apply_patch="RECONCILABLE_WRITE", run_tests="NON_IDEMPOTENT_COMMAND", run_command="NON_IDEMPOTENT_COMMAND")
-        value["commands"] = dict(enabled=True, executables=[dict(alias="python", path=sys.executable)], max_timeout_s=30)
+        value["commands"] = dict(enabled=True, executables=[dict(alias="python", path=str(Path(sys.executable).resolve()))], max_timeout_s=30)
         profile = tmp_path / "permission.json"
         profile.write_text(json.dumps(dict(policy_version="v2", rules=[
             dict(capabilities=["read", "write"], authorization="allow"),

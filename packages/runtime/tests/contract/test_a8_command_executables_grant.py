@@ -78,7 +78,7 @@ def test_settings_grant_reaches_host_config_backend_record_and_core_admission(tm
     path = granted_ready_config(tmp_path, workspace)
     subject = store(tmp_path, path)
     assert subject.read()["status"] == "VALID"
-    executable = Path(sys.executable)
+    executable = Path(sys.executable).resolve()
     intent = grant_intent(executable)
     preview = subject.validate(intent)
     assert preview["scopePreview"]["changedFields"] == ["capabilities", "commands_enabled", "commands_executables"]

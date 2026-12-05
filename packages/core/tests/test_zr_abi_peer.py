@@ -105,8 +105,14 @@ class PeerProcess:
         self.proc.stdin.write(blob)
         self.proc.stdin.flush()
 
+    def close_input(self) -> None:
+        if self.proc.stdin is not None:
+            self.proc.stdin.close()
+            # communicate() on Python 3.12 POSIX tries to flush any attached stdin.
+            self.proc.stdin = None
+
     def close(self) -> tuple[int, str, str]:
-        self.proc.stdin.close()
+        self.close_input()
         out, err = self.proc.communicate(timeout=120)
         return self.proc.returncode, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
 
@@ -574,7 +580,7 @@ def test_truncated_frame_body_is_refused_at_eof(peer) -> None:
     row cannot be tested with the shared "connection survives" helper.
     """
     peer.send_raw(struct.pack(">I", 100) + b"short")
-    peer.proc.stdin.close()
+    peer.close_input()
     response = read_response(peer.proc.stdout)
     assert _refusal(response) == "MALFORMED_FRAME"
     code, out, _err = peer.close()

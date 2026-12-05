@@ -6,10 +6,19 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from string import ascii_lowercase
 
 RUNTIME_CWD = "packages/runtime"
 BATCH_SIZES = {"core-abi": 5, "full-extra": 6}
-ISOLATED_RECOVERY_TEST = "tests/contract/test_gap_g01_model_recovery.py"
+EXTENDED_SPLIT_BEFORE = frozenset({
+    "tests/contract/test_gap_g01_model_recovery.py",
+    "tests/contract/test_gap_g01_repair_diagnostics.py",
+    "tests/contract/test_ov03_negative_controls.py",
+    "tests/contract/test_overnight_review_recovery.py",
+    "tests/contract/test_upg5_mcp_http_disable.py",
+    "tests/contract/test_upg5_mcp_http_owner_pump.py",
+    "tests/contract/test_upg6_verification_only_entry.py",
+})
 MODES = ("structural", "unit", "core-abi", "full-extra")
 
 
@@ -73,18 +82,16 @@ def runtime_batches(root: Path, mode: str) -> list[tuple[str, tuple[str, ...]]]:
     expanded = []
     extra_parts = []
     for label, paths in batches:
-        if ISOLATED_RECOVERY_TEST not in paths:
-            expanded.append((label, paths))
-            continue
-        # Real peer/restart tests need a deadline independent of their neighbors.
-        # Append the extra parts so existing batches retain their shard assignment.
-        index = paths.index(ISOLATED_RECOVERY_TEST)
-        boundaries = (paths[:index], paths[index:index + 1], paths[index + 1:])
-        first, *rest = (part for part in boundaries if part)
+        # Give slow peer, recovery and owner-flow tests separate deadlines.
+        starts = [0, *(index for index, path in enumerate(paths)
+                       if index and path in EXTENDED_SPLIT_BEFORE)]
+        stops = [*starts[1:], len(paths)]
+        first, *rest = (paths[start:stop] for start, stop in zip(starts, stops))
         expanded.append((label, first))
+        # Append the additional parts to preserve existing shard assignments.
         extra_parts.extend(
-            (f"{label}:{suffix}", part)
-            for suffix, part in zip(("b", "c"), rest)
+            (f"{label}:{ascii_lowercase[index]}", part)
+            for index, part in enumerate(rest, 1)
         )
     return expanded + extra_parts
 

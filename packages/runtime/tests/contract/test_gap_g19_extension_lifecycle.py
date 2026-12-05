@@ -564,11 +564,23 @@ def test_advisory_output_vocabulary(output, expected):
 ])
 def test_advisory_hook_isolation_refuses_raw_or_unbounded_output(tmp_path, extension_supply, script, status, monkeypatch):
     from test_upg5_extension_runtime_lifecycle import hook_family
-    from zonghe_runtime.runtime.budgeted_hooks import AdvisoryHookProcessAdapter
-    from zonghe_runtime.runtime.process_isolation import ProcessIsolation
+    from zonghe_runtime.runtime.budgeted_hooks import ADVISORY_CODES, AdvisoryHookProcessAdapter, advisory_code
+    from zonghe_runtime.runtime.process_isolation import ProcessIsolation, _BoundedCapture
     from zonghe_runtime.runtime.tool_args import ToolCallArgs
     from zonghe_runtime.runtime.tools import ToolInvocation
 
+    output_summary = {}
+    finish = _BoundedCapture.finish
+
+    def observe_capture(capture):
+        stdout, stderr, failure = finish(capture)
+        output_summary.update(
+            stdout_bytes=len(stdout), stderr_bytes=len(stderr), capture_failure=failure,
+            valid_stdout=advisory_code(stdout) in ADVISORY_CODES,
+        )
+        return stdout, stderr, failure
+
+    monkeypatch.setattr(_BoundedCapture, "finish", observe_capture)
     source = tmp_path / "review.py"
     monkeypatch.setenv("G19_HOOK_CANARY", "synthetic-no-inheritance")
     source.write_text(script, encoding="utf-8")
@@ -580,7 +592,9 @@ def test_advisory_hook_isolation_refuses_raw_or_unbounded_output(tmp_path, exten
     args = ToolCallArgs(args=dict(extension_id=binding.extension_id, resource_id=binding.resource_id, point="session"))
     outcome = adapter.invoke(ToolInvocation(attempt_id="fixture-advisory", tool_id=binding.tool_id,
         args_digest=args.digest, args=args.args))
-    assert outcome.payload == status
+    assert outcome.payload == status, {
+        **output_summary, "process_exit": getattr(adapter.last_capture, "exit_code", None),
+    }
     assert not list(tmp_path.glob("g19-*"))
     assert adapter.last_capture.reclaimed
     if status != "HOOK_TIMEOUT":
@@ -888,7 +902,28 @@ def test_formal_mcp_catalog_call_through_daily_host(tmp_path, exported, transpor
                 for item in row["pendingApprovals"]) or row["header"]["responseEnded"]
                 or row["header"]["execution"] in ("BLOCKED","UNKNOWN"))
             ticket = next((item for item in pending["pendingApprovals"] if item["requestId"] not in seen),None)
-            assert ticket is not None, pending["header"].get("terminationReason")
+            if ticket is None:
+                session = getattr(backend._facade, "_session", None)
+                extensions = getattr(session, "extension_tools", None)
+                producers = getattr(extensions, "native_mcp_producers", {}).values()
+                statuses = []
+                for producer in producers:
+                    runtime_transport = getattr(producer, "transport", None)
+                    read_capture = getattr(runtime_transport, "snapshot", None)
+                    capture = None
+                    if callable(read_capture):
+                        _, observed, eof, lost = read_capture()
+                        capture = {"observed_bytes": observed, "eof": eof, "capture_lost": lost}
+                    statuses.append({
+                        "phase": producer.protocol_state, "health": producer.health,
+                        "reason": producer.health_reason, "ready": producer.protocol_ready,
+                        "stdio": capture,
+                    })
+                pytest.fail(str({
+                    "approvals_executed": len(seen),
+                    "termination": pending["header"].get("terminationReason"),
+                    "producers": statuses,
+                }))
             if i == 0:
                 assert not model_requests and not observed
                 assert not (fixture_root/"fixture-transcript.jsonl").exists()

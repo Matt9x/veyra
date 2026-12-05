@@ -1941,6 +1941,20 @@ class NativeDesktopBackend:
         if kind=="files":result["truncated"]=False
         return result
 
+    def _inspector_available_locked(self, kind, task_id):
+        availability = self._snapshot.get("availability", {})
+        if availability.get("state") == "available":
+            return True
+        # A spent budget halts new actions. The live owner's existing edit
+        # journal can still report scoped, settled observations for this task.
+        return (
+            kind == "changes"
+            and availability.get("state") == "unavailable"
+            and availability.get("reason") == "BUDGET_OVERRUN"
+            and self._facade is not None
+            and self._facade_task == task_id
+        )
+
     def _query_inspector(self,request):
         kind=request.method.removeprefix("workbench.")
         with self._lock:
@@ -1949,7 +1963,8 @@ class NativeDesktopBackend:
             if kind == 'rollbackPreview':
                 self._guard_delivery_rollback(self._tasks[task_id], request.payload)
             if self._closed:return self._inspector_unavailable(kind,"HOST_CLOSED")
-            if self._snapshot.get("availability",{}).get("state")!="available":return self._inspector_unavailable(kind,"INSPECTOR_UNAVAILABLE")
+            if not self._inspector_available_locked(kind, task_id):
+                return self._inspector_unavailable(kind, "INSPECTOR_UNAVAILABLE")
             key=(task_id,kind)
             if key in self._inspector_cache:return self._inspector_cache.pop(key)
             if key in self._inspector_pending:
@@ -1973,8 +1988,10 @@ class NativeDesktopBackend:
                 self._inspector_results.pop(key,None)
                 return
         try:
-            if self._snapshot.get("availability",{}).get("state")!="available":raise ServiceError("INSPECTOR_UNAVAILABLE")
-            record=self._tasks[task_id]
+            with self._lock:
+                if not self._inspector_available_locked(kind, task_id):
+                    raise ServiceError("INSPECTOR_UNAVAILABLE")
+                record = self._tasks[task_id]
             if self._facade is None or self._facade_task!=task_id:
                 self._bind_facade(record,verification_only=True)
             result=self._facade.native_inspector_query(request.request_id,kind)
@@ -2006,6 +2023,9 @@ class NativeDesktopBackend:
                 self._collect_outcome_facts_locked(target)
                 self._write_start_locked(target)
             self._persist_projection_locked()
+            # Publish readiness and release the inspector's permit together.
+            # If another owner job is queued it still keeps the task busy.
+            self._busy = not self._jobs.empty()
 
     def _workbench_record_path(self,request_id):
         return self._workbench_root/(hashlib.sha256(request_id.encode()).hexdigest()+".json")

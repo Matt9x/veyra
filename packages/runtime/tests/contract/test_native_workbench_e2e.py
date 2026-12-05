@@ -101,10 +101,26 @@ def test_read_changes_and_rollback_are_original_bytes_and_core_approved(edited_t
     assert query(service,"rollbackPreview")["state"]=="EMPTY"
 
 
-def test_changed_current_hash_refuses_an_approved_old_plan(edited_task):
+def test_changed_current_hash_refuses_an_approved_old_plan(edited_task, monkeypatch):
     service,_,workspace,_,calls=edited_task
-    plan=query(service,"rollbackPreview")
-    call(service,"restore-conflict","rollback",dict(planId=plan["planId"],digest=plan["digest"]))
+    backend = service.backend
+    publish = backend._perform_inspector_query
+    published = threading.Event()
+    resume_owner = threading.Event()
+
+    def hold_owner_after_publication(job):
+        publish(job)
+        if job[1][1] == "rollbackPreview":
+            published.set()
+            resume_owner.wait(timeout=10)
+
+    monkeypatch.setattr(backend, "_perform_inspector_query", hold_owner_after_publication)
+    try:
+        plan=query(service,"rollbackPreview")
+        assert published.wait(timeout=10)
+        call(service,"restore-conflict","rollback",dict(planId=plan["planId"],digest=plan["digest"]))
+    finally:
+        resume_owner.set()
     waiting=wait_snapshot(service,lambda s:bool(s["pendingApprovals"]) or (s.get("rollback") or {}).get("state") in {"REFUSED","UNKNOWN"})
     assert waiting["pendingApprovals"],waiting
     (workspace/"answer.txt").write_bytes(b"new user work")
@@ -134,6 +150,13 @@ def test_known_effect_overrun_keeps_known_change_and_stops_new_requests(edited_t
     service,_,workspace,_,calls=edited_task
     changes=query(service,"changes")
     assert changes["available"] and changes["items"][0]["state"]=="APPLIED",changes
+    files = query(service, "files")
+    assert not files["available"] and files["reason"] == "INSPECTOR_UNAVAILABLE"
+    plan = query(service, "rollbackPreview")
+    assert not plan["available"] and plan["state"] == "UNAVAILABLE"
+    snapshot = call(service, "read-overrun-state", "snapshot")
+    assert snapshot["header"]["terminationReason"] == "BUDGET_OVERRUN"
+    assert snapshot["header"]["verdict"] == "UNKNOWN"
     assert (workspace/"answer.txt").read_bytes()==b"ready\n" and len(calls)==1
 
 

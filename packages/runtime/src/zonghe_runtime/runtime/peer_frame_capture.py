@@ -100,6 +100,7 @@ class _TeeReader:
         self._stream = stream
         self._tag = tag
         self._tee = tee
+        self._close_recorded = False
 
     def fileno(self):
         return self._stream.fileno()
@@ -109,15 +110,23 @@ class _TeeReader:
 
     def read(self, n=-1):
         data = self._stream.read(n)
+        self._record(data)
+        return data
+
+    def _record(self, data):
         if data:
             self._tee._log(f"{self._tag} {time.time_ns()} n={len(data)}\n".encode(), data)
-        return data
+
+    def _record_close(self):
+        if not self._close_recorded:
+            self._close_recorded = True
+            self._tee._log(f"{self._tag}-CLOSE {time.time_ns()}\n".encode())
 
     def close(self):
         try:
-            self._tee._log(f"{self._tag}-CLOSE {time.time_ns()}\n".encode())
-        finally:
             self._stream.close()
+        finally:
+            self._record_close()
 
 
 class _TeeWriter:
@@ -222,6 +231,45 @@ class PeerFrameTee:
             proc.stderr = _TeeReader(proc.stderr, f"{prefix}ERR{spawn_id}", self)
         if proc.stdin is not None:
             proc.stdin = _TeeWriter(proc.stdin, f"{prefix}IN{spawn_id}", self)
+        if klass == "identity" and proc.stdin is None and not proc.text_mode:
+            self._capture_identity_communicate(proc)
+
+    @staticmethod
+    def _capture_identity_communicate(proc):
+        """Mirror binary identity probe output even when communicate reads the fd."""
+        communicate = proc.communicate
+        readers = {"stdout": proc.stdout, "stderr": proc.stderr}
+        seen = {"stdout": 0, "stderr": 0}
+
+        def record(stdout, stderr):
+            for name, data in (("stdout", stdout), ("stderr", stderr)):
+                reader = readers[name]
+                if reader is not None and data is not None and len(data) > seen[name]:
+                    reader._record(data[seen[name]:])
+                    seen[name] = len(data)
+
+        def capture(input=None, timeout=None):
+            # POSIX communicate uses a selector and os.read rather than stream.read.
+            # Let Popen own the real binary pipes and record its actual output.
+            for name, reader in readers.items():
+                if reader is not None:
+                    setattr(proc, name, reader._stream)
+            try:
+                output = communicate(input=input, timeout=timeout)
+            except subprocess.TimeoutExpired as exc:
+                record(exc.output, exc.stderr)
+                raise
+            else:
+                record(*output)
+                return output
+            finally:
+                for name, reader in readers.items():
+                    if reader is not None:
+                        setattr(proc, name, reader)
+                        if reader._stream.closed:
+                            reader._record_close()
+
+        proc.communicate = capture
 
     def install(self) -> PeerFrameTee:
         """Patch `subprocess.Popen` in this process. Refused if a tee is already active."""

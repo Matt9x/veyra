@@ -217,10 +217,12 @@ def test_identity_capture_requires_explicit_opt_in(tmp_path, peer_tee) -> None:
 
     probe = subprocess.run(
         [sys.executable, "-B", "-c",
-         "import pathlib; print('veritas.zr_abi_v05 identity-ok')"],
+         "import sys; sys.stdout.buffer.write(b'veritas.zr_abi_v05 identity-ok\\n'); "
+         "sys.stderr.buffer.write(b'fixture stderr\\n')"],
         stdin=subprocess.DEVNULL, capture_output=True, timeout=60, check=False)
     assert probe.returncode == 0
-    assert b"identity-ok" in probe.stdout
+    assert probe.stdout == b"veritas.zr_abi_v05 identity-ok\n"
+    assert probe.stderr == b"fixture stderr\n"
     tee.uninstall()
 
     assert len(tee.spawns) == 1
@@ -229,6 +231,9 @@ def test_identity_capture_requires_explicit_opt_in(tmp_path, peer_tee) -> None:
     iout = summary["streams"]["IOUT0"]
     assert iout["bytes"] == len(probe.stdout)
     assert iout["closed"] is True
+    assert summary["streams"]["IERR0"] == {"bytes": len(probe.stderr), "closed": True}
+    capture = frames_raw.read_bytes()
+    assert capture.count(probe.stdout) == capture.count(probe.stderr) == 1
     # Identity probes emit unframed JSON; the parser must not pretend they are framed.
     assert "frames" not in iout
     assert summary["spawn_list"][0]["class"] == "identity"

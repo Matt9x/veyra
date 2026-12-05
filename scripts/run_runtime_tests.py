@@ -14,6 +14,7 @@ MODEL_RECOVERY_TEST = "tests/contract/test_gap_g01_model_recovery.py"
 EXTENDED_SPLIT_BEFORE = frozenset({
     MODEL_RECOVERY_TEST,
     "tests/contract/test_gap_g01_repair_diagnostics.py",
+    "tests/contract/test_gap_g02_confirmation_flow.py",
     "tests/contract/test_ov03_negative_controls.py",
     "tests/contract/test_overnight_review_recovery.py",
     "tests/contract/test_upg5_mcp_http_disable.py",

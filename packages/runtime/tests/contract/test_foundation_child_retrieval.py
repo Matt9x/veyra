@@ -466,8 +466,16 @@ def test_an_omitted_path_for_list_dir_is_refused_by_the_schema_first(tmp_path, m
         adapter = NativeChildAdapter(session=session, config=session.native_child_config)
         outcome = adapter.invoke(_inv("omit-list", "list the src directory"))
         document = json.loads(outcome.payload)
-        assert document["status"] == "UNKNOWN", document
-        assert "ACTION_SCHEMA_REFUSED" in document["reason"] or "ProviderFailure" in document["reason"]
+        assert document["status"] == "RETURNED" and document["UNTRUSTED_CLAIM"] == "refused"
+        feedback = [
+            json.loads(linked.entry.detail)
+            for linked in adapter.last_child_log.entries
+            if '"ARGUMENT_SCHEMA"' in linked.entry.detail
+        ]
+        assert len(feedback) == 1
+        result = json.loads(feedback[0]["content"])
+        assert result["not_started"] is True
+        assert result["error"] == "MISSING_REQUIRED" and result["argument"] == "path"
         assert not session.broker.adapters["list_dir"].invocations
     finally:
         session.close()

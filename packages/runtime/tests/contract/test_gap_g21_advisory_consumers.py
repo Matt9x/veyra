@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+import sysconfig
 from contextlib import closing
 from dataclasses import replace
 from types import SimpleNamespace
@@ -24,9 +25,9 @@ from zonghe_runtime.runtime.skill_routing import (
 
 RUNTIME = Path(__file__).resolve().parents[2]
 SIBLINGS = (
-    ("memory_graph", "veritas_memory_graph", "project-0012-veritas-memory-graph"),
-    ("retrieval_policy", "veritas_retrieval_policy", "project-0014-veritas-retrieval-policy"),
-    ("skillforge", "veritas_skillforge", "project-0013-veritas-skillforge"),
+    ("memory_graph", "veritas_memory_graph", "memory-graph"),
+    ("retrieval_policy", "veritas_retrieval_policy", "retrieval-policy"),
+    ("skillforge", "veritas_skillforge", "skillforge"),
 )
 AT = "2026-01-02T00:00:00Z"
 
@@ -74,6 +75,8 @@ def test_each_optional_package_combination_in_a_clean_process(present, tmp_path,
     roots = [str(RUNTIME / "src")]
     roots.extend(str(RUNTIME.parent / directory / "src")
                  for (_, _, directory), enabled in zip(SIBLINGS, present) if enabled)
+    # Explicit dependency paths retain Pydantic while -S disables editable .pth files.
+    roots.extend(dict.fromkeys(sysconfig.get_path(kind) for kind in ("purelib", "platlib")))
     snippet = """
 import json,sys,time
 from pathlib import Path
@@ -112,7 +115,7 @@ with DesktopService(state_root=root/"state",backend=backend) as service, LocalCh
     assert main(["--state-root",str(root/"state"),"status","--session",task["taskId"]]) == 0
 """
     enqueue(peer, response([text_item("Plain text remains available")]))
-    result = subprocess.run([sys.executable, "-B", "-c", snippet, str(RUNTIME), peer[0]], cwd=tmp_path,
+    result = subprocess.run([sys.executable, "-B", "-S", "-c", snippet, str(RUNTIME), peer[0]], cwd=tmp_path,
         env={**os.environ, "PYTHONPATH": os.pathsep.join(roots), "PYTHONNOUSERSITE": "1"},
         capture_output=True, encoding="utf-8", timeout=40)
     assert result.returncode == 0, result.stderr

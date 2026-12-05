@@ -181,6 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fast", action="store_true", help="Skip heavy multi-process concurrency suites.")
     parser.add_argument("--full-runtime", action="store_true", help="Also run all remaining Runtime subprocess contract batches.")
     parser.add_argument("--only", action="append", default=[], help="Filter suites by substring.")
+    parser.add_argument("--runtime-shard", help="Run only shard INDEX/TOTAL of the extended Runtime batches.")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional path to write JSON summary.")
     parser.add_argument("--log-dir", type=Path, help="Keep combined output for every batch.")
     args = parser.parse_args(argv)
@@ -193,7 +194,20 @@ def main(argv: list[str] | None = None) -> int:
     results = []
     any_failed = False
 
-    suites = [*SUITES[:-1], *core_specs(root), *runtime_specs(root, args.full_runtime), SUITES[-1]]
+    if args.runtime_shard:
+        try:
+            index, total = map(int, args.runtime_shard.split("/"))
+        except ValueError:
+            parser.error("--runtime-shard expects INDEX/TOTAL")
+        if not args.full_runtime or not 1 <= index <= total:
+            parser.error("--runtime-shard requires --full-runtime and 1 <= INDEX <= TOTAL")
+        extended = [
+            spec for spec in runtime_specs(root, full_runtime=True)
+            if spec.name.startswith("runtime:full-extra:")
+        ]
+        suites = extended[index - 1::total]
+    else:
+        suites = [*SUITES[:-1], *core_specs(root), *runtime_specs(root, args.full_runtime), SUITES[-1]]
 
     for spec in suites:
         if args.only and not any(tok in spec.name for tok in args.only):

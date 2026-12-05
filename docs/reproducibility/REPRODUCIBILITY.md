@@ -34,7 +34,11 @@ python -m pip check
 python scripts/verify_install.py wheel
 ```
 
-Release qualification runs the full offline matrix on Ubuntu/Python 3.12 and Windows/Python 3.14. The other operating-system and Python pairs run installation, examples, the fast matrix and live integration. The Python 3.13 job focuses on installation and cross-package integration.
+Release qualification runs the default suite and all extended Runtime tests on Ubuntu/Python
+3.12 and Windows/Python 3.14. Three independent extended jobs per platform use the
+runner's `--runtime-shard` option. Together they cover every extended batch exactly once. The other
+operating-system and Python pairs exercise installation, examples, the fast suites and live
+integration. Python 3.13 focuses on installation and cross-package integration.
 
 The private release qualification workflow records Python and dependency versions for each
 environment. To capture a comparable local record, run `git rev-parse HEAD`,

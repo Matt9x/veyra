@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -120,13 +121,20 @@ def test_backend_binds_native_capabilities_to_facade_without_starting_core(tmp_p
     backend=load_native_backend(save_config(tmp_path,config),tmp_path/"state")
     captured={}
     class Facade:
-        def __init__(self,**kwargs):captured.update(kwargs)
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+            self._session = SimpleNamespace(configure_advisory=lambda *_: None)
+
         def choose_workspace(self,_path):pass
         def start(self,**_kwargs):return None
         def stop(self):return 0
     monkeypatch.setattr(backend_module,"IntegratedDesktopFacade",Facade)
     workspace=backend.config.workspace_allowlist[0]
-    record={"task_id":"desktop-native-config","payload":{"workspacePath":str(workspace)},"host":{}}
+    record = {
+        "task_id": "desktop-native-config",
+        "payload": {"workspacePath": str(workspace), "prompt": "Read notes.txt"},
+        "host": {},
+    }
     backend._bind_facade(record)
     assert captured["sdk_config"] is backend.config.sdk_config
     assert captured["native_child_config"] is backend.config.native_child_config

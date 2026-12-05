@@ -6,7 +6,6 @@ provider is contacted, and synthetic captured output is never a file-write effec
 from copy import deepcopy
 import hashlib
 import json
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -19,13 +18,10 @@ from zonghe_runtime.runtime.artifacts import ArtifactStore
 from zonghe_runtime.runtime.provider_transport import HttpResponse
 
 
-EVIDENCE = Path(__file__).resolve().parents[2] / "work/ov02-runtime-truth-20261023/projection/consumer-edges"
-
-
-def record(name, value):
-    EVIDENCE.mkdir(parents=True, exist_ok=True)
-    # Preserve every run, including RED, instead of overwriting earlier evidence.
-    with (EVIDENCE / (name + "-" + uuid4().hex[:12] + ".json")).open("x", encoding="utf-8") as output:
+def record(tmp_path, name, value):
+    evidence = tmp_path / "consumer-edges"
+    evidence.mkdir(exist_ok=True)
+    with (evidence / (name + "-" + uuid4().hex[:12] + ".json")).open("x", encoding="utf-8") as output:
         json.dump(value, output, ensure_ascii=False, indent=2)
 
 
@@ -67,7 +63,10 @@ def synthetic_cache(backend, workspace, tmp_path):
         snapshots.append(value)
     with backend._lock:
         backend._snapshot = snapshots[0]
-        backend._tasks = {t: dict(task_id=t) for t in ("synthetic-cache-a", "synthetic-cache-b")}
+        backend._tasks = {
+            task: {"task_id": task, "payload": {"workspacePath": str(workspace)}}
+            for task in ("synthetic-cache-a", "synthetic-cache-b")
+        }
         backend._atomic_json(backend._history_root / "synthetic-cache-b.json", dict(snapshot=snapshots[1], rows=[]))
     return outputs
 
@@ -97,7 +96,7 @@ def test_service_snapshot_cursor_pages_real_captured_outputs_without_file_claims
         assert identifiers == [o["artifactId"] for o in outputs]
         assert transport.calls == 0
         assert not (config.state_root / "tasks").exists()
-        record("synthetic-cache-pagination", dict(evidenceClass="REAL_DESKTOPSERVICE_SYNTHETIC_CACHE_NO_CORE",
+        record(tmp_path, "synthetic-cache-pagination", dict(evidenceClass="REAL_DESKTOPSERVICE_SYNTHETIC_CACHE_NO_CORE",
             pages=pages, transportCalls=transport.calls, fileEffectCount=0))
 
 
@@ -114,7 +113,7 @@ def test_service_cursor_is_rejected_after_selected_session_changes(tmp_path):
         response = call(service, "workbench.snapshot", dict(outcomeCursor=cursor))
         assert response.get("error", {}).get("code") == "OUTCOME_CURSOR_STALE", response
         assert transport.calls == 0
-        record("synthetic-cache-stale-cursor", dict(evidenceClass="REAL_DESKTOPSERVICE_SYNTHETIC_CACHE_NO_CORE",
+        record(tmp_path, "synthetic-cache-stale-cursor", dict(evidenceClass="REAL_DESKTOPSERVICE_SYNTHETIC_CACHE_NO_CORE",
             originalViewId=first["outcome"]["page"]["viewId"], selected=selected, stale=response))
 
 
@@ -141,7 +140,7 @@ def test_real_core_selection_availability_does_not_erase_task_termination(tmp_pa
         assert selected["outcome"]["execution"]["reasonCodes"] == reasons
         assert start_path(config, "first-unknown").read_bytes() == first_bytes
         assert transport.calls == 2
-        record("real-core-select-preserves-unknown", dict(evidenceClass="REAL_CORE_LOCAL_SYNTHETIC_TRANSPORT",
+        record(tmp_path, "real-core-select-preserves-unknown", dict(evidenceClass="REAL_CORE_LOCAL_SYNTHETIC_TRANSPORT",
             first=first_snapshot, second=second_snapshot, selected=selected, transportCalls=transport.calls))
 
 
@@ -182,7 +181,7 @@ def test_new_bind_refusal_cannot_rewrite_previous_successful_start(tmp_path, mon
         old_summary = next(s for s in failed["sessions"] if s["taskId"] == first["result"]["taskId"])
         assert old_summary["state"] == "FINISHED"
         assert transport.calls == 1
-        record("real-core-new-bind-refusal", dict(evidenceClass="REAL_CORE_OLD_RUN_SYNTHETIC_NEW_BIND_REFUSAL",
+        record(tmp_path, "real-core-new-bind-refusal", dict(evidenceClass="REAL_CORE_OLD_RUN_SYNTHETIC_NEW_BIND_REFUSAL",
             original=original, failed=failed, oldStartUnchanged=True, newTermination=new_record["termination"], transportCalls=transport.calls))
 
 
@@ -205,7 +204,7 @@ def test_unknown_resume_is_explicitly_refused_without_model_replay(tmp_path, mon
         response = call(service, "workbench.control", dict(verb="resume"), "refuse-unknown-resume")
         after_snapshot = wait(service, backend)
         after = task_hashes(config)
-        record("real-core-unknown-resume-" + str(reopen), dict(evidenceClass="REAL_CORE_LOCAL_SYNTHETIC_TRANSPORT",
+        record(tmp_path, "real-core-unknown-resume-" + str(reopen), dict(evidenceClass="REAL_CORE_LOCAL_SYNTHETIC_TRANSPORT",
             reopened=reopen, response=response, after=after_snapshot, transportCalls=transport.calls,
             taskFilesUnchanged=before == after))
         assert response.get("error", {}).get("code") == "MODEL_OUTCOME_UNKNOWN_NO_REPLAY", response

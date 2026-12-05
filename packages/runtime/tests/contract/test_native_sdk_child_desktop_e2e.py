@@ -145,6 +145,17 @@ def test_native_desktop_sdk_callback_is_known_but_outer_code_stays_unknown(tmp_p
             with DesktopService(state_root=tmp_path/"service",backend=backend) as service:
                 ack=service.handle(dict(requestId="sdk-start",method="workbench.start",payload=dict(workspacePath=str(workspace),prompt="Read notes.txt with the SDK")))
                 assert ack["ok"] and ack["result"]["state"]=="QUEUED"
+                waiting = wait_snapshot(service, lambda s: s["header"]["execution"] == "WAITING_FOR_APPROVAL")
+                assert len(waiting["pendingApprovals"]) == 1
+                ticket = waiting["pendingApprovals"][0]
+                assert ticket["toolId"] == "run_code"
+                assert ticket["argsDigest"] and ticket["invocationId"]
+                assert len(server.requests) == 1
+                approval = service.handle(dict(
+                    requestId="approve-sdk-fixture", method="workbench.approve",
+                    payload=dict(requestId=ticket["requestId"], decision="allow"),
+                ))
+                assert approval["ok"], approval
                 snapshot=wait_snapshot(service,lambda s:s["header"].get("execution")=="BLOCKED")
                 assert len(server.requests)==1 and server.parent_requests==1
                 session=backend._facade._session

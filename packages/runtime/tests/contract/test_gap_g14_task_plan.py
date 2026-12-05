@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import inspect
 import io
 import json
 import pathlib
@@ -42,11 +43,9 @@ RUNTIME_SRC = ROOT / "src" / "zonghe_runtime" / "runtime"
 CONTEXT = RUNTIME_SRC / "context.py"
 LOOP = RUNTIME_SRC / "loop.py"
 
-#: P7 pins, measured on the PREIMAGE tree before any edit (execution-R0/pin-preimage.json).
-#: The first pin drops docstrings but keeps every string constant, so it moves only if code or a
-#: string literal changed -- comments are not in the AST at all. The two frame pins prove the
-#: rendered bytes did not move either.
-CONTEXT_EXECUTABLE_AST_SHA256 = "f1aaeca781bb513f4125de4893cff028c775d1a6ea32e97e5543ee364adae00a"
+#: The executable pin includes the archived G20 prompt-cache split (Runtime 5c84b6f).
+#: The P7 frame pins still cover the original rendered frame and prefix.
+CONTEXT_EXECUTABLE_AST_SHA256 = "499e1254ea4b9949d1c55f409f51129558965f103aa9621631d9eff2fdd1f72e"
 CONTEXT_FRAME_PREFIX_HASH = "c202118a10bd1d30"
 CONTEXT_FRAME_TEXT_SHA256 = "6e79c93622f35406e0e3a66a819ed9c3878dd8b7148c32a1eb49b6a447bede4a"
 
@@ -835,10 +834,9 @@ def test_the_description_now_names_the_actual_v2_batch_and_cursor_loop():
 def test_context_py_changed_only_in_docstrings_and_comments():
     """Pin context.py's executable structure.
 
-    History: G14.2 wrote this to prove its correction was docstrings/comments only. D5 /
-    ZR-PROTOCOL-2 is the *authorized* executable revision that changes rules 1/5, so the pin now
-    covers the D5 state. The guard's job is unchanged: any further executable change to context.py
-    must be a declared protocol revision and must re-pin this constant deliberately.
+    G14.2 introduced the guard for a docstring and comment correction. The archived
+    D5 protocol and G20 prompt-cache revisions supply the executable baseline.
+    Future executable changes require a declared revision and an explicit pin update.
     """
     seam()
     tree = ast.parse(CONTEXT.read_text(encoding="utf-8"))
@@ -849,8 +847,10 @@ def test_context_py_changed_only_in_docstrings_and_comments():
                     and isinstance(body[0].value, ast.Constant)
                     and isinstance(body[0].value.value, str)):
                 node.body = body[1:]
-    digest = hashlib.sha256(ast.dump(
-        tree, annotate_fields=True, include_attributes=False).encode("utf-8")).hexdigest()
+    # Python 3.13+ can omit empty fields from ast.dump(). Keep the full 3.12 shape.
+    options = {"show_empty": True} if "show_empty" in inspect.signature(ast.dump).parameters else {}
+    dump = ast.dump(tree, annotate_fields=True, include_attributes=False, **options)
+    digest = hashlib.sha256(dump.encode("utf-8")).hexdigest()
     assert digest == CONTEXT_EXECUTABLE_AST_SHA256, (
         "context.py changed executable structure or a string literal outside a declared protocol "
         "revision; re-pin CONTEXT_EXECUTABLE_AST_SHA256 only through an authorized revision"

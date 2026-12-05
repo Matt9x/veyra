@@ -506,8 +506,9 @@ def test_b6_settings_projection_and_provider_schema_keys_unchanged(tmp_path: Pat
         "commands_executables",
         "live_enabled",
     }
-    assert set(saved["editable"]["provider"].keys()) == set(NativeProviderConfig.model_fields.keys()) - {"reasoning_effort"}
-    assert set(ProviderIntent.model_fields.keys()) == {
+    # G17 vision and G20 prompt cache extended the archived Host configuration.
+    # Disabled or unspecified option fields are omitted from this fixture's projection.
+    projected_provider_keys = {
         "provider_id",
         "name",
         "model",
@@ -521,9 +522,21 @@ def test_b6_settings_projection_and_provider_schema_keys_unchanged(tmp_path: Pat
         "max_actions",
         "streaming",
         "reasoning_capability",
-        "reasoning_effort",
+        "continuation_contract",
+    }
+    optional_host_keys = {
+        "reasoning_effort", "vision", "vision_image_tokens",
+        "openai_prompt_cache", "prompt_cache_capability",
+    }
+    assert set(NativeProviderConfig.model_fields) == projected_provider_keys | optional_host_keys
+    assert set(saved["editable"]["provider"]) == projected_provider_keys
+    editable_provider_keys = projected_provider_keys - {"continuation_contract"}
+    assert set(ProviderIntent.model_fields) == editable_provider_keys | {
+        "reasoning_effort", "openai_prompt_cache",
     }
     assert set(SettingsIntent.model_fields.keys()) == {
+        "advisory_controls",
+        "extension_controls",
         "provider",
         "workspace_allowlist",
         "task_budget",

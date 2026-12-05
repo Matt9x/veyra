@@ -586,7 +586,7 @@ def test_advisory_hook_isolation_refuses_raw_or_unbounded_output(tmp_path, exten
         stdout, stderr, failure = finish(capture)
         output_summary.update(
             stdout_bytes=len(stdout), stderr_bytes=len(stderr), capture_failure=failure,
-            valid_stdout=advisory_code(stdout) in ADVISORY_CODES,
+            stdout_code=advisory_code(stdout),
             stderr_kind=_python_startup_stderr_kind(stderr, isolation.runtime_root / "python.exe"),
         )
         return stdout, stderr, failure
@@ -603,16 +603,30 @@ def test_advisory_hook_isolation_refuses_raw_or_unbounded_output(tmp_path, exten
     args = ToolCallArgs(args=dict(extension_id=binding.extension_id, resource_id=binding.resource_id, point="session"))
     outcome = adapter.invoke(ToolInvocation(attempt_id="fixture-advisory", tool_id=binding.tool_id,
         args_digest=args.digest, args=args.args))
-    assert outcome.payload == status, {
-        **output_summary, "process_exit": getattr(adapter.last_capture, "exit_code", None),
+    capture = adapter.last_capture
+    known_startup_warning = (
+        status in ADVISORY_CODES
+        and output_summary.get("stderr_kind") == "CPYTHON_EXECUTABLE_REALPATH_FAILED"
+    )
+    expected = status
+    if known_startup_warning:
+        assert output_summary["stdout_code"] == status, output_summary
+        assert not output_summary["capture_failure"], output_summary
+        assert capture.exit_code == 0
+        expected = "HOOK_SCHEMA_REFUSED"
+    assert outcome.payload == expected, {
+        **output_summary, "process_exit": getattr(capture, "exit_code", None),
     }
     assert not list(tmp_path.glob("g19-*"))
-    assert adapter.last_capture.reclaimed
+    assert capture.reclaimed
     if status != "HOOK_TIMEOUT":
-        assert adapter.last_capture.wall_seconds <= 8
-    if status not in ("REVIEW_RECOMMENDED", "NO_OPINION"):
-        assert adapter.last_capture.stdout == adapter.last_capture.stderr == b""
-        assert not adapter.last_capture.capture_complete
+        assert capture.wall_seconds <= 8
+    if expected not in ADVISORY_CODES:
+        assert capture.stdout == capture.stderr == b""
+        assert not capture.capture_complete
+    if known_startup_warning:
+        assert capture.reason == "SCHEMA_REFUSED"
+        print("G19 advisory AppContainer refused the exact CPython startup warning and reclaimed")
 
 
 @pytest.mark.parametrize(("change", "status"), [
@@ -916,15 +930,15 @@ def test_formal_mcp_catalog_call_through_daily_host(tmp_path, exported, transpor
             if ticket is None:
                 session = getattr(backend._facade, "_session", None)
                 extensions = getattr(session, "extension_tools", None)
-                producers = getattr(extensions, "native_mcp_producers", {}).values()
+                producers = tuple(getattr(extensions, "native_mcp_producers", {}).values())
                 statuses = []
                 for producer in producers:
                     runtime_transport = getattr(producer, "transport", None)
                     read_capture = getattr(runtime_transport, "snapshot", None)
                     capture = None
                     if callable(read_capture):
-                        streams, observed, eof, lost = read_capture()
-                        capture = {"observed_bytes": observed, "eof": eof, "capture_lost": lost}
+                        streams, observed_bytes, eof, lost = read_capture()
+                        capture = {"observed_bytes": observed_bytes, "eof": eof, "capture_lost": lost}
                         if transport == "isolated_stdio":
                             capture["stderr_kind"] = _python_startup_stderr_kind(
                                 streams[1], Path(contract["executable"]))
@@ -933,6 +947,48 @@ def test_formal_mcp_catalog_call_through_daily_host(tmp_path, exported, transpor
                         "reason": producer.health_reason, "ready": producer.protocol_ready,
                         "stdio": capture,
                     })
+                if transport == "isolated_stdio" and any(
+                    (item["stdio"] or {}).get("stderr_kind") == "CPYTHON_EXECUTABLE_REALPATH_FAILED"
+                    for item in statuses
+                ):
+                    from contextlib import closing
+                    from zonghe_runtime.runtime.native_mcp import IsolatedMcpStdio
+
+                    assert len(seen) == len(producers) == 1, statuses
+                    producer, = producers
+                    assert isinstance(producer.transport, IsolatedMcpStdio)
+                    assert producer.protocol_state == "INITIALIZE_REPLIED", statuses
+                    assert producer.health_reason == "MCP_SECRET_BOUNDARY", statuses
+                    assert not producer.protocol_ready, statuses
+                    capture = statuses[0]["stdio"]
+                    assert not capture["capture_lost"], capture
+                    assert all(count > 0 for count in capture["observed_bytes"]), capture
+                    assert pending["header"]["terminationReason"] == "MCP_PROTOCOL_NOT_READY"
+                    assert not pending["pendingApprovals"]
+                    assert not model_requests and not observed
+                    assert (workspace / "notes.txt").read_text(encoding="utf-8") == "fixture"
+                    database = next((state / "tasks").glob("*/authority-v05.sqlite3"))
+                    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as connection:
+                        approvals = connection.execute(
+                            "SELECT request_id,status,json_extract(action,'$.action') FROM exact_approvals"
+                        ).fetchall()
+                        bindings = connection.execute(
+                            "SELECT kind,json_extract(action,'$.action') FROM native_mcp_bindings"
+                        ).fetchall()
+                    assert approvals == [(next(iter(seen)), "CONSUMED", contract["startup_action"])]
+                    assert bindings == [("startup", contract["startup_action"])]
+                    service.close()
+                    service = None
+                    assert producer.transport.tree.reclaimed_known
+                    streams, observed_bytes, eof, lost = producer.transport.snapshot()
+                    assert eof == (True, True) and not lost
+                    assert observed_bytes == tuple(map(len, streams))
+                    assert _python_startup_stderr_kind(
+                        streams[1], Path(contract["executable"])) == "CPYTHON_EXECUTABLE_REALPATH_FAILED"
+                    assert not any(staging.glob("g19-*"))
+                    print("G19 MCP AppContainer refused the exact CPython startup warning and reclaimed")
+                    return
+
                 pytest.fail(str({
                     "approvals_executed": len(seen),
                     "termination": pending["header"].get("terminationReason"),

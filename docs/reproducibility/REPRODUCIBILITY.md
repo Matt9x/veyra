@@ -80,5 +80,14 @@ isolation implementation and Windows Credential Manager require Windows and the 
 host capability. Linux qualification uses the explicit offline disposable setup for its trusted
 synthetic files. The Windows isolation implementation fails closed when the capability is absent.
 
+The G19 AppContainer checks exercise two Windows outcomes. When the isolated interpreter
+starts quietly, the Hook returns its reviewed advice and the MCP case completes the approved
+catalogue exchange with Core evidence. Those positive paths ran on a physical Windows host
+with full CPython 3.14.10. On the hosted Windows image that emits the exact CPython warning
+for its staged executable, the checks require the Hook output refusal and the MCP
+secret-boundary refusal after one consumed startup approval. The latter must retain the
+initialize reply, leave the protocol unready, dispatch no model or catalogue tool, and verify
+cleanup of the owned process tree. Both outcomes use the same AppContainer and production guards.
+
 `.gitattributes` enforces LF for reproducibility across Windows and Linux. The suite runner
 sets `PYTHONUTF8=1` and disables unrelated automatic pytest plugins.

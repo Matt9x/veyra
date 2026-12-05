@@ -130,7 +130,7 @@ jobs:
         if: runner.os == 'Windows' && matrix.shard == 2
         working-directory: packages/runtime
         run: >
-          python -m pytest -ra --tb=short tests/contract/test_gap_g19_extension_lifecycle.py
+          python -m pytest -raP --tb=short tests/contract/test_gap_g19_extension_lifecycle.py
           -k "advisory_hook_isolation_refuses_raw_or_unbounded_output or formal_mcp_catalog_call_through_daily_host"
       - name: Run extended contracts
         env:

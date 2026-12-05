@@ -1330,15 +1330,16 @@ class NativeDesktopBackend:
             current = False
         if current and any("REVIEW_ACCEPTANCE_BINDING_MISMATCH" in row["reasonCodes"] for row in alignment):
             current = False
+        passed = current and acceptance["verdict"] == "PASS"
         facts.update(coreCurrent=current, reviewSampleCurrent=not historical and sample.get("verified") is True,
-            coreSourceRef=sample.get("acceptanceSourceRef") if current else None)
+            coreSourceRef=sample.get("acceptanceSourceRef") if passed else None)
         header = self._snapshot["header"]
-        header.update(verdict=acceptance["verdict"] if current and acceptance["verdict"] == "PASS" else "UNKNOWN",
-            acceptanceKind=acceptance.get("acceptance_kind") if current else None,
+        header.update(verdict="PASS" if passed else "UNKNOWN",
+            acceptanceKind=acceptance.get("acceptance_kind") if passed else None,
             userConfirmed=any(row["currentValidity"] == "CURRENT" and row["bindingStatus"] == "VERIFIED"
                 and row["currentDecisionState"] == "USER_CONFIRMED" and row["decisionSourceRef"] for row in alignment),
             reviewProjectionId=batch_id, acceptanceSourceRef=facts["coreSourceRef"],
-            acceptanceFreshness="CURRENT" if current else "REVALIDATION_REQUIRED")
+            acceptanceFreshness="CURRENT" if passed else "REVALIDATION_REQUIRED")
         self._snapshot["criteria"] = copy.deepcopy(acceptance["criteria"]) if current else []
 
     def _expire_review_batch_locked(self):
@@ -4049,8 +4050,9 @@ class NativeDesktopBackend:
                 self._snapshot["availability"] = dict(state="unavailable", reason=result["current_acceptance_error"])
             acceptance = result.get("acceptance")
             if acceptance:
-                self._snapshot["header"].update(verdict="PASS" if acceptance["verdict"] == "PASS" else "UNKNOWN",
-                    acceptanceKind=acceptance["acceptance_kind"])
+                passed = acceptance["verdict"] == "PASS"
+                self._snapshot["header"].update(verdict="PASS" if passed else "UNKNOWN",
+                    acceptanceKind=acceptance["acceptance_kind"] if passed else None)
                 self._snapshot["criteria"] = acceptance["criteria"]
             self._snapshot["revision"] = str(int(self._snapshot["revision"]) + 1)
             if result["state"] == "EVIDENCE_RECORDED":
@@ -5166,8 +5168,12 @@ class NativeDesktopBackend:
                 s["header"].update(verdict=run.core_verdict if run.core_verdict in {"PASS", "REPAIR_REQUIRED", "BLOCKED"} else "UNKNOWN",
                     responseEnded=run.outcome == "RESPONSE_ENDED", terminationReason=reason or None)
                 if getattr(run, "acceptance_kind", None):
-                    s["header"]["acceptanceKind"] = run.acceptance_kind
                     s["criteria"] = list(run.criterion_acceptance)
+                if run.core_verdict == "PASS" and getattr(run, "acceptance_kind", None):
+                    s["header"]["acceptanceKind"] = run.acceptance_kind
+                else:
+                    s["header"].pop("acceptanceKind", None)
+                    s["header"].pop("acceptanceSourceRef", None)
                 s["pendingQuestions"] = [dict(questionId=run.question_id, content=run.user_question)] if run.user_question and not pending_approvals else []
                 public_text = getattr(run, "public_text", "")
                 response_artifact = getattr(run, "response_artifact_id", "")

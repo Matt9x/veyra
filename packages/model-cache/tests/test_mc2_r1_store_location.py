@@ -105,17 +105,19 @@ def test_separator_spelling_variant_is_refused(roots, forbidden) -> None:
         validate_store_location(variant, forbidden)
 
 
-def test_case_spelling_variant_is_refused(roots, forbidden) -> None:
-    """Plant: an upper-cased spelling of a forbidden path.
-
-    On this host `resolve()` returns the on-disk casing of existing components, so a case variant of an
-    existing directory collapses to the same path and is caught. On a case-sensitive host the two really
-    are different paths, and this test still passes because the variant is either contained or simply
-    absent -- the assertion is that it is never silently treated as a safe store location.
-    """
-    variant = str(roots["runtime-repo"] / "cache.sqlite3").upper()
-    with pytest.raises(StoreLocationRefused):
-        validate_store_location(variant, forbidden)
+def test_case_spelling_variant_follows_filesystem_aliasing(roots, forbidden) -> None:
+    """Refuse case aliases of the forbidden directory and distinguish real siblings."""
+    root = roots["runtime-repo"]
+    case_variant = root.with_name(root.name.upper())
+    candidate = case_variant / "cache.sqlite3"
+    if case_variant.exists():
+        assert case_variant.samefile(root)
+        with pytest.raises(StoreLocationRefused):
+            validate_store_location(candidate, forbidden)
+    else:
+        case_variant.mkdir()
+        assert not case_variant.samefile(root)
+        assert validate_store_location(candidate, forbidden) == candidate.resolve()
 
 
 def test_forbidden_root_supplied_through_an_alias_spelling_is_resolved(roots, forbidden) -> None:

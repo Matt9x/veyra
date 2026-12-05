@@ -12,7 +12,7 @@ import threading
 
 import pytest
 
-from conftest import make_flight_key, make_profile
+from conftest import make_flight_key, make_profile, wait_for_flight_registrations
 
 from zonghe_model_cache import (
     ExecutionProfile,
@@ -35,30 +35,24 @@ from zonghe_model_cache import (
 
 def test_mc3_n1_one_hundred_same_key_callers_share_one_producer(coordinator) -> None:
     calls = []
-    release = threading.Event()
-    ready = threading.Event()
 
     def producer(flight):
         calls.append(1)
-        ready.set()
-        release.wait(timeout=30)
         return "shared"
 
     key = make_flight_key("n1")
-    start = threading.Barrier(100, timeout=60)
+    registered = wait_for_flight_registrations(100)
     results = []
 
     def caller():
-        start.wait()
-        results.append(coordinator.run(key, producer, timeout=120))
+        results.append(coordinator.run(key, producer, timeout=120, phase_hook=registered))
 
     threads = [threading.Thread(target=caller) for _ in range(100)]
     for t in threads:
         t.start()
-    assert ready.wait(timeout=60)
-    release.set()
     for t in threads:
         t.join(timeout=120)
+    assert not any(t.is_alive() for t in threads), "no caller may hang"
     assert len(calls) == 1
     assert len(results) == 100
     assert coordinator.active_flight_count() == 0

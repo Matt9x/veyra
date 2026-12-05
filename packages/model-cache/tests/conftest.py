@@ -189,6 +189,17 @@ def make_flight_key(cache_key_suffix: str = "default", profile=None):
     return flight_key_for(cache_key_bytes, profile)
 
 
+def wait_for_flight_registrations(count: int, *, timeout: float = 60):
+    """Require each caller to join before the first caller can start the producer."""
+    registered = threading.Barrier(count, timeout=timeout)
+
+    def hook(phase: str) -> None:
+        if phase == "waiter_registered":
+            registered.wait()
+
+    return hook
+
+
 @pytest.fixture
 def coordinator():
     """A fresh process-local coordinator per test."""

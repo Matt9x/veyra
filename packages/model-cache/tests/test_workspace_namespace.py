@@ -84,7 +84,7 @@ def test_forward_slash_variant_is_equivalent(synthetic_workspace: Path) -> None:
 
 
 def test_dot_component_is_equivalent(synthetic_workspace: Path) -> None:
-    assert workspace_namespace(str(synthetic_workspace) + "\\.") == workspace_namespace(
+    assert workspace_namespace(os.sep.join((str(synthetic_workspace), "."))) == workspace_namespace(
         synthetic_workspace
     )
 
@@ -95,7 +95,7 @@ def test_inner_parent_component_resolves_lexically(synthetic_workspace: Path) ->
     The child directory deliberately does not exist: a lexical collapse succeeds anyway, which is
     itself evidence that no filesystem resolution is taking place.
     """
-    lexical = str(synthetic_workspace) + "\\definitely-not-real\\.."
+    lexical = os.sep.join((str(synthetic_workspace), "definitely-not-real", ".."))
     assert workspace_namespace(lexical) == workspace_namespace(synthetic_workspace)
 
 
@@ -355,6 +355,6 @@ def test_dotdot_escaping_the_root_is_a_different_path(tmp_path: Path) -> None:
     """A `..` that lexically escapes yields the parent, so a different namespace."""
     child = tmp_path / "child"
     child.mkdir()
-    escaping = str(child) + "\\.\\.."
+    escaping = os.sep.join((str(child), ".", ".."))
     assert workspace_namespace(escaping) == workspace_namespace(tmp_path)
     assert workspace_namespace(escaping) != workspace_namespace(child)

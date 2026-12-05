@@ -26,6 +26,8 @@ import threading
 
 import pytest
 
+from conftest import wait_for_flight_registrations
+
 from zonghe_model_cache import (
     DurableResponseStore,
     LookupOutcome,
@@ -271,12 +273,11 @@ def test_non_cacheable_live_result_is_shared_without_durable_rows(store, coordin
         return {"kind": "TOOL_CALL", "rationale": "live only"}
 
     count = 10
-    start = threading.Barrier(count, timeout=30)
+    registered = wait_for_flight_registrations(count)
     results: list = []
 
     def caller():
-        start.wait()
-        results.append(coordinator.run(key, producer, timeout=90))
+        results.append(coordinator.run(key, producer, timeout=90, phase_hook=registered))
 
     threads = [threading.Thread(target=caller) for _ in range(count)]
     for thread in threads:
@@ -284,6 +285,7 @@ def test_non_cacheable_live_result_is_shared_without_durable_rows(store, coordin
     for thread in threads:
         thread.join(timeout=120)
 
+    assert not any(t.is_alive() for t in threads), "no caller may hang"
     assert len(producer_calls) == 1, "the live outcome is shared"
     assert len(results) == count
     assert all(r.value == {"kind": "TOOL_CALL", "rationale": "live only"} for r in results)

@@ -10,7 +10,7 @@ import threading
 
 import pytest
 
-from conftest import make_flight_key, make_profile
+from conftest import make_flight_key, make_profile, wait_for_flight_registrations
 
 from zonghe_model_cache import (
     DEFAULT_PROFILE,
@@ -47,20 +47,17 @@ def _explicit_value_for(field: str):
 
 
 def _run_concurrently(coordinator, key, producer, count, *, timeout=90, project=None):
-    """Start count waiters together and collect results and errors.
-
-    A starting barrier ensures every waiter is registered before the producer can complete, which is what
-    makes an exactly-one-producer assertion meaningful rather than a scheduling accident.
-    """
-    start = threading.Barrier(count, timeout=30)
+    """Collect results and errors for callers enrolled in the same generation."""
+    registered = wait_for_flight_registrations(count)
     results: list = []
     errors: list = []
     lock = threading.Lock()
 
     def waiter():
-        start.wait()
         try:
-            outcome = coordinator.run(key, producer, timeout=timeout, project=project)
+            outcome = coordinator.run(
+                key, producer, timeout=timeout, project=project, phase_hook=registered
+            )
             with lock:
                 results.append(outcome)
         except Exception as exc:
@@ -78,34 +75,28 @@ def _run_concurrently(coordinator, key, producer, count, *, timeout=90, project=
 
 def test_two_waiters_invoke_exactly_one_producer(coordinator) -> None:
     calls: list[int] = []
-    release = threading.Event()
-    ready = threading.Event()
 
     def producer(flight):
         calls.append(1)
-        ready.set()
-        release.wait(timeout=30)
         return {"value": "shared"}
 
     key = make_flight_key("scale-2")
     collected = []
     errors = []
-    start = threading.Barrier(2, timeout=30)
+    registered = wait_for_flight_registrations(2)
 
     def waiter():
-        start.wait()
         try:
-            collected.append(coordinator.run(key, producer, timeout=90))
+            collected.append(coordinator.run(key, producer, timeout=90, phase_hook=registered))
         except Exception as exc:
             errors.append(exc)
 
     threads = [threading.Thread(target=waiter) for _ in range(2)]
     for thread in threads:
         thread.start()
-    assert ready.wait(timeout=30), "the producer must actually start"
-    release.set()
     for thread in threads:
         thread.join(timeout=90)
+    assert not any(t.is_alive() for t in threads), "no waiter may hang"
     assert not errors, errors
     assert len(calls) == 1, "exactly one producer expected, saw {0}".format(len(calls))
     assert len(collected) == 2
@@ -114,34 +105,28 @@ def test_two_waiters_invoke_exactly_one_producer(coordinator) -> None:
 
 def test_ten_waiters_invoke_exactly_one_producer(coordinator) -> None:
     calls = []
-    release = threading.Event()
-    ready = threading.Event()
 
     def producer(flight):
         calls.append(1)
-        ready.set()
-        release.wait(timeout=30)
         return {"value": "shared"}
 
     key = make_flight_key("scale-10")
     collected = []
     errors = []
-    start = threading.Barrier(10, timeout=30)
+    registered = wait_for_flight_registrations(10)
 
     def waiter():
-        start.wait()
         try:
-            collected.append(coordinator.run(key, producer, timeout=90))
+            collected.append(coordinator.run(key, producer, timeout=90, phase_hook=registered))
         except Exception as exc:
             errors.append(exc)
 
     threads = [threading.Thread(target=waiter) for _ in range(10)]
     for thread in threads:
         thread.start()
-    assert ready.wait(timeout=30)
-    release.set()
     for thread in threads:
         thread.join(timeout=90)
+    assert not any(t.is_alive() for t in threads), "no waiter may hang"
     assert not errors, errors
     assert len(calls) == 1, "exactly one producer expected, saw {0}".format(len(calls))
     assert len(collected) == 10
@@ -150,32 +135,25 @@ def test_ten_waiters_invoke_exactly_one_producer(coordinator) -> None:
 def test_one_hundred_waiters_invoke_exactly_one_producer(coordinator) -> None:
     """MC3 section S requires testing beyond N=2; 100 is the scale the mission names."""
     calls = []
-    release = threading.Event()
-    ready = threading.Event()
 
     def producer(flight):
         calls.append(1)
-        ready.set()
-        release.wait(timeout=30)
         return {"value": "shared"}
 
     key = make_flight_key("scale-100")
     collected = []
     errors = []
-    start = threading.Barrier(100, timeout=60)
+    registered = wait_for_flight_registrations(100)
 
     def waiter():
-        start.wait()
         try:
-            collected.append(coordinator.run(key, producer, timeout=120))
+            collected.append(coordinator.run(key, producer, timeout=120, phase_hook=registered))
         except Exception as exc:
             errors.append(exc)
 
     threads = [threading.Thread(target=waiter) for _ in range(100)]
     for thread in threads:
         thread.start()
-    assert ready.wait(timeout=60)
-    release.set()
     for thread in threads:
         thread.join(timeout=120)
     assert not any(t.is_alive() for t in threads), "no waiter may hang"

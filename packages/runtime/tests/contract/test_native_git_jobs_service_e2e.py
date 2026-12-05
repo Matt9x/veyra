@@ -189,6 +189,21 @@ def test_service_job_ask_running_retains_budget_then_idle_owner_closes(tmp_path,
     finally:server.shutdown();server.server_close();worker.join(2)
 
 
+def wait_for_job_terminal_usage(database, *, timeout_s=12):
+    deadline = time.monotonic() + timeout_s
+    with closing(sqlite3.connect(database)) as db:
+        while time.monotonic() < deadline:
+            row = db.execute(
+                "SELECT j.result,j.payload,r.settlement FROM native_jobs j "
+                "JOIN reservations r ON r.reservation_id=j.reservation_id "
+                "WHERE j.result IS NOT NULL AND r.settlement IS NOT NULL"
+            ).fetchone()
+            if row is not None:
+                return tuple(json.loads(item) for item in row)
+            time.sleep(.05)
+    pytest.fail("the original job did not record both its terminal result and usage settlement")
+
+
 def test_service_job_queries_and_exact_kill_close_only_control_invocation(tmp_path,request):
     request.addfinalizer(lambda:preserve_evidence(tmp_path,'job-queries-kill'))
     workspace=tmp_path/'workspace';workspace.mkdir()
@@ -228,17 +243,7 @@ def test_service_job_queries_and_exact_kill_close_only_control_invocation(tmp_pa
             assert len(calls)==4
             # Pre-kill proof: the original job was already reclaimed by its lifetime.
             database=next((tmp_path/'native'/'tasks').glob('*/authority-v05.sqlite3'))
-            deadline = time.monotonic() + 12
-            pre = None
-            with closing(sqlite3.connect(database)) as db:
-                while pre is None and time.monotonic() < deadline:
-                    pre = db.execute(
-                        'SELECT result,payload FROM native_jobs WHERE result IS NOT NULL'
-                    ).fetchone()
-                    if pre is None:
-                        time.sleep(.05)
-            assert pre, 'original job must be timeout-reclaimed before the kill is approved'
-            pre_receipt=json.loads(pre[0]);pre_payload=json.loads(pre[1])
+            pre_receipt, pre_payload, _ = wait_for_job_terminal_usage(database)
             assert pre_receipt['state']=='UNKNOWN' and pre_payload['terminal']['stop_reason']=='timeout' and pre_payload['terminal']['reclaimed'],(pre_receipt,pre_payload['terminal'])
             assert service.handle(dict(requestId='approve-kill',method='workbench.approve',payload=dict(requestId=next(a['requestId'] for a in kill['pendingApprovals'] if a['toolId']=='job_kill'),decision='allow')))['ok']
             # R55: the terminal criterion excludes the waiting states. responseEnded alone
@@ -287,19 +292,11 @@ def test_service_job_partial_terminal_keeps_original_unknown_reservation(tmp_pat
             if fault=='parent_cancel':
                 assert service.handle(dict(requestId='cancel',method='workbench.control',payload=dict(verb='cancel')))['ok']
             database=next((tmp_path/'native'/'tasks').glob('*/authority-v05.sqlite3'))
-            until=time.monotonic()+8;terminal=None
-            while time.monotonic()<until:
-                with sqlite3.connect(database) as db:row=db.execute('SELECT result,payload FROM native_jobs WHERE result IS NOT NULL').fetchone()
-                if row:terminal=row;break
-                time.sleep(.05)
-            assert terminal
-            receipt=json.loads(terminal[0]);payload=json.loads(terminal[1])
+            receipt, payload, settlement = wait_for_job_terminal_usage(database)
             assert receipt['state']=='UNKNOWN' and not receipt['effect_closed']
             assert not payload['terminal']['capture_complete'] and payload['terminal']['reclaimed']
             assert payload['terminal']['stop_reason']==('timeout' if fault=='timeout' else 'cancelled' if fault=='parent_cancel' else 'lost_handle')
-            with sqlite3.connect(database) as db:
-                settlement=json.loads(db.execute('SELECT settlement FROM reservations WHERE reservation_id=?',(receipt['reservation_id'],)).fetchone()[0])
-                assert settlement['outcome_certainty']=='unknown' and settlement['actual'] is None
+            assert settlement['outcome_certainty']=='unknown' and settlement['actual'] is None
             final=wait_snapshot(service,lambda s:len([a for a in s['artifacts'] if a.get('storageKind')=='raw_bytes'])==2)
             assert final['header']['verdict']=='UNKNOWN' and all(a['partial'] for a in final['artifacts'] if a.get('storageKind')=='raw_bytes')
     finally:server.shutdown();server.server_close();worker.join(2)

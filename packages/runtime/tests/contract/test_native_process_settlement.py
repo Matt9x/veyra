@@ -1,6 +1,7 @@
 """Component tests; Core authority is exercised separately by real peer tests."""
 from types import SimpleNamespace
 import sys
+from pathlib import Path
 
 from zonghe_runtime.runtime.action import ActionProposal
 from zonghe_runtime.runtime.native_commands import NativeCommandAdapter, NativeCommandConfig
@@ -52,7 +53,7 @@ def test_original_nonzero_bytes_registered_before_usage_and_scope_stays_unproven
     assert payload["status"] == "FAILED" and payload["exit_code"] == 1
     assert payload["args_digest"] == dispatch.attempt.proposal.args_digest and payload["binding_digest"] == "original-binding"
     assert payload["actual_args"] == dispatch.attempt.proposal.call.args
-    assert payload["process_ref"].execution_argv[0] == sys.executable
+    assert payload["process_ref"].execution_argv[0] == str(Path(sys.executable).resolve())
     assert core.calls[-1][1].output_bytes == 7
     assert len(list((tmp_path / "artifacts" / "raw").glob("*.raw.meta.json"))) == 2
 

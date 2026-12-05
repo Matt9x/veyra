@@ -332,16 +332,24 @@ def test_the_approval_the_model_waits_on_is_the_real_core_ticket_the_cli_can_see
                 assert reply["result"]["state"] == "ACKNOWLEDGED", reply
                 assert reply["result"]["applied"] is False, reply
 
-                # Now the call really happens, and the run reaches a terminal state.
-                gone = wait_snapshot(service, lambda s: not any(
-                    t["requestId"] == ticket["requestId"] for t in s.get("pendingApprovals", [])),
-                    timeout_s=60)
-                wait_snapshot(service, lambda s: s["header"]["execution"] in {
-                    "BLOCKED", "FINISHED", "FAILED", "CANCELLED"}, timeout_s=60)
+                # The pending ticket can disappear before the owner publishes its decision.
+                # Read the evidence from a snapshot where both publication and execution settled.
+                def decision_rows(snapshot):
+                    return [row for row in snapshot["timeline"]["rows"]
+                            if row["kind"] == "APPROVAL_DECIDED"
+                            and ticket["requestId"] in row["summary"]]
+
+                def settled(snapshot):
+                    pending = any(row["requestId"] == ticket["requestId"]
+                                  for row in snapshot.get("pendingApprovals", []))
+                    return (not pending and bool(decision_rows(snapshot))
+                            and snapshot["header"]["execution"] in {
+                                "BLOCKED", "FINISHED", "FAILED", "CANCELLED"})
+
+                closed = wait_snapshot(service, settled, timeout_s=60)
                 assert [f for f in server.frames() if f.get("method") == "tools/call"], server.frames()
-                decided_rows = [row for row in gone["timeline"]["rows"]
-                    if row["kind"] == "APPROVAL_DECIDED" and ticket["requestId"] in row["summary"]]
-                assert decided_rows, gone["timeline"]["rows"]
+                decided_rows = decision_rows(closed)
+                assert decided_rows, closed["timeline"]["rows"]
                 assert "ALLOWED" in decided_rows[0]["summary"], decided_rows
                 print("MCP_AGENT_APPROVAL_EVIDENCE", str(root))
             finally:

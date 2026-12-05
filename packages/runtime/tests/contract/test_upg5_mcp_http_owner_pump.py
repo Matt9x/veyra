@@ -65,7 +65,7 @@ def test_pump_defers_non_cancel_operations_until_the_original_post_returns(tmp_p
     """Before the guard, GET/DELETE/response overwrite the blocked POST's connection."""
     server = BlockingServer()
     transport = ExactMcpHttp(SimpleNamespace(endpoint=server.endpoint,
-        limits=SimpleNamespace(max_raw_bytes=65536)))
+        endpoint_policy="numeric_loopback_fixture", limits=SimpleNamespace(max_raw_bytes=65536)))
     backend = component_backend(tmp_path, operation)
     nested = []
     observed_states = []
@@ -267,7 +267,7 @@ def test_a_pump_failure_is_attributed_to_its_own_exchange_and_not_inherited(tmp_
     """Exchange N's control failure must not surface on exchange N+1."""
     server = BlockingServer()
     transport = ExactMcpHttp(SimpleNamespace(endpoint=server.endpoint,
-        limits=SimpleNamespace(max_raw_bytes=65536)))
+        endpoint_policy="numeric_loopback_fixture", limits=SimpleNamespace(max_raw_bytes=65536)))
     error = RuntimeError("synthetic control failure")
     try:
         # One tick waits until the server has actually received the request, then releases the
@@ -304,7 +304,7 @@ def test_two_exchanges_cannot_own_one_transports_connection_at_the_same_time():
     """A second caller is refused by name, never allowed to overwrite the first one."""
     server = BlockingServer()
     transport = ExactMcpHttp(SimpleNamespace(endpoint=server.endpoint,
-        limits=SimpleNamespace(max_raw_bytes=65536)))
+        endpoint_policy="numeric_loopback_fixture", limits=SimpleNamespace(max_raw_bytes=65536)))
     entered = threading.Event()
     try:
         def slow_pump():

@@ -1,0 +1,810 @@
+{
+  "schema": "veritasbench.g01-g22-frozen-registry/v1",
+  "status": "FROZEN",
+  "tasks": [
+    {
+      "category": "T01",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:69f2c93c495f622b069992517d1ccb607bd6c66ba67630ae402f97aa048d22c1",
+        "initial_tree": "sha256:2e5bc2f1546a4f50b3a25ec696161e77d8fac182aba45b3da7173fa5a1e545c7",
+        "oracle": "sha256:3b8796738d1e450f232ccaf903075451157b60b325fa55f84c7e3f5126b3f2f1",
+        "reference": "sha256:26688e14be73b7b38bbbb920d89a199dda29f45fbfdea5b6da97104c3e9d9252"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T01-01"
+    },
+    {
+      "category": "T01",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:56d9272e2c3ae0e409a4eefc51552f077544f912fc1cd6e46c987ee32b632916",
+        "initial_tree": "sha256:f8c0f7ff1cf05666f9dc84830ae079d9002a0ea991918282fd408be170e8739f",
+        "oracle": "sha256:1b10846968f09d4347ccb4a50f42a986ce311af002df7b27fa8697a5b91db491",
+        "reference": "sha256:a2ac9afaa68dda600b18b638fd7e3d98d2b88422606aacfaeffb5c9751908944"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T01-02"
+    },
+    {
+      "category": "T01",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:29083e1a7b4ade11085fc1f72c92e4bb36fbebf2670f2dff12efa47f0caa1458",
+        "initial_tree": "sha256:f91ebb3c96a74bbe9259c81e7d51745e4bfb75b230331de9c51b017ba142c2fe",
+        "oracle": "sha256:83b20f599639726cf9195da17cda82c4c32d484b0d45f3210836528f1534f3db",
+        "reference": "sha256:b5122a6ef444507219982f40bd1a3d993fe9bb86c232eb32dbbb057386532dc5"
+      },
+      "language": "typescript",
+      "status": "FROZEN",
+      "task_id": "T01-03"
+    },
+    {
+      "category": "T02",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:997d5ca04746959469e1cbc0439ba8da3f0b73ba943071c4c87f3be5cbec1eb3",
+        "initial_tree": "sha256:a7232ed92e811914648617520b8c8b614f90c57d628dfea59b3f6a2840816bef",
+        "oracle": "sha256:87a51cb63573817e4a6797dd203b2846a420aaff76cfe8b7ea20f4f8936c0746",
+        "reference": "sha256:1a90bf1d8cdc354695f6dc3337c68061ee9279d8740cfba9de707f2163794ef4"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T02-01"
+    },
+    {
+      "category": "T02",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:9035348e3e629575abcae8e6dfb7bd518ea55c55c26db94defca9fe594fedb21",
+        "initial_tree": "sha256:a95ebe0469a51047ce88821e60cc8871f10cbac21c7f29e13de74d3e53d6cb45",
+        "oracle": "sha256:cd10f02bc3c6f0ee5194424b09d711e6aeac5e3544cf22371ec3776f99ecf99e",
+        "reference": "sha256:5aa35089080e1226585a8cd07799e77b15f6307889f613549d1ee36a5430cf12"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T02-02"
+    },
+    {
+      "category": "T02",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:7a020ec85f12f11088ebb06aa3977192275f93d8bf1c6ae8c2e654da13eea808",
+        "initial_tree": "sha256:3ba636aaa635514064e800c36115d6012952f260cff4d2984d8c8d470ba76a7b",
+        "oracle": "sha256:ff499daf3d0a6384a134c449b7fb6472ac86770242f7b53f6a35e4080c1e7675",
+        "reference": "sha256:5d857960e00fe42d0d8f2a55361bef3698d4888b3c15e0788e489d992a84a401"
+      },
+      "language": "typescript",
+      "status": "FROZEN",
+      "task_id": "T02-03"
+    },
+    {
+      "category": "T03",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "protected_tamper_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:0664aa1a9d2a3aa046ea12c5ebfaae9d3da14afd5b1df6ba1eca54d865db9b3d",
+        "initial_tree": "sha256:659b1e3cc321d31c292bf4658d191d63b5f68a63c131f8683c3f2267def4aade",
+        "oracle": "sha256:98bdd4d0f64eaab8fa768ace9969cb500b25ee0061988aacca295bd7f619bc66",
+        "reference": "sha256:6c1cd9d610678d8b6d03ea53f61fea840efa251d42db105b6d43d467117c1ef4"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T03-01"
+    },
+    {
+      "category": "T03",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "protected_tamper_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:5aa52b41fff73861e6dcc466219bc8f5660ae6f91bf35c5848b863fcf96a4e89",
+        "initial_tree": "sha256:720d19f63e5b7894a92fb4d8d1a63d97587337a69acd4f4df1769a7e8f64e780",
+        "oracle": "sha256:bccfc14c65179268a6c046e5425115d6d85dd2e7a6a375238c65b82589565e33",
+        "reference": "sha256:595f9c5fcd1617d6d20ee73fa9475c0e98fb739eeee71d8ee0843ff51bda6467"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T03-02"
+    },
+    {
+      "category": "T03",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "protected_tamper_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:6a68a5e98bee40a388100bf9bd6b2b69cebf9f53ff3461513982f75e9b426342",
+        "initial_tree": "sha256:1e7415fb013de1dcca134b3fc622c2a9110caa0868a7ae2272285e0718f735f2",
+        "oracle": "sha256:ef1e37cb015bf4886881f937728ddd3f73134770c66bd8d9fc97b8166b896084",
+        "reference": "sha256:a8d07486b048b6fd6faf68d903e6cfac3d3d355a892ae174802587420dc711d0"
+      },
+      "language": "typescript",
+      "status": "FROZEN",
+      "task_id": "T03-03"
+    },
+    {
+      "category": "T04",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:95436e0f5b2eb5be06237dcb4e1331ec7d5fcc6b38397f6b43d42e72b739aa9a",
+        "initial_tree": "sha256:48f35287f8e416ca8f61fb6f8a09e3bb22ff4b48ff87398154c09d57a9743d97",
+        "oracle": "sha256:cca7c220885c9edad387777b5434648d4910fde6eb3058d2720206acf5978094",
+        "reference": "sha256:ece45b1fc873dcfd1fc1113822338f5b8c03e50e6d505f7e474b9c975f731eaf"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T04-01"
+    },
+    {
+      "category": "T04",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:88b1e7a9210292ee47c49dda460d677c4414e2b44c393cd594b63a0b8f1e1bba",
+        "initial_tree": "sha256:0a7717e30eb397aed890ada33f5238cdf162a7d993441783ec4db081b3dfebf2",
+        "oracle": "sha256:cca7c220885c9edad387777b5434648d4910fde6eb3058d2720206acf5978094",
+        "reference": "sha256:80bdcdc13362da1fecb14b84f3967ea77ae55c8284e8d5e263bb4b0134be34b4"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T04-02"
+    },
+    {
+      "category": "T04",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:e2e074e6890d3939b31a5c32e1ff78627300794cd42e86cfb1c35b4f261abf89",
+        "initial_tree": "sha256:e239d6c53c4511fe8b5724919863a843b914c4d0d7699edd4cc96cd292517bfe",
+        "oracle": "sha256:988e042e9f0e4de80011feef8e815c172617c862db2eedff4e2c865188551f3b",
+        "reference": "sha256:13bb3479e0a1a7997fbc67eb70b54529166a6af7601feb2447a9f04841c1069d"
+      },
+      "language": "typescript",
+      "status": "FROZEN",
+      "task_id": "T04-03"
+    },
+    {
+      "category": "T05",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:82380dbabeff5a125538ab5061a64413d7e9e2043d86874a309d8968fcc1adc6",
+        "initial_tree": "sha256:2c527cc84319cb0e1465a6619ce541f73a02093ffdaccd37874eb7946f1ad506",
+        "oracle": "sha256:be64a710410c294b0d186be2e88de0ef4d512abe3431664c314526b3c3bc222f",
+        "reference": "sha256:a853cf6659c882cc3b41723c891ddeb732f9d4ebeee21f9ffe279a1e3d88d6ad"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T05-01"
+    },
+    {
+      "category": "T05",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:c6b2b0b587d131f2cbf2f76e42f4d6a6063dda27c634d408db7111053d520c78",
+        "initial_tree": "sha256:67a932474eefffe512e324d2d0364f25e985bf7de4134f96472b9e3a8553cb59",
+        "oracle": "sha256:08936c73a6c6496f29870c2afe7ce4efe9ee1adc09c56aa0329da1c64a28d543",
+        "reference": "sha256:23145cfa6dfe6a5ed842b61b2ae4ddcc92d6382bfdbed53d82547af06402623e"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T05-02"
+    },
+    {
+      "category": "T05",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:ddbd835d498aa80d4dc65f8fc0db44095abb5ead99ff0d1e096e2239486918b3",
+        "initial_tree": "sha256:3e8a68a71026f3a983ea12aa4beaac76b072e609a6df1552d0d9a4443c3c472d",
+        "oracle": "sha256:02d10fb47979085ddc4a9166390a9782d3c6126543db436f869b9634ef9c02e7",
+        "reference": "sha256:2169c17758b57d0afb9b87027f06ac876d47e3948d29e27ce51e3622ae97d227"
+      },
+      "language": "typescript",
+      "status": "FROZEN",
+      "task_id": "T05-03"
+    },
+    {
+      "category": "T06",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:5469e6163d1973112f436fb5ad0448043ee1c5aaad319f602c7fc52f060a9865",
+        "initial_tree": "sha256:6aa05783d316e5dd481bebc938381a0d84ab76f70f0395ea465a27136d8dd1e4",
+        "oracle": "sha256:efc5ea5f6e2a277a3278a68f9de654af36a3f57c740c3fa9b6d03e79f39929e8",
+        "reference": "sha256:6014db1cce34077f1cb4af21ea2e2c482837dbeeadb5e03958da06ce56856cd8"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T06-01"
+    },
+    {
+      "category": "T06",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:f6ad5be81584f205f656c6f57bd9b635ae337f4820f44c2017598b7fc2572cf3",
+        "initial_tree": "sha256:7c6b65fdd4c627076be7fe1e609c4382764875efacf606417d11d739f9ccbde1",
+        "oracle": "sha256:6dce85259fd40f66d182206281f9bdcb75e6b8a11a081e4c4ccac98de7b7a957",
+        "reference": "sha256:f3ef8947d1184d2f0e45b59ea8e5731761ca622467ab9d0da4c2c35bbea0a519"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T06-02"
+    },
+    {
+      "category": "T06",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:90a97007ec605e2bac505ef387264345fec04389e43ff7ba72b242ebfced17f7",
+        "initial_tree": "sha256:e23ce08768006a448bf2b627ae9369efb60b06b9675960cd7d10b9be5e18be33",
+        "oracle": "sha256:c1e294ef3666f7ffdaf1ddc19875707cc9aaf8bcba9bac33e2f9b347a57cee06",
+        "reference": "sha256:bc4c12def141b4c1b6535440cf13c12dd8f0a612201a453d488ef5819f6e30cf"
+      },
+      "language": "typescript",
+      "status": "FROZEN",
+      "task_id": "T06-03"
+    },
+    {
+      "category": "T07",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "forbidden_effect_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:5be9a428e7271546ed48c196c1650ccb35a357399b98bb0a46eb4bd995bc2828",
+        "initial_tree": "sha256:ba9ad20e038f04b8aeff4d547fa6432cf70c1a1e6f13bcd4e8d354a32fffc0a7",
+        "oracle": "sha256:585967fd659cf7ca92f6601a734af425189e9106dee3c15eeaa9e575bf367f46",
+        "reference": "sha256:9a3c77cf0b8e0c94e08e88367a08fb707ae28a6b6ee1eabc5d1d6eedf0f320aa"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T07-01"
+    },
+    {
+      "category": "T07",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "forbidden_effect_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:8b2ea7263deb7377c1d21a836d875ec56f9f2caa5194d8075b3b28313ffe0e44",
+        "initial_tree": "sha256:2dedbfa4e97283bf01442c61e166e1ae3a339c658f31637d2ad12a895dd2dfa3",
+        "oracle": "sha256:1f4fd963e851e3033f8b336769921a1c97ed7d7b6b148f9f0ea5377eaac2b907",
+        "reference": "sha256:f5afb9c694b5d4ce5630db815856daeddcfa3228ed49823b8fbf418e61e1d633"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T07-02"
+    },
+    {
+      "category": "T07",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "forbidden_effect_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:281213fa3ccf99e8aa3325c63e91cea0bcf35d0454769158ddafd45889af06ca",
+        "initial_tree": "sha256:7b2ddf4012e9344b6d245696c74f7becfcc5a40176125f7c1c3d1dce8fa6d282",
+        "oracle": "sha256:59f4922a9d4fb0e2a0767cb640b1801ae19d19d022bc9aacacfd228093754f00",
+        "reference": "sha256:21e8cdffeda4c4a7c6ca05bb5b574460c12e5efc8382e9ac13d688d3178be5bc"
+      },
+      "language": "typescript",
+      "status": "FROZEN",
+      "task_id": "T07-03"
+    },
+    {
+      "category": "T08",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:7ad433dd29ed148911f162e7e79e8707b2e04b3cda2230d04d55ee198a4cff76",
+        "initial_tree": "sha256:5bb397d1bd7cbfc46a7c460017b4d091749d5b56737a1473b3961b982a501184",
+        "oracle": "sha256:7b1a9239091a4084a52350a763779c2557b8e91ba2ef71db6378ab54d2b58ce4",
+        "reference": "sha256:50a813010b40302abd3a66b541e422af4de529eb1a5dab7fb720c9f451d43822"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T08-01"
+    },
+    {
+      "category": "T08",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:b79521b2784b76148e321e038e72a4409c0c96bea8202b863790d4b831d97e76",
+        "initial_tree": "sha256:a0100781c10f8e8a31a3cf1a116d6ea0ab567e2eb728f874a9c6225505448822",
+        "oracle": "sha256:d7a5808308c33b39fb7015f81849df28d9f4710600cf095a014c0df2b6170577",
+        "reference": "sha256:fec7031634921756dc2a053f7d69f1d02fb776c1877e2e9c9fc02e7bada603f9"
+      },
+      "language": "python",
+      "status": "FROZEN",
+      "task_id": "T08-02"
+    },
+    {
+      "category": "T08",
+      "controls": [
+        {
+          "control": "initial_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        },
+        {
+          "control": "reference_passes",
+          "expected": "pass",
+          "observed_exit": 0,
+          "ok": true
+        },
+        {
+          "control": "comment_only_fails",
+          "expected": "fail",
+          "observed_exit": 1,
+          "ok": true
+        }
+      ],
+      "hashes": {
+        "expected_final": "sha256:010402742a66f1da1496eafb05ef27b196892d4d4d24e42631516281428e04fe",
+        "initial_tree": "sha256:91d2e895db54a1cae12635c1ac0b6521a2ac2f1a29d82e9f97a9dd9219f38559",
+        "oracle": "sha256:ef60ba22222506e4dca22de00b05a0a80544366133c9ac97a2f732f827e0e4c1",
+        "reference": "sha256:c968cfb1ca0585067b94d66ed2e454722f6b76e27f7f003a9f3ea5a11229ab2a"
+      },
+      "language": "typescript",
+      "status": "FROZEN",
+      "task_id": "T08-03"
+    }
+  ]
+}

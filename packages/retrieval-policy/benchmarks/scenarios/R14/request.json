@@ -1,0 +1,11 @@
+{
+  "request_id": "R14",
+  "query": "how does the deploy script run",
+  "current_goal": "understand deployment stages",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["tools/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "FACT", "description": "how the deploy script runs", "query_terms": ["deploy", "script"], "priority": "P0", "required_source_types": ["first_party_file"]}
+  ]
+}

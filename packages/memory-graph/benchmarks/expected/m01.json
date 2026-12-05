@@ -1,0 +1,65 @@
+{
+  "scenario": "M01",
+  "steps": [
+    {
+      "at_time": "2026-01-01T00:02:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:02:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "deploy script",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "the deploy script lives in scripts/deploy.py",
+              "created_at": "2026-01-01T00:01:00Z",
+              "id": "mc_task",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:00:30Z",
+              "retracted_at": null,
+              "scope": "project:alpha",
+              "source": "file",
+              "source_ref": "README.md",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_EXACT",
+                "params": {}
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:02:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "EXACT",
+            "temporal_status": "ACTIVE"
+          }
+        ],
+        "scope": "project:alpha"
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "simple active recall",
+      "op": "retrieve",
+      "query": "deploy script",
+      "scope": "project:alpha"
+    }
+  ]
+}

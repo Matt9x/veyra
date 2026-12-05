@@ -1,0 +1,10 @@
+{
+  "task_id": "task-synth-b2_verified_done_no_claim",
+  "request": "Synthetic config edit fixture",
+  "spec": {
+    "allowed_paths": [
+      "config.txt"
+    ],
+    "must_not_modify": []
+  }
+}

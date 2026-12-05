@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veritas-retrieval-policy"
+version = "0.1.0"
+description = "Deterministic, evidence-aware retrieval decision layer for coding agents"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.0,<3.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "benchmarks"]
+pythonpath = ["src"]
+
+[tool.veritas-retrieval-policy]
+retrieval_policy_version = "v0.1"
+candidate_schema_version = "v0.1"
+metric_version = "v0.1"
+plan_revision = "v0.1-closure1.1"

@@ -1,0 +1,9 @@
+{
+  "expected_stop_state": "ENOUGH_EVIDENCE_CONTESTED",
+  "expected_selected_cycle1": ["c-b", "c-a"],
+  "expected_need_statuses": {"N1": "CONTESTED"},
+  "expected_conflicts": [{"basis": "STRUCTURAL", "availability": "AVAILABLE"}],
+  "expected_metrics": {"evidence_need_coverage": 1.0, "redundant_retrieval_rate": 0.0, "provenance_completeness": 1.0, "conflict_surface_rate": 1.0},
+  "ground_truth_conflicts": 1,
+  "max_cycles": 3
+}

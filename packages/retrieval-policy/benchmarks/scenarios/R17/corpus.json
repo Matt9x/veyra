@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c-t30", "source_id": "timeout-ini", "content": "connection timeout seconds set to 30", "source_type": "configuration", "source_ref": "config/timeout.ini", "scope": {"path_prefixes": ["config/timeout.ini"]}, "created_at": 1, "updated_at": 290, "metadata": {"subject_key": "config/timeout.seconds", "value_summary": "30"}},
+  {"candidate_id": "c-t60", "source_id": "timeout-backup", "content": "timeout seconds configured as 60 in the backup", "source_type": "configuration", "source_ref": "config/timeout-backup.ini", "scope": {"path_prefixes": ["config/timeout-backup.ini"]}, "created_at": 1, "updated_at": 290, "metadata": {"subject_key": "config/timeout.seconds", "value_summary": "60"}}
+]}

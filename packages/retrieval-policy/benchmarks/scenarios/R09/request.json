@@ -1,0 +1,14 @@
+{
+  "request_id": "R09",
+  "query": "why does the server time out",
+  "current_goal": "diagnose server timeout with a fully-seen corpus",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["src/"]},
+  "budget": {"max_rounds": 2},
+  "needs": [
+    {"need_id": "N1", "kind": "FACT", "description": "what timeout does the server use", "query_terms": ["server", "timeout"], "priority": "P0", "required_source_types": ["first_party_file"]}
+  ],
+  "initial_state": {
+    "seen_content_hashes": ["d8bbc2100f58b7d2ce2a6ecd403bfba66fe900918105ccf02ec9d1d59622a780"]
+  }
+}

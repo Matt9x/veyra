@@ -1,0 +1,107 @@
+{
+  "scenario": "M14",
+  "steps": [
+    {
+      "at_time": "2026-01-01T00:03:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:03:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "pytest",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "pytest pytest pytest pytest is the configured test runner for this repository",
+              "created_at": "2026-01-01T00:01:00Z",
+              "id": "mc_strong",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:01:00Z",
+              "retracted_at": null,
+              "scope": "global",
+              "source": "file",
+              "source_ref": "pyproject.toml",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_EXACT",
+                "params": {}
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:03:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "EXACT",
+            "temporal_status": "ACTIVE"
+          },
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "pytest runs the tests",
+              "created_at": "2026-01-01T00:02:00Z",
+              "id": "mc_weak",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:02:00Z",
+              "retracted_at": null,
+              "scope": "global",
+              "source": "file",
+              "source_ref": "notes.md",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_EXACT",
+                "params": {}
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:03:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "EXACT",
+            "temporal_status": "ACTIVE"
+          }
+        ],
+        "scope": "global"
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "strong (repeated term) ranks first; ranks are masked in frozen JSON, ordinal asserted live",
+      "op": "retrieve",
+      "query": "pytest",
+      "scope": "global"
+    }
+  ]
+}

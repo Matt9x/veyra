@@ -1,0 +1,159 @@
+{
+  "scenario": "M05",
+  "steps": [
+    {
+      "at_time": "2026-01-01T00:01:30Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:01:30Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "feature flag",
+        "results": [],
+        "scope": null
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "before valid_from: empty",
+      "op": "retrieve",
+      "query": "feature flag",
+      "scope": null
+    },
+    {
+      "at_time": "2026-01-01T00:03:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:03:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "feature flag",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "feature flag beta_mode enabled",
+              "created_at": "2026-01-01T00:01:00Z",
+              "id": "mc_flag",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:01:00Z",
+              "retracted_at": null,
+              "scope": "global",
+              "source": "tool",
+              "source_ref": "flags-cli",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": "2026-01-01T00:02:00Z",
+              "valid_until": "2026-01-01T00:04:00Z"
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_UNFILTERED",
+                "params": {}
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:03:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "UNFILTERED",
+            "temporal_status": "ACTIVE"
+          }
+        ],
+        "scope": null
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "inside interval: active",
+      "op": "retrieve",
+      "query": "feature flag",
+      "scope": null
+    },
+    {
+      "at_time": "2026-01-01T00:05:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:05:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "feature flag",
+        "results": [],
+        "scope": null
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "half-open: expired at valid_until exactly",
+      "op": "retrieve",
+      "query": "feature flag",
+      "scope": null
+    },
+    {
+      "at_time": "2026-01-01T00:05:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:05:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "feature flag",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "feature flag beta_mode enabled",
+              "created_at": "2026-01-01T00:01:00Z",
+              "id": "mc_flag",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:01:00Z",
+              "retracted_at": null,
+              "scope": "global",
+              "source": "tool",
+              "source_ref": "flags-cli",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": "2026-01-01T00:02:00Z",
+              "valid_until": "2026-01-01T00:04:00Z"
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_UNFILTERED",
+                "params": {}
+              },
+              {
+                "code": "EXPIRED_AT",
+                "params": {
+                  "ts": "2026-01-01T00:04:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "UNFILTERED",
+            "temporal_status": "EXPIRED"
+          }
+        ],
+        "scope": null
+      },
+      "include_inactive": true,
+      "limit": 10,
+      "note": "EXPIRED_AT reason code",
+      "op": "retrieve",
+      "query": "feature flag",
+      "scope": null
+    }
+  ]
+}

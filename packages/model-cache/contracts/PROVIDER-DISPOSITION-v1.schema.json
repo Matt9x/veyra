@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zonghe:model-cache:provider-disposition-v1-schema",
+  "title": "Validator for the frozen PROVIDER-DISPOSITION-v1 instance",
+  "description": "MC0-F-R1 §12: the frozen provider set is bound MECHANICALLY. Slot order is const (sensenova, aliyun-qwen, agnes, nvidia), so duplicates, omissions, additions and reorders are all schema RED while the document still claims to be the frozen disposition. Exactly four entries; no fifth slot exists (future provider addition = epoch/disposition review rule).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_epoch", "providers"],
+  "properties": {
+    "contract_epoch": { "type": "integer", "const": 1 },
+    "providers": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "prefixItems": [
+        { "$ref": "#/$defs/provider", "properties": { "provider_id": { "const": "sensenova" } } },
+        { "$ref": "#/$defs/provider", "properties": { "provider_id": { "const": "aliyun-qwen" } } },
+        { "$ref": "#/$defs/provider", "properties": { "provider_id": { "const": "agnes" } } },
+        { "$ref": "#/$defs/provider", "properties": { "provider_id": { "const": "nvidia" } } }
+      ],
+      "items": false
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "adapter_family",
+        "model_id_source",
+        "tool_capability_state",
+        "stream_support",
+        "usage_mapping_state",
+        "cache_telemetry_mapping_state",
+        "implicit_defaults",
+        "v1_local_caching_allowed"
+      ],
+      "properties": {
+        "provider_id": { "type": "string", "minLength": 1 },
+        "adapter_family": { "type": "string", "const": "openai-compatible/chat-completions/1" },
+        "model_id_source": { "type": "string", "const": "ProviderSpec.model (static catalogue data; exact string; no aliasing)" },
+        "tool_capability_state": { "type": "string", "const": "UNMEASURED_DORMANT" },
+        "stream_support": { "type": "string", "const": "IMPLEMENTED_OFF_BY_DEFAULT" },
+        "usage_mapping_state": { "type": "string", "const": "FIVE_CANONICAL_FIELDS_VIA_SINGLE_NORMALIZER" },
+        "cache_telemetry_mapping_state": { "type": "string", "const": "CACHE_READ_PRESERVED__CACHE_WRITE_AND_UNCACHED_INPUT_DROPPED" },
+        "implicit_defaults": { "type": "string", "const": "PROVIDER_IMPLICIT_UNKNOWN" },
+        "v1_local_caching_allowed": { "type": "boolean", "const": true }
+      }
+    }
+  }
+}

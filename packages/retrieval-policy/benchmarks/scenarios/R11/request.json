@@ -1,0 +1,11 @@
+{
+  "request_id": "R11",
+  "query": "how was the database migrated",
+  "current_goal": "understand the historical migration",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["docs/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "FACT", "description": "the database migration steps", "query_terms": ["migration", "database"], "priority": "P0", "required_source_types": ["documentation"]}
+  ]
+}

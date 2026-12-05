@@ -1,0 +1,119 @@
+{
+  "contract_epoch": 1,
+  "refusal_boundary_ruling": {
+    "IDENTIFIABLE_PROVIDER_REFUSAL": "NON_CACHEABLE",
+    "UNIDENTIFIABLE_HTTP_200_TEXT": "CLASSIFIED_BY_CURRENT_NORMALIZED_RUNTIME_SHAPE",
+    "statement": "R1-F owner ruling. If HTTP-200 text decodes as an ordinary completed normalized response and no explicit refusal fact exists in the Runtime, it follows the completed-text disposition. This does NOT assert the provider intended no refusal. If a future Runtime adds explicit refusal semantics, CACHE_EPOCH_BUMP_REQUIRED. No claim is made that all provider refusals are currently detected."
+  },
+  "rows": [
+    {
+      "response_class": "completed text response (PROPOSE_FINISH / REQUEST_INPUT rationale), non-stream",
+      "v1_disposition": "CACHEABLE",
+      "basis": "Terminal, fully decoded, identity-free normalized Proposal (MC0R-N9/N10); rationale/question is exact model text.",
+      "mc0r_candidate_rows": [
+        "normal completed text response",
+        "non-stream completed response",
+        "completed response with reasoning"
+      ]
+    },
+    {
+      "response_class": "completed text response, streamed to a terminal marker",
+      "v1_disposition": "CACHEABLE",
+      "basis": "Same terminal normalized object (stream/non-stream convergence, test_s25); stream flag stays in key material (D6); the STREAM is never stored (Y).",
+      "mc0r_candidate_rows": [
+        "streamed completed response",
+        "completed response with reasoning"
+      ]
+    },
+    {
+      "response_class": "TOOL_CALL response (executable arguments not durably reconstructable)",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "D5/S: Proposal carries one-way args_digest only; raw args exist only in the never-persisted provider body. TOOL_CALL_DURABLE_CACHE_V1 = DISABLED_WHEN_EXECUTABLE_ARGUMENTS_ARE_NOT_RECONSTRUCTABLE. Enforced mechanically: TOOL_CALL is not representable in DURABLE-CACHE-ENTRY-v1 (R1-B).",
+      "mc0r_candidate_rows": [
+        "completed response with tool call(s)"
+      ]
+    },
+    {
+      "response_class": "provider transport error",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "No response object exists; typed ProviderFailure only.",
+      "mc0r_candidate_rows": [
+        "provider error",
+        "transport error"
+      ]
+    },
+    {
+      "response_class": "timeout",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "Same; retry policy is a transport concern, never a cache concern.",
+      "mc0r_candidate_rows": [
+        "timeout"
+      ]
+    },
+    {
+      "response_class": "cancelled request",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "No wire-cancel path exists in the Runtime; nothing terminal is produced.",
+      "mc0r_candidate_rows": [
+        "cancelled request"
+      ]
+    },
+    {
+      "response_class": "partial stream",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "Terminality gate discards partials; no proposal can exist (MC0R-N7). No best-effort partial cache.",
+      "mc0r_candidate_rows": [
+        "partial stream"
+      ]
+    },
+    {
+      "response_class": "malformed provider response",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "MALFORMED_RESPONSE typed failure; completion words are not proposals (test_s18).",
+      "mc0r_candidate_rows": [
+        "malformed response"
+      ]
+    },
+    {
+      "response_class": "unknown terminal state",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "Fail-closed (Q/Z): without a provable terminal normalized response there is no entry.",
+      "mc0r_candidate_rows": [
+        "unknown terminal state"
+      ]
+    },
+    {
+      "response_class": "connection probe",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "Structurally unreachable: the capture boundary sits on the task-inference propose() path only; probe_connection() uses a fixed synthetic body and its result is discarded (MC0R-N8).",
+      "mc0r_candidate_rows": [
+        "connection probe"
+      ]
+    },
+    {
+      "response_class": "health check",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "The probe is the only health surface; no separate health-check path exists to cache.",
+      "mc0r_candidate_rows": [
+        "health check"
+      ]
+    },
+    {
+      "response_class": "authentication test",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "Auth outcomes surface as MISSING_CREDENTIAL/AUTHENTICATION_FAILED failures or via the probe; failures are never stored.",
+      "mc0r_candidate_rows": [
+        "auth test"
+      ]
+    },
+    {
+      "response_class": "provider refusal, WHERE IDENTIFIABLE AS SUCH",
+      "v1_disposition": "NON_CACHEABLE",
+      "basis": "R1-F owner ruling: IDENTIFIABLE_PROVIDER_REFUSAL = NON_CACHEABLE. UNIDENTIFIABLE_HTTP_200_TEXT is classified by the current normalized Runtime shape (completed-text rows above). This does not assert the provider intended no refusal; a future explicit refusal signal is CACHE_EPOCH_BUMP_REQUIRED.",
+      "mc0r_candidate_rows": [
+        "provider refusal",
+        "provider safety refusal"
+      ]
+    }
+  ]
+}

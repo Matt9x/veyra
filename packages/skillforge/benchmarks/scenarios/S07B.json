@@ -1,0 +1,249 @@
+{
+  "candidates": [
+    {
+      "proposer": "PROPOSER_HUMAN",
+      "spec": {
+        "conflicts_with": [],
+        "derived_from": null,
+        "description": "Repair failing tests caused by a stale import path after a module move.",
+        "evidence_refs": [],
+        "expected_outcome": "Failing import errors repaired; test module passes without test skip or deletion.",
+        "failure_modes": [
+          {
+            "detection": "Import error persists after edit",
+            "mitigation": "Re-run trajectory search for the new module location",
+            "mode": "Import path moves again"
+          }
+        ],
+        "metadata": {},
+        "name": "s07-split",
+        "preconditions": [
+          {
+            "key": "pytest_config_present",
+            "kind": "env_fact",
+            "op": "eq",
+            "value": "true"
+          },
+          {
+            "key": "python_version",
+            "kind": "env_fact",
+            "op": "exists",
+            "value": null
+          }
+        ],
+        "procedure": {
+          "completion_conditions": [],
+          "forbidden_tools": [],
+          "required_tool_classes": [
+            "read",
+            "edit-file",
+            "run-tests"
+          ],
+          "steps": [
+            {
+              "index": 0,
+              "instruction": "Open the failing test file and read the import error.",
+              "tool_class": "read"
+            },
+            {
+              "index": 1,
+              "instruction": "Correct the import path in the test module.",
+              "tool_class": "edit-file"
+            },
+            {
+              "index": 2,
+              "instruction": "Run the affected test module to confirm the repair.",
+              "tool_class": "run-tests"
+            }
+          ]
+        },
+        "scope": {
+          "level": "PROJECT",
+          "qualifier": "proj-alpha"
+        },
+        "source_trajectories": [
+          "traj-seed-001"
+        ],
+        "suggested_validation_refs": [],
+        "supersedes": null,
+        "trigger": {
+          "conditions": [
+            {
+              "key": "test_framework",
+              "kind": "env_fact",
+              "op": "eq",
+              "value": "pytest"
+            },
+            {
+              "key": "pytest_major",
+              "kind": "env_fact",
+              "op": "eq",
+              "value": "6"
+            }
+          ],
+          "task_kinds": [
+            "python-test-repair"
+          ]
+        }
+      }
+    },
+    {
+      "proposer": "PROPOSER_HUMAN",
+      "spec": {
+        "conflicts_with": [],
+        "derived_from": {
+          "skill_id": "s07-split",
+          "version": 1
+        },
+        "description": "Repair failing tests caused by a stale import path after a module move.",
+        "evidence_refs": [],
+        "expected_outcome": "Failing import errors repaired; test module passes without test skip or deletion.",
+        "failure_modes": [
+          {
+            "detection": "Import error persists after edit",
+            "mitigation": "Re-run trajectory search for the new module location",
+            "mode": "Import path moves again"
+          }
+        ],
+        "metadata": {},
+        "name": "s07-split",
+        "preconditions": [
+          {
+            "key": "pytest_config_present",
+            "kind": "env_fact",
+            "op": "eq",
+            "value": "true"
+          },
+          {
+            "key": "python_version",
+            "kind": "env_fact",
+            "op": "exists",
+            "value": null
+          }
+        ],
+        "procedure": {
+          "completion_conditions": [],
+          "forbidden_tools": [],
+          "required_tool_classes": [
+            "read",
+            "edit-file",
+            "run-tests"
+          ],
+          "steps": [
+            {
+              "index": 0,
+              "instruction": "Open the failing test file and read the import error.",
+              "tool_class": "read"
+            },
+            {
+              "index": 1,
+              "instruction": "Correct the import path in the test module.",
+              "tool_class": "edit-file"
+            },
+            {
+              "index": 2,
+              "instruction": "Run the affected test module to confirm the repair.",
+              "tool_class": "run-tests"
+            }
+          ]
+        },
+        "scope": {
+          "level": "PROJECT",
+          "qualifier": "proj-alpha"
+        },
+        "source_trajectories": [
+          "traj-seed-001"
+        ],
+        "suggested_validation_refs": [],
+        "supersedes": null,
+        "trigger": {
+          "conditions": [
+            {
+              "key": "test_framework",
+              "kind": "env_fact",
+              "op": "eq",
+              "value": "pytest"
+            },
+            {
+              "key": "pytest_major",
+              "kind": "env_fact",
+              "op": "eq",
+              "value": "7"
+            }
+          ],
+          "task_kinds": [
+            "python-test-repair"
+          ]
+        }
+      }
+    }
+  ],
+  "descriptors": {
+    "on_v6": {
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "6",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_app.py"
+      ],
+      "framework": "pytest",
+      "goal_type": "test-repair",
+      "language": "python",
+      "project_id": "proj-alpha",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ]
+    },
+    "on_v7": {
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_app.py"
+      ],
+      "framework": "pytest",
+      "goal_type": "test-repair",
+      "language": "python",
+      "project_id": "proj-alpha",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ]
+    }
+  },
+  "expected": {
+    "both_promoted": true,
+    "selected_on_v6": [
+      "s07-split@v1"
+    ],
+    "selected_on_v7": [
+      "s07-split@v2"
+    ],
+    "supersede_error": "SUPERSESSION_ILLEGAL"
+  },
+  "scenario_id": "S07B",
+  "title": "non-covering versions coexist; supersession illegal"
+}

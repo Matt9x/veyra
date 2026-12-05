@@ -1,0 +1,12 @@
+{
+  "request_id": "R13",
+  "query": "cache ttl and queue workers",
+  "current_goal": "collect configuration facts",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["src/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "FACT", "description": "the cache ttl", "query_terms": ["cache", "ttl"], "priority": "P0", "required_source_types": ["first_party_file"]},
+    {"need_id": "N2", "kind": "FACT", "description": "the queue worker count", "query_terms": ["queue", "worker"], "priority": "P1", "required_source_types": ["first_party_file"]}
+  ]
+}

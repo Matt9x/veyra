@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c-a", "source_id": "cache-impl", "content": "cache ttl is 60 seconds by default", "source_type": "first_party_file", "source_ref": "src/cache.py", "scope": {"path_prefixes": ["src/cache.py"]}, "created_at": 1, "updated_at": 290},
+  {"candidate_id": "c-b", "source_id": "cache-copy", "content": "cache ttl is 60 seconds by default", "source_type": "first_party_file", "source_ref": "src/cache_copy.py", "scope": {"path_prefixes": ["src/cache_copy.py"]}, "created_at": 1, "updated_at": 290}
+]}

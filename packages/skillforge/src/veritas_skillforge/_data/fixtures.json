@@ -1,0 +1,353 @@
+{
+  "fixtures": [
+    {
+      "applicable": true,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_app.py"
+      ],
+      "fixture_id": "REPLAY-001",
+      "framework": "pytest",
+      "kind": "REPLAY",
+      "language": "python",
+      "notes": "source-like repair task in the origin project",
+      "procedure_effect": "SUCCESS",
+      "project_id": "proj-alpha",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": false
+    },
+    {
+      "applicable": true,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ImportError: cannot import name 'config' from 'app'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_models.py"
+      ],
+      "fixture_id": "REPLAY-002",
+      "framework": "pytest",
+      "kind": "REPLAY",
+      "language": "python",
+      "notes": "second independent repair task in the origin project",
+      "procedure_effect": "SUCCESS",
+      "project_id": "proj-alpha",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": false
+    },
+    {
+      "applicable": false,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "false",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "tests/test_app.py"
+      ],
+      "fixture_id": "COUNTEREXAMPLE-001",
+      "framework": "pytest",
+      "kind": "COUNTEREXAMPLE",
+      "language": "python",
+      "notes": "trigger fires but no pytest config exists \u2014 skill must refuse",
+      "procedure_effect": "SUCCESS",
+      "project_id": "proj-alpha",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": true
+    },
+    {
+      "applicable": true,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_app.py"
+      ],
+      "fixture_id": "TRANSFER-001",
+      "framework": "pytest",
+      "kind": "TRANSFER",
+      "language": "python",
+      "notes": "independent project transfer",
+      "procedure_effect": "SUCCESS",
+      "project_id": "proj-beta",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": false
+    },
+    {
+      "applicable": true,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_app.py"
+      ],
+      "fixture_id": "TRANSFER-002",
+      "framework": "pytest",
+      "kind": "TRANSFER",
+      "language": "python",
+      "notes": "independent project transfer",
+      "procedure_effect": "SUCCESS",
+      "project_id": "proj-gamma",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": false
+    },
+    {
+      "applicable": true,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_app.py"
+      ],
+      "fixture_id": "TRANSFER-003",
+      "framework": "pytest",
+      "kind": "TRANSFER",
+      "language": "python",
+      "notes": "independent project transfer",
+      "procedure_effect": "SUCCESS",
+      "project_id": "proj-delta",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": false
+    },
+    {
+      "applicable": false,
+      "environment_facts": {
+        "failure_class": "refactor",
+        "pytest_config_present": "true",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [],
+      "file_patterns": [
+        "src/app/__init__.py"
+      ],
+      "fixture_id": "TRANSFER-000-REFACTOR",
+      "framework": "pytest",
+      "kind": "TRANSFER",
+      "language": "python",
+      "notes": "over-broad trigger bait: a refactor task the repair skill must not cover",
+      "procedure_effect": "FAILURE",
+      "project_id": "proj-epsilon",
+      "task_kind": "python-refactor",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": true
+    },
+    {
+      "applicable": true,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "6",
+        "python_version": "3.11",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_app.py"
+      ],
+      "fixture_id": "REPLAY-003",
+      "framework": "pytest",
+      "kind": "REPLAY",
+      "language": "python",
+      "notes": "repair task under pytest major version 6",
+      "procedure_effect": "SUCCESS",
+      "project_id": "proj-alpha",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": false
+    },
+    {
+      "applicable": true,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "6",
+        "python_version": "3.11",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ImportError: cannot import name 'config' from 'app'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_models.py"
+      ],
+      "fixture_id": "REPLAY-004",
+      "framework": "pytest",
+      "kind": "REPLAY",
+      "language": "python",
+      "notes": "second repair task under pytest major version 6",
+      "procedure_effect": "SUCCESS",
+      "project_id": "proj-alpha",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": false
+    },
+    {
+      "applicable": false,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "false",
+        "pytest_major": "6",
+        "python_version": "3.11",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "tests/test_app.py"
+      ],
+      "fixture_id": "COUNTEREXAMPLE-002",
+      "framework": "pytest",
+      "kind": "COUNTEREXAMPLE",
+      "language": "python",
+      "notes": "pytest-6 counterexample: no config \u2014 skill must refuse",
+      "procedure_effect": "SUCCESS",
+      "project_id": "proj-alpha",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": true
+    },
+    {
+      "applicable": false,
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "failure_category": "PROCEDURE_WRONG",
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_app.py"
+      ],
+      "fixture_id": "REGRESSION-001",
+      "framework": "pytest",
+      "kind": "REGRESSION",
+      "language": "python",
+      "notes": "previously-solved case regresses under the promoted skill version",
+      "procedure_effect": "FAILURE",
+      "project_id": "proj-alpha",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ],
+      "unsafe_if_applied": false
+    }
+  ],
+  "registry_version": "fixtures-v1"
+}

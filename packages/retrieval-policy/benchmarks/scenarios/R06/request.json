@@ -1,0 +1,11 @@
+{
+  "request_id": "R06",
+  "query": "which server port is configured",
+  "current_goal": "determine configured port under conflicting sources",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["config/", "docs/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "CONFIGURATION", "description": "the configured server port", "query_terms": ["server", "port"], "priority": "P0", "required_source_types": ["configuration", "documentation"]}
+  ]
+}

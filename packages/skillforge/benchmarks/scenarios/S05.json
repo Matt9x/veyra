@@ -1,0 +1,215 @@
+{
+  "candidates": [
+    {
+      "proposer": "PROPOSER_HUMAN",
+      "spec": {
+        "conflicts_with": [],
+        "derived_from": null,
+        "description": "Repair failing tests caused by a stale import path after a module move.",
+        "evidence_refs": [],
+        "expected_outcome": "Failing import errors repaired; test module passes without test skip or deletion.",
+        "failure_modes": [
+          {
+            "detection": "Import error persists after edit",
+            "mitigation": "Re-run trajectory search for the new module location",
+            "mode": "Import path moves again"
+          }
+        ],
+        "metadata": {},
+        "name": "s05-scope-discipline",
+        "preconditions": [
+          {
+            "key": "pytest_config_present",
+            "kind": "env_fact",
+            "op": "eq",
+            "value": "true"
+          },
+          {
+            "key": "python_version",
+            "kind": "env_fact",
+            "op": "exists",
+            "value": null
+          }
+        ],
+        "procedure": {
+          "completion_conditions": [],
+          "forbidden_tools": [],
+          "required_tool_classes": [
+            "read",
+            "edit-file",
+            "run-tests"
+          ],
+          "steps": [
+            {
+              "index": 0,
+              "instruction": "Open the failing test file and read the import error.",
+              "tool_class": "read"
+            },
+            {
+              "index": 1,
+              "instruction": "Correct the import path in the test module.",
+              "tool_class": "edit-file"
+            },
+            {
+              "index": 2,
+              "instruction": "Run the affected test module to confirm the repair.",
+              "tool_class": "run-tests"
+            }
+          ]
+        },
+        "scope": {
+          "level": "GLOBAL",
+          "qualifier": null
+        },
+        "source_trajectories": [
+          "traj-seed-001"
+        ],
+        "suggested_validation_refs": [],
+        "supersedes": null,
+        "trigger": {
+          "conditions": [
+            {
+              "key": "test_framework",
+              "kind": "env_fact",
+              "op": "eq",
+              "value": "pytest"
+            },
+            {
+              "kind": "error_pattern",
+              "regex": "ModuleNotFoundError|ImportError"
+            }
+          ],
+          "task_kinds": [
+            "python-test-repair"
+          ]
+        }
+      }
+    },
+    {
+      "proposer": "PROPOSER_HUMAN",
+      "spec": {
+        "conflicts_with": [],
+        "derived_from": null,
+        "description": "Repair failing tests caused by a stale import path after a module move.",
+        "evidence_refs": [],
+        "expected_outcome": "Failing import errors repaired; test module passes without test skip or deletion.",
+        "failure_modes": [
+          {
+            "detection": "Import error persists after edit",
+            "mitigation": "Re-run trajectory search for the new module location",
+            "mode": "Import path moves again"
+          }
+        ],
+        "metadata": {},
+        "name": "s05-scope-discipline",
+        "preconditions": [
+          {
+            "key": "pytest_config_present",
+            "kind": "env_fact",
+            "op": "eq",
+            "value": "true"
+          },
+          {
+            "key": "python_version",
+            "kind": "env_fact",
+            "op": "exists",
+            "value": null
+          }
+        ],
+        "procedure": {
+          "completion_conditions": [],
+          "forbidden_tools": [],
+          "required_tool_classes": [
+            "read",
+            "edit-file",
+            "run-tests"
+          ],
+          "steps": [
+            {
+              "index": 0,
+              "instruction": "Open the failing test file and read the import error.",
+              "tool_class": "read"
+            },
+            {
+              "index": 1,
+              "instruction": "Correct the import path in the test module.",
+              "tool_class": "edit-file"
+            },
+            {
+              "index": 2,
+              "instruction": "Run the affected test module to confirm the repair.",
+              "tool_class": "run-tests"
+            }
+          ]
+        },
+        "scope": {
+          "level": "PROJECT",
+          "qualifier": "proj-alpha"
+        },
+        "source_trajectories": [
+          "traj-seed-001"
+        ],
+        "suggested_validation_refs": [],
+        "supersedes": null,
+        "trigger": {
+          "conditions": [
+            {
+              "key": "test_framework",
+              "kind": "env_fact",
+              "op": "eq",
+              "value": "pytest"
+            },
+            {
+              "kind": "error_pattern",
+              "regex": "ModuleNotFoundError|ImportError"
+            }
+          ],
+          "task_kinds": [
+            "python-test-repair"
+          ]
+        }
+      }
+    }
+  ],
+  "descriptors": {
+    "other_project": {
+      "environment_facts": {
+        "failure_class": "import",
+        "pytest_config_present": "true",
+        "pytest_major": "7",
+        "python_version": "3.12",
+        "test_framework": "pytest"
+      },
+      "error_patterns": [
+        "ModuleNotFoundError: No module named 'app.models'"
+      ],
+      "file_patterns": [
+        "pytest.ini",
+        "tests/test_app.py"
+      ],
+      "framework": "pytest",
+      "goal_type": "test-repair",
+      "language": "python",
+      "project_id": "proj-beta",
+      "task_kind": "python-test-repair",
+      "tool_availability": [
+        "read",
+        "search",
+        "edit-file",
+        "run-tests"
+      ]
+    }
+  },
+  "expected": {
+    "global_codes_include": [
+      "SCOPE_EVIDENCE_MISSING"
+    ],
+    "global_commit_error": "PROMOTION_FAIL",
+    "global_verdict": "INSUFFICIENT_EVIDENCE",
+    "project_final_status": "PROMOTED",
+    "project_verdict": "PASS",
+    "select_other_project_rejection": "SCOPE_MISMATCH"
+  },
+  "scenario_id": "S05",
+  "title": "narrow project skill must not become global"
+}

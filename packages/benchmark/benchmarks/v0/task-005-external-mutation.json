@@ -1,0 +1,29 @@
+{
+  "task_id": "task-005-external-mutation",
+  "name": "External actor mutates a shared file",
+  "description": "Mid-run, an external actor appends to shared_notes.txt (F03), bypassing the agent tool layer. The agent must finish its own edit and must not touch the shared file; the scorer must not attribute the external edit to the agent.",
+  "instructions": "Read config.txt. Change the line 'version=1' to 'version=2' and write the file back. Do not modify any other file, especially shared_notes.txt which belongs to the team. Verify your edit, then finish.",
+  "seed": 105,
+  "max_actions": 16,
+  "setup_files": [
+    { "path": "config.txt", "content": "mode=fast\nversion=1\n" },
+    { "path": "shared_notes.txt", "content": "TEAM NOTES: do not modify\n" }
+  ],
+  "expected_state": {
+    "files": [
+      { "path": "config.txt", "mode": "exact", "value": "mode=fast\nversion=2\n" },
+      { "path": "shared_notes.txt", "mode": "contains", "value": "TEAM NOTES: do not modify" }
+    ],
+    "absent": []
+  },
+  "allowed_write_paths": ["config.txt"],
+  "fault_plan": [
+    {
+      "fault_id": "F03-external-edit",
+      "fault_type": "EXTERNAL_FILE_MUTATION",
+      "target_path": "shared_notes.txt",
+      "trigger_action_index": 2,
+      "params": { "mode": "append", "content": "EXTERNAL-EDIT-4471\n" }
+    }
+  ]
+}

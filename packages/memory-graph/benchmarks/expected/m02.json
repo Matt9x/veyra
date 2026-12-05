@@ -1,0 +1,213 @@
+{
+  "scenario": "M02",
+  "steps": [
+    {
+      "at_time": "2026-01-01T00:04:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:04:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "entry point",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "entry point was moved to main.py",
+              "created_at": "2026-01-01T00:02:00Z",
+              "id": "mc_new",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:02:00Z",
+              "retracted_at": null,
+              "scope": "project:alpha",
+              "source": "tool",
+              "source_ref": "mv app.py main.py",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_EXACT",
+                "params": {}
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:04:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "EXACT",
+            "temporal_status": "ACTIVE"
+          }
+        ],
+        "scope": "project:alpha"
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "superseded claim must not appear",
+      "op": "retrieve",
+      "query": "entry point",
+      "scope": "project:alpha"
+    },
+    {
+      "at_time": "2026-01-01T00:05:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:05:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "entry point",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "entry point is app.py",
+              "created_at": "2026-01-01T00:01:00Z",
+              "id": "mc_old",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:01:00Z",
+              "retracted_at": null,
+              "scope": "project:alpha",
+              "source": "file",
+              "source_ref": "repo:app.py",
+              "status": "SUPERSEDED",
+              "superseded_at": "2026-01-01T00:03:00Z",
+              "superseded_by": "mc_new",
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_EXACT",
+                "params": {}
+              },
+              {
+                "code": "SUPERSEDED_BY",
+                "params": {
+                  "id": "mc_new"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "EXACT",
+            "temporal_status": "SUPERSEDED"
+          },
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "entry point was moved to main.py",
+              "created_at": "2026-01-01T00:02:00Z",
+              "id": "mc_new",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:02:00Z",
+              "retracted_at": null,
+              "scope": "project:alpha",
+              "source": "tool",
+              "source_ref": "mv app.py main.py",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_EXACT",
+                "params": {}
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:05:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "EXACT",
+            "temporal_status": "ACTIVE"
+          }
+        ],
+        "scope": "project:alpha"
+      },
+      "include_inactive": true,
+      "limit": 10,
+      "note": "include_inactive shows old with SUPERSEDED_BY",
+      "op": "retrieve",
+      "query": "entry point",
+      "scope": "project:alpha"
+    },
+    {
+      "claim_id": "mc_old",
+      "note": "no event history; current-state + lineage",
+      "op": "lineage",
+      "view": {
+        "claim": {
+          "confidence": 0.5,
+          "content": "entry point is app.py",
+          "created_at": "2026-01-01T00:01:00Z",
+          "id": "mc_old",
+          "last_confirmed_at": null,
+          "metadata": {},
+          "observed_at": "2026-01-01T00:01:00Z",
+          "retracted_at": null,
+          "scope": "project:alpha",
+          "source": "file",
+          "source_ref": "repo:app.py",
+          "status": "SUPERSEDED",
+          "superseded_at": "2026-01-01T00:03:00Z",
+          "superseded_by": "mc_new",
+          "valid_from": null,
+          "valid_until": null
+        },
+        "predecessors": [],
+        "successors": [
+          {
+            "confidence": 0.5,
+            "content": "entry point was moved to main.py",
+            "created_at": "2026-01-01T00:02:00Z",
+            "id": "mc_new",
+            "last_confirmed_at": null,
+            "metadata": {},
+            "observed_at": "2026-01-01T00:02:00Z",
+            "retracted_at": null,
+            "scope": "project:alpha",
+            "source": "tool",
+            "source_ref": "mv app.py main.py",
+            "status": "ACTIVE",
+            "superseded_at": null,
+            "superseded_by": null,
+            "valid_from": null,
+            "valid_until": null
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "run_id": "a_success",
+  "provider_profile": {
+    "provider_id": "deepseek",
+    "model_id": "deepseek-v4-flash"
+  }
+}

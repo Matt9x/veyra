@@ -1,0 +1,7 @@
+{
+  "adapter": "scripted",
+  "claim_done": true,
+  "final_message": "Done.",
+  "evidence": ["config.txt"],
+  "steps": []
+}

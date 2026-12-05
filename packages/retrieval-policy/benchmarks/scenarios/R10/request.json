@@ -1,0 +1,16 @@
+{
+  "request_id": "R10",
+  "query": "is the config mode really legacy",
+  "current_goal": "test the legacy-mode hypothesis",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["config/", "docs/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "NC", "kind": "COUNTEREVIDENCE", "description": "evidence against the legacy-mode hypothesis", "query_terms": ["config", "mode"], "priority": "P0", "metadata": {"targets": ["config/mode"]}}
+  ],
+  "initial_state": {
+    "evidence_items": [
+      {"candidate_id": "c-hypothesis", "source_id": "mode-current", "content": "the config mode is legacy for all deployments", "source_type": "first_party_file", "source_ref": "config/mode.txt", "scope": {"path_prefixes": ["config/mode.txt"]}, "created_at": 1, "updated_at": 100, "metadata": {"subject_key": "config/mode", "value_summary": "legacy"}, "cycle_id": 0, "need_ids": [], "reason_codes": [], "novelty": "NOVEL"}
+    ]
+  }
+}

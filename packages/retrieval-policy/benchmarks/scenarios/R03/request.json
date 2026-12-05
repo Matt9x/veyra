@@ -1,0 +1,16 @@
+{
+  "request_id": "R03",
+  "query": "what is the retry limit",
+  "current_goal": "confirm retry configuration",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["src/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "FACT", "description": "the retry limit", "query_terms": ["retry", "limit"], "priority": "P0", "required_source_types": ["first_party_file"]}
+  ],
+  "initial_state": {
+    "evidence_items": [
+      {"candidate_id": "c-prior", "source_id": "retry-impl", "content": "the retry limit is three attempts per request", "source_type": "first_party_file", "source_ref": "src/retry.py", "scope": {"path_prefixes": ["src/retry.py"]}, "created_at": 1, "updated_at": 280, "cycle_id": 0, "need_ids": [], "reason_codes": [], "novelty": "NOVEL"}
+    ]
+  }
+}

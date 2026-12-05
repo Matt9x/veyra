@@ -1,0 +1,14 @@
+{
+  "request_id": "R17",
+  "query": "connection timeout for retry policy work",
+  "current_goal": "resolve timeout before retry policy calculation",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["config/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "CONFIGURATION", "description": "the connection timeout", "query_terms": ["timeout", "seconds"], "priority": "P0"},
+    {"need_id": "N2", "kind": "FACT", "description": "the retry policy", "query_terms": ["retry", "policy"], "priority": "P1", "blocked_by": ["N1"]},
+    {"need_id": "N3", "kind": "FACT", "description": "the logging configuration", "query_terms": ["logging", "config"], "priority": "P1", "host_blocked": true},
+    {"need_id": "N4", "kind": "FACT", "description": "the retention policy", "query_terms": ["retention", "policy"], "priority": "P2", "blocked_by": ["N3"]}
+  ]
+}

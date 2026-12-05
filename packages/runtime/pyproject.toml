@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veyra-runtime"
+version = "0.1.0rc1"
+description = "Veyra Runtime (zonghe_runtime namespace) — headless execution loop, durability, scheduling, and ZR-ABI/0.5 host"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.0,<3.0",
+]
+
+[project.optional-dependencies]
+vision = ["Pillow>=10.0"]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools]
+packages = [
+    "zonghe_runtime",
+    "zonghe_runtime.abi",
+    "zonghe_runtime.runtime",
+    "zonghe_runtime.desktop",
+]
+package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+"zonghe_runtime.abi" = ["core_schema.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests/contract"]
+addopts = "-q --strict-markers -m 'not real_provider and not legacy'"
+markers = [
+    "real_provider: reaches a real model provider; skipped when its credential is absent",
+    "benchmark: R8 differential-benchmark harness controls (offline unless marked real_provider)",
+    "windows_credential: writes one synthetic Windows Credential Manager item and deletes it in finally",
+    "legacy: historical register/superseded-allowlist/withheld-phase2b controls",
+]

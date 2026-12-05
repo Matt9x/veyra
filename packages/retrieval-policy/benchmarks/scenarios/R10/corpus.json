@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c-opposing", "source_id": "mode-new", "content": "config mode switched to strict in the new release", "source_type": "configuration", "source_ref": "config/mode-new.ini", "scope": {"path_prefixes": ["config/mode-new.ini"]}, "created_at": 1, "updated_at": 290, "metadata": {"subject_key": "config/mode", "value_summary": "strict"}},
+  {"candidate_id": "c-decoy", "source_id": "mode-notes", "content": "notes about config mode behavior across deployments", "source_type": "documentation", "source_ref": "docs/mode-notes.md", "scope": {"path_prefixes": ["docs/mode-notes.md"]}, "created_at": 1, "updated_at": 290}
+]}

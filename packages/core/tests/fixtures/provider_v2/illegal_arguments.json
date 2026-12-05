@@ -1,0 +1,24 @@
+{
+  "name": "illegal-arguments",
+  "category": "illegal_arguments",
+  "description": "非法 args: call 0's arguments never parse as JSON, call 1's parse to a non-object array — both land in refused_calls with their typed reason, never in proposed_calls. Call 2 is well formed and must survive next to them: refusals are per-call, one malformed call does not erase the well-formed neighbors.",
+  "request_id": "req-wp11-badargs-1",
+  "deltas": [
+    {"kind": "tool_call", "sequence": 0, "payload": {"index": 0, "id": "call-bad-json", "name": "read_file", "arguments_fragment": "{\"path\": \"a.py\""}},
+    {"kind": "tool_call", "sequence": 1, "payload": {"index": 1, "id": "call-bad-type", "name": "search", "arguments_fragment": "[\"not\", \"an\", \"object\"]"}},
+    {"kind": "tool_call", "sequence": 2, "payload": {"index": 2, "id": "call-ok", "name": "get_time", "arguments_fragment": "{}"}}
+  ],
+  "finish_reason": "tool_calls",
+  "expected": {
+    "outcome": "assembled",
+    "proposed": [
+      {"index": 2, "call_id": "call-ok", "name": "get_time", "arguments": {}}
+    ],
+    "refused": [
+      {"index": 0, "call_id": "call-bad-json", "name": "read_file", "reason": "ARGUMENTS_NOT_JSON", "detail_contains": "path"},
+      {"index": 1, "call_id": "call-bad-type", "name": "search", "reason": "ARGUMENTS_NOT_OBJECT", "detail_contains": "list"}
+    ],
+    "warnings": [],
+    "finish_reason": "tool_calls"
+  }
+}

@@ -1,0 +1,663 @@
+{
+  "artifact": "MC1-IDENTITY-VECTORS",
+  "phase": "MC1",
+  "profile": "zonghe-canonical-json/1",
+  "request_schema": "zonghe-model-request/1",
+  "key_schema": "zonghe-model-cache-key/1",
+  "cache_contract_epoch": 1,
+  "digest_domain": "zonghe.model-request/v1",
+  "note": [
+    "Frozen golden identity vectors. Synthetic content only: no credentials, no personal",
+    "file contents, no real provider responses. Each vector records the canonical",
+    "structured request, the canonical bytes (UTF-8 and base64), the full 256-bit request",
+    "digest, and the five-field key material."
+  ],
+  "vectors": [
+    {
+      "id": "V1",
+      "label": "basic non-stream PROPOSE_FINISH-style request",
+      "why": "The ordinary case: two messages, no tools, stream false.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjpmYWxzZSwid29ya3NwYWNlX25hbWVzcGFjZSI6IndzLTM1MmZkNzM0Nzk5ODA1NzdmOGJkZGI3NGM2MjQ5YTQyIn0=",
+      "canonical_bytes_sha256": "e7cb4959af8c97e4b79293668eca67e1a8ddf6c7855de9289290bf46c525535f",
+      "request_digest": "ffb157526f16274e8a7a46e9b1fad00fe986fddb801e5f0078a5ad4b2b52a55c",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "ffb157526f16274e8a7a46e9b1fad00fe986fddb801e5f0078a5ad4b2b52a55c"
+      },
+      "vector_seal": "f92a715b8f51bf5ad20ca19de012dacffc70281115c24df140669be437641f0f"
+    },
+    {
+      "id": "V2",
+      "label": "same request, stream=true",
+      "why": "D6: stream is KEY_RELEVANT in V1, so this is a different identity.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": true
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":true,\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjp0cnVlLCJ3b3Jrc3BhY2VfbmFtZXNwYWNlIjoid3MtMzUyZmQ3MzQ3OTk4MDU3N2Y4YmRkYjc0YzYyNDlhNDIifQ==",
+      "canonical_bytes_sha256": "2be590c1d7b4d236c4c9b589dfcf9a0a82f38084bc704606f6845b7504d40dbd",
+      "request_digest": "931e680f33b53197843633e8eb7a1490c97cdbb0c5552ba01aa0db443eab80f9",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "931e680f33b53197843633e8eb7a1490c97cdbb0c5552ba01aa0db443eab80f9"
+      },
+      "vector_seal": "493cb63e50a01b39591f1c7f3745644435837a2f8217d99c53e22305bb4421a3"
+    },
+    {
+      "id": "V3",
+      "label": "Chinese / non-ASCII content",
+      "why": "Non-ASCII is preserved as UTF-8 characters and never escaped.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\n\n你好，综核。"
+          },
+          {
+            "role": "user",
+            "content": "请总结当前边界。"
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\\n\\n你好，综核。\",\"role\":\"system\"},{\"content\":\"请总结当前边界。\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLlxuXG7kvaDlpb3vvIznu7zmoLjjgIIiLCJyb2xlIjoic3lzdGVtIn0seyJjb250ZW50Ijoi6K+35oC757uT5b2T5YmN6L6555WM44CCIiwicm9sZSI6InVzZXIifV0sIm1vZGVsX2lkIjoiZGVlcHNlZWstZmxhc2giLCJwcm92aWRlcl9pZCI6InNlbnNlbm92YSIsInN0cmVhbSI6ZmFsc2UsIndvcmtzcGFjZV9uYW1lc3BhY2UiOiJ3cy0zNTJmZDczNDc5OTgwNTc3ZjhiZGRiNzRjNjI0OWE0MiJ9",
+      "canonical_bytes_sha256": "72be28912c52947cbc46812a19750fd444011d78b585b65a66297e4f89560ec1",
+      "request_digest": "853367ab86d1aca1d35e2012c80a4853e027c709ea85b3e2d95ef858375996d7",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "853367ab86d1aca1d35e2012c80a4853e027c709ea85b3e2d95ef858375996d7"
+      },
+      "vector_seal": "704376b25cb01a044020688326f19e455be48c74052e1b0083701bd9d4c4f74c"
+    },
+    {
+      "id": "V4",
+      "label": "CRLF content",
+      "why": "No newline normalization: CRLF is a different byte string from LF.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\r\nline two"
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\\r\\nline two\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLlxyXG5saW5lIHR3byIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjpmYWxzZSwid29ya3NwYWNlX25hbWVzcGFjZSI6IndzLTM1MmZkNzM0Nzk5ODA1NzdmOGJkZGI3NGM2MjQ5YTQyIn0=",
+      "canonical_bytes_sha256": "5c0f07815a8b785e15919c364e095fd7c50dee0bc46d1b164baebac268aed97f",
+      "request_digest": "69ffd778ca4fcd20f5f96f7ef2ec1d6009a3526acdd41e08713bddb28b128405",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "69ffd778ca4fcd20f5f96f7ef2ec1d6009a3526acdd41e08713bddb28b128405"
+      },
+      "vector_seal": "7ed114829ccdac56ca5667854cd77b7a993e52510f4f7570d5a984f4466ac625"
+    },
+    {
+      "id": "V5",
+      "label": "NFC Unicode",
+      "why": "Composed form. Pairs with V6 to prove no normalization happens.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "café été"
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"café été\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJjYWbDqSDDqXTDqSIsInJvbGUiOiJ1c2VyIn1dLCJtb2RlbF9pZCI6ImRlZXBzZWVrLWZsYXNoIiwicHJvdmlkZXJfaWQiOiJzZW5zZW5vdmEiLCJzdHJlYW0iOmZhbHNlLCJ3b3Jrc3BhY2VfbmFtZXNwYWNlIjoid3MtMzUyZmQ3MzQ3OTk4MDU3N2Y4YmRkYjc0YzYyNDlhNDIifQ==",
+      "canonical_bytes_sha256": "22ca796d561394f749621464d74a786a71a34c05305516c2120578b16da698da",
+      "request_digest": "541de3806851ed4726d00866e1d6d8ad12ee83a7f76e558ac4e6ba7ca097408a",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "541de3806851ed4726d00866e1d6d8ad12ee83a7f76e558ac4e6ba7ca097408a"
+      },
+      "vector_seal": "d29ced5e3a6707fe3d035ac8883ff7bdf7abdd35d7b1751ac2cb8d3e8da008f3"
+    },
+    {
+      "id": "V6",
+      "label": "NFD Unicode",
+      "why": "Decomposed form; visually identical to V5, different identity.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "café été"
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"café été\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJjYWZlzIEgZcyBdGXMgSIsInJvbGUiOiJ1c2VyIn1dLCJtb2RlbF9pZCI6ImRlZXBzZWVrLWZsYXNoIiwicHJvdmlkZXJfaWQiOiJzZW5zZW5vdmEiLCJzdHJlYW0iOmZhbHNlLCJ3b3Jrc3BhY2VfbmFtZXNwYWNlIjoid3MtMzUyZmQ3MzQ3OTk4MDU3N2Y4YmRkYjc0YzYyNDlhNDIifQ==",
+      "canonical_bytes_sha256": "8c715b7884d00ea1f82bcc1df55b6be651d610ccde82d9e58b6e1e3a2f4fade9",
+      "request_digest": "3c3bb44d5c4c679471dd549a0c0044761e88539c6b6d7370bd06b3148b3505fc",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "3c3bb44d5c4c679471dd549a0c0044761e88539c6b6d7370bd06b3148b3505fc"
+      },
+      "vector_seal": "23d3ccf24482b9317bccb35bb23fa77b3e305eda495e77d86079ba51a721d125"
+    },
+    {
+      "id": "V7",
+      "label": "tools present",
+      "why": "Tools and tool_choice are present together and enter the digest.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "submit_tool_call",
+              "description": "Propose exactly one tool call for this turn.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "description": "The tool id to call."
+                  },
+                  "arguments": {
+                    "type": "object",
+                    "description": "The arguments for the tool."
+                  }
+                },
+                "required": [
+                  "tool"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Propose exactly one tool call for this turn.\",\"name\":\"submit_tool_call\",\"parameters\":{\"properties\":{\"arguments\":{\"description\":\"The arguments for the tool.\",\"type\":\"object\"},\"tool\":{\"description\":\"The tool id to call.\",\"type\":\"string\"}},\"required\":[\"tool\"],\"type\":\"object\"}},\"type\":\"function\"}],\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjpmYWxzZSwidG9vbF9jaG9pY2UiOiJhdXRvIiwidG9vbHMiOlt7ImZ1bmN0aW9uIjp7ImRlc2NyaXB0aW9uIjoiUHJvcG9zZSBleGFjdGx5IG9uZSB0b29sIGNhbGwgZm9yIHRoaXMgdHVybi4iLCJuYW1lIjoic3VibWl0X3Rvb2xfY2FsbCIsInBhcmFtZXRlcnMiOnsicHJvcGVydGllcyI6eyJhcmd1bWVudHMiOnsiZGVzY3JpcHRpb24iOiJUaGUgYXJndW1lbnRzIGZvciB0aGUgdG9vbC4iLCJ0eXBlIjoib2JqZWN0In0sInRvb2wiOnsiZGVzY3JpcHRpb24iOiJUaGUgdG9vbCBpZCB0byBjYWxsLiIsInR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInRvb2wiXSwidHlwZSI6Im9iamVjdCJ9fSwidHlwZSI6ImZ1bmN0aW9uIn1dLCJ3b3Jrc3BhY2VfbmFtZXNwYWNlIjoid3MtMzUyZmQ3MzQ3OTk4MDU3N2Y4YmRkYjc0YzYyNDlhNDIifQ==",
+      "canonical_bytes_sha256": "42a77dae8c32cf1b55eaa44996c31af244eea2b1527d53a4328071d3a4d5a8e3",
+      "request_digest": "007dd5027de11fba40606d09761a3cba67e5d5e2f37eeadc744d3cc17a0722c4",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "007dd5027de11fba40606d09761a3cba67e5d5e2f37eeadc744d3cc17a0722c4"
+      },
+      "vector_seal": "25cff3b82572e0d139c56965fcd29237a7f4426054bba2256ca5f13027783688"
+    },
+    {
+      "id": "V8",
+      "label": "same tool schema, altered object insertion order",
+      "why": "Object key order is NOT identity: bytes and digest must equal V7.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false,
+        "tools": [
+          {
+            "function": {
+              "parameters": {
+                "required": [
+                  "tool"
+                ],
+                "properties": {
+                  "arguments": {
+                    "description": "The arguments for the tool.",
+                    "type": "object"
+                  },
+                  "tool": {
+                    "description": "The tool id to call.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "description": "Propose exactly one tool call for this turn.",
+              "name": "submit_tool_call"
+            },
+            "type": "function"
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Propose exactly one tool call for this turn.\",\"name\":\"submit_tool_call\",\"parameters\":{\"properties\":{\"arguments\":{\"description\":\"The arguments for the tool.\",\"type\":\"object\"},\"tool\":{\"description\":\"The tool id to call.\",\"type\":\"string\"}},\"required\":[\"tool\"],\"type\":\"object\"}},\"type\":\"function\"}],\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjpmYWxzZSwidG9vbF9jaG9pY2UiOiJhdXRvIiwidG9vbHMiOlt7ImZ1bmN0aW9uIjp7ImRlc2NyaXB0aW9uIjoiUHJvcG9zZSBleGFjdGx5IG9uZSB0b29sIGNhbGwgZm9yIHRoaXMgdHVybi4iLCJuYW1lIjoic3VibWl0X3Rvb2xfY2FsbCIsInBhcmFtZXRlcnMiOnsicHJvcGVydGllcyI6eyJhcmd1bWVudHMiOnsiZGVzY3JpcHRpb24iOiJUaGUgYXJndW1lbnRzIGZvciB0aGUgdG9vbC4iLCJ0eXBlIjoib2JqZWN0In0sInRvb2wiOnsiZGVzY3JpcHRpb24iOiJUaGUgdG9vbCBpZCB0byBjYWxsLiIsInR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInRvb2wiXSwidHlwZSI6Im9iamVjdCJ9fSwidHlwZSI6ImZ1bmN0aW9uIn1dLCJ3b3Jrc3BhY2VfbmFtZXNwYWNlIjoid3MtMzUyZmQ3MzQ3OTk4MDU3N2Y4YmRkYjc0YzYyNDlhNDIifQ==",
+      "canonical_bytes_sha256": "42a77dae8c32cf1b55eaa44996c31af244eea2b1527d53a4328071d3a4d5a8e3",
+      "request_digest": "007dd5027de11fba40606d09761a3cba67e5d5e2f37eeadc744d3cc17a0722c4",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "007dd5027de11fba40606d09761a3cba67e5d5e2f37eeadc744d3cc17a0722c4"
+      },
+      "vector_seal": "25cff3b82572e0d139c56965fcd29237a7f4426054bba2256ca5f13027783688"
+    },
+    {
+      "id": "V9",
+      "label": "two tools A,B",
+      "why": "Array order is preserved. Pairs with V10.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "submit_tool_call",
+              "description": "Propose exactly one tool call for this turn.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "description": "The tool id to call."
+                  },
+                  "arguments": {
+                    "type": "object",
+                    "description": "The arguments for the tool."
+                  }
+                },
+                "required": [
+                  "tool"
+                ]
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "submit_propose_finish",
+              "description": "State that you believe the work is complete. Core decides, not you.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "rationale": {
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"Propose exactly one tool call for this turn.\",\"name\":\"submit_tool_call\",\"parameters\":{\"properties\":{\"arguments\":{\"description\":\"The arguments for the tool.\",\"type\":\"object\"},\"tool\":{\"description\":\"The tool id to call.\",\"type\":\"string\"}},\"required\":[\"tool\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"State that you believe the work is complete. Core decides, not you.\",\"name\":\"submit_propose_finish\",\"parameters\":{\"properties\":{\"rationale\":{\"type\":\"string\"}},\"required\":[],\"type\":\"object\"}},\"type\":\"function\"}],\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjpmYWxzZSwidG9vbF9jaG9pY2UiOiJhdXRvIiwidG9vbHMiOlt7ImZ1bmN0aW9uIjp7ImRlc2NyaXB0aW9uIjoiUHJvcG9zZSBleGFjdGx5IG9uZSB0b29sIGNhbGwgZm9yIHRoaXMgdHVybi4iLCJuYW1lIjoic3VibWl0X3Rvb2xfY2FsbCIsInBhcmFtZXRlcnMiOnsicHJvcGVydGllcyI6eyJhcmd1bWVudHMiOnsiZGVzY3JpcHRpb24iOiJUaGUgYXJndW1lbnRzIGZvciB0aGUgdG9vbC4iLCJ0eXBlIjoib2JqZWN0In0sInRvb2wiOnsiZGVzY3JpcHRpb24iOiJUaGUgdG9vbCBpZCB0byBjYWxsLiIsInR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInRvb2wiXSwidHlwZSI6Im9iamVjdCJ9fSwidHlwZSI6ImZ1bmN0aW9uIn0seyJmdW5jdGlvbiI6eyJkZXNjcmlwdGlvbiI6IlN0YXRlIHRoYXQgeW91IGJlbGlldmUgdGhlIHdvcmsgaXMgY29tcGxldGUuIENvcmUgZGVjaWRlcywgbm90IHlvdS4iLCJuYW1lIjoic3VibWl0X3Byb3Bvc2VfZmluaXNoIiwicGFyYW1ldGVycyI6eyJwcm9wZXJ0aWVzIjp7InJhdGlvbmFsZSI6eyJ0eXBlIjoic3RyaW5nIn19LCJyZXF1aXJlZCI6W10sInR5cGUiOiJvYmplY3QifX0sInR5cGUiOiJmdW5jdGlvbiJ9XSwid29ya3NwYWNlX25hbWVzcGFjZSI6IndzLTM1MmZkNzM0Nzk5ODA1NzdmOGJkZGI3NGM2MjQ5YTQyIn0=",
+      "canonical_bytes_sha256": "46b893e52617f70fd30cab8f1f276a3fa2462d2b3f8b2e538ce42aa909574039",
+      "request_digest": "0acc92638ecc7b7e6a3b2eb808c0f13684f9a734f56a40264804ea1ebcd416ea",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "0acc92638ecc7b7e6a3b2eb808c0f13684f9a734f56a40264804ea1ebcd416ea"
+      },
+      "vector_seal": "abf53538854db16b9525705736dd52c1da31c499991384c18e368927763e5242"
+    },
+    {
+      "id": "V10",
+      "label": "same tools B,A",
+      "why": "Array order IS identity: a different digest from V9.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "submit_propose_finish",
+              "description": "State that you believe the work is complete. Core decides, not you.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "rationale": {
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "submit_tool_call",
+              "description": "Propose exactly one tool call for this turn.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "description": "The tool id to call."
+                  },
+                  "arguments": {
+                    "type": "object",
+                    "description": "The arguments for the tool."
+                  }
+                },
+                "required": [
+                  "tool"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"tool_choice\":\"auto\",\"tools\":[{\"function\":{\"description\":\"State that you believe the work is complete. Core decides, not you.\",\"name\":\"submit_propose_finish\",\"parameters\":{\"properties\":{\"rationale\":{\"type\":\"string\"}},\"required\":[],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Propose exactly one tool call for this turn.\",\"name\":\"submit_tool_call\",\"parameters\":{\"properties\":{\"arguments\":{\"description\":\"The arguments for the tool.\",\"type\":\"object\"},\"tool\":{\"description\":\"The tool id to call.\",\"type\":\"string\"}},\"required\":[\"tool\"],\"type\":\"object\"}},\"type\":\"function\"}],\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjpmYWxzZSwidG9vbF9jaG9pY2UiOiJhdXRvIiwidG9vbHMiOlt7ImZ1bmN0aW9uIjp7ImRlc2NyaXB0aW9uIjoiU3RhdGUgdGhhdCB5b3UgYmVsaWV2ZSB0aGUgd29yayBpcyBjb21wbGV0ZS4gQ29yZSBkZWNpZGVzLCBub3QgeW91LiIsIm5hbWUiOiJzdWJtaXRfcHJvcG9zZV9maW5pc2giLCJwYXJhbWV0ZXJzIjp7InByb3BlcnRpZXMiOnsicmF0aW9uYWxlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbXSwidHlwZSI6Im9iamVjdCJ9fSwidHlwZSI6ImZ1bmN0aW9uIn0seyJmdW5jdGlvbiI6eyJkZXNjcmlwdGlvbiI6IlByb3Bvc2UgZXhhY3RseSBvbmUgdG9vbCBjYWxsIGZvciB0aGlzIHR1cm4uIiwibmFtZSI6InN1Ym1pdF90b29sX2NhbGwiLCJwYXJhbWV0ZXJzIjp7InByb3BlcnRpZXMiOnsiYXJndW1lbnRzIjp7ImRlc2NyaXB0aW9uIjoiVGhlIGFyZ3VtZW50cyBmb3IgdGhlIHRvb2wuIiwidHlwZSI6Im9iamVjdCJ9LCJ0b29sIjp7ImRlc2NyaXB0aW9uIjoiVGhlIHRvb2wgaWQgdG8gY2FsbC4iLCJ0eXBlIjoic3RyaW5nIn19LCJyZXF1aXJlZCI6WyJ0b29sIl0sInR5cGUiOiJvYmplY3QifX0sInR5cGUiOiJmdW5jdGlvbiJ9XSwid29ya3NwYWNlX25hbWVzcGFjZSI6IndzLTM1MmZkNzM0Nzk5ODA1NzdmOGJkZGI3NGM2MjQ5YTQyIn0=",
+      "canonical_bytes_sha256": "7006a81f866d3289223d9fabd685eef4ed8d171d4c398e0caa34d982596799fa",
+      "request_digest": "12534aef70a4fa6098c0576ad9467aace979bcfda6add1721f3e1beb016e8017",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "12534aef70a4fa6098c0576ad9467aace979bcfda6add1721f3e1beb016e8017"
+      },
+      "vector_seal": "288d7bb9c3d34a57a8f3eb8ebc807dfcf26f1af9edd2527efb563336ba7bfae7"
+    },
+    {
+      "id": "V11",
+      "label": "different provider",
+      "why": "D7: provider identity is key-relevant, exact string.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "aliyun-qwen",
+        "model_id": "qwen3.8-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"qwen3.8-flash\",\"provider_id\":\"aliyun-qwen\",\"stream\":false,\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJxd2VuMy44LWZsYXNoIiwicHJvdmlkZXJfaWQiOiJhbGl5dW4tcXdlbiIsInN0cmVhbSI6ZmFsc2UsIndvcmtzcGFjZV9uYW1lc3BhY2UiOiJ3cy0zNTJmZDczNDc5OTgwNTc3ZjhiZGRiNzRjNjI0OWE0MiJ9",
+      "canonical_bytes_sha256": "e52ae0faf62b827608c464673c98d98efab46f9955bbbd26f8f59246a398d574",
+      "request_digest": "78a260b9423dbc631a510af5a0298d484ba856ca18b0e69cc085c1a909e27007",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "aliyun-qwen",
+        "model_id": "qwen3.8-flash",
+        "request_digest": "78a260b9423dbc631a510af5a0298d484ba856ca18b0e69cc085c1a909e27007"
+      },
+      "vector_seal": "4355c0f4c554fc136e7ed3e1b3e5943d863e2531731ffd328b4816b6c6e2bfd4"
+    },
+    {
+      "id": "V12",
+      "label": "different model",
+      "why": "D7: model identity is key-relevant, no aliasing.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "agnes-3.0-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"agnes-3.0-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"workspace_namespace\":\"ws-352fd73479980577f8bddb74c6249a42\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJhZ25lcy0zLjAtZmxhc2giLCJwcm92aWRlcl9pZCI6InNlbnNlbm92YSIsInN0cmVhbSI6ZmFsc2UsIndvcmtzcGFjZV9uYW1lc3BhY2UiOiJ3cy0zNTJmZDczNDc5OTgwNTc3ZjhiZGRiNzRjNjI0OWE0MiJ9",
+      "canonical_bytes_sha256": "afa60a96c079fc5ead1ef723009230826a00a2c383ecde3a66d7330fb3f4ebfe",
+      "request_digest": "8230cca03e3741b67b260b7fcff57ec907060faaba5e3c2f21d6c1fa3f59dcf5",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-352fd73479980577f8bddb74c6249a42",
+        "provider_id": "sensenova",
+        "model_id": "agnes-3.0-flash",
+        "request_digest": "8230cca03e3741b67b260b7fcff57ec907060faaba5e3c2f21d6c1fa3f59dcf5"
+      },
+      "vector_seal": "fbfc55a025124fb0ddd86ec757c97e2074d3dbae4fbe8f70c87cd88a7563a0c8"
+    },
+    {
+      "id": "V13",
+      "label": "different workspace namespace",
+      "why": "D4: namespace is key material; cross-workspace cache is OFF.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-e013836f48ee60f61cf78c816136f26b",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"workspace_namespace\":\"ws-e013836f48ee60f61cf78c816136f26b\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjpmYWxzZSwid29ya3NwYWNlX25hbWVzcGFjZSI6IndzLWUwMTM4MzZmNDhlZTYwZjYxY2Y3OGM4MTYxMzZmMjZiIn0=",
+      "canonical_bytes_sha256": "8ce87e0dd3e1181166654fd8a709ab4de745125e080f156678c31dbeb50eb3b2",
+      "request_digest": "40cb0f5e67bdb4639b4391f4ce0cec0fb313cd207b213263593ec40fed71868f",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-e013836f48ee60f61cf78c816136f26b",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "40cb0f5e67bdb4639b4391f4ce0cec0fb313cd207b213263593ec40fed71868f"
+      },
+      "vector_seal": "47ed008e325ddc7735c5cd68fed8caeccae56233295748f8f22edff8a7d121b1"
+    },
+    {
+      "id": "V14",
+      "label": "NFC workspace root (café), namespace DERIVED",
+      "why": "R2: namespace identity is the lexical path, with no Unicode normalization.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-6e0228e799061335f99221d63c98854f",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"workspace_namespace\":\"ws-6e0228e799061335f99221d63c98854f\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjpmYWxzZSwid29ya3NwYWNlX25hbWVzcGFjZSI6IndzLTZlMDIyOGU3OTkwNjEzMzVmOTkyMjFkNjNjOTg4NTRmIn0=",
+      "canonical_bytes_sha256": "67c08a7a04f3870f775871ce26ed865902fdae0b916cc6e02453043be7ff39a1",
+      "request_digest": "f163a6eac7d87ed16dc3839317131334d8d3133e7b6f61ab558b8a5c68a2611c",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-6e0228e799061335f99221d63c98854f",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "f163a6eac7d87ed16dc3839317131334d8d3133e7b6f61ab558b8a5c68a2611c"
+      },
+      "vector_seal": "8264c43e31b2fb9f1babf17c96769c965086ed4e0093eebe5332bf7798a919f5"
+    },
+    {
+      "id": "V15",
+      "label": "NFD workspace root (café), namespace DERIVED",
+      "why": "R2: distinct code points stay distinct bytes, so this differs from V14. Under the REJECTED R1 algorithm both produced one namespace.",
+      "canonical_request": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-d29f672697a0f92be2e34bfb5d0c724f",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else."
+          },
+          {
+            "role": "user",
+            "content": "Summarise the current frontier for the operator."
+          }
+        ],
+        "stream": false
+      },
+      "canonical_bytes_utf8": "{\"cache_contract_epoch\":1,\"messages\":[{\"content\":\"You supply the content for exactly one step this turn. Reply with exactly one JSON object and nothing else.\",\"role\":\"system\"},{\"content\":\"Summarise the current frontier for the operator.\",\"role\":\"user\"}],\"model_id\":\"deepseek-flash\",\"provider_id\":\"sensenova\",\"stream\":false,\"workspace_namespace\":\"ws-d29f672697a0f92be2e34bfb5d0c724f\"}",
+      "canonical_bytes_base64": "eyJjYWNoZV9jb250cmFjdF9lcG9jaCI6MSwibWVzc2FnZXMiOlt7ImNvbnRlbnQiOiJZb3Ugc3VwcGx5IHRoZSBjb250ZW50IGZvciBleGFjdGx5IG9uZSBzdGVwIHRoaXMgdHVybi4gUmVwbHkgd2l0aCBleGFjdGx5IG9uZSBKU09OIG9iamVjdCBhbmQgbm90aGluZyBlbHNlLiIsInJvbGUiOiJzeXN0ZW0ifSx7ImNvbnRlbnQiOiJTdW1tYXJpc2UgdGhlIGN1cnJlbnQgZnJvbnRpZXIgZm9yIHRoZSBvcGVyYXRvci4iLCJyb2xlIjoidXNlciJ9XSwibW9kZWxfaWQiOiJkZWVwc2Vlay1mbGFzaCIsInByb3ZpZGVyX2lkIjoic2Vuc2Vub3ZhIiwic3RyZWFtIjpmYWxzZSwid29ya3NwYWNlX25hbWVzcGFjZSI6IndzLWQyOWY2NzI2OTdhMGY5MmJlMmUzNGJmYjVkMGM3MjRmIn0=",
+      "canonical_bytes_sha256": "93f9d5800383a160effa2e1aac383ebf0e4ebe25e876ac5332976c76a6b86f05",
+      "request_digest": "0dcb543927106af3b5bedd2385293e2bc0f48b95feddffe41de23c587ab5545a",
+      "key_material": {
+        "cache_contract_epoch": 1,
+        "workspace_namespace": "ws-d29f672697a0f92be2e34bfb5d0c724f",
+        "provider_id": "sensenova",
+        "model_id": "deepseek-flash",
+        "request_digest": "0dcb543927106af3b5bedd2385293e2bc0f48b95feddffe41de23c587ab5545a"
+      },
+      "vector_seal": "c9b3f9fa700b6d40d5aaa8c5829a9b302cf6e6b5b0b415b2eab607ffdf8a6c3c"
+    }
+  ]
+}

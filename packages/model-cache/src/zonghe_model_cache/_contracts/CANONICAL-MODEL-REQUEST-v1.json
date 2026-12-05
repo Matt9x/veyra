@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zonghe:model-cache:canonical-model-request/1",
+  "title": "CanonicalModelRequest v1 (zonghe-model-request/1) — R1-repaired",
+  "description": "Frozen MC0 contract (R1). Provider-independent logical request preserving every semantically relevant ordering and distinction of the Runtime model-visible request at census HEAD 9b69e8d312e1dc48a971b031f011ceabfe5edc21. Strict: unknown fields REFUSE (INCOMPATIBLE_EPOCH). R1 repairs: stream property defined (R1-A); message cardinality/order enforced (R1-C); tool parameters recursively integer-only (R1-G); workspace namespace 128-bit (R1-E).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cache_contract_epoch",
+    "workspace_namespace",
+    "provider_id",
+    "model_id",
+    "messages",
+    "stream"
+  ],
+  "properties": {
+    "cache_contract_epoch": {
+      "type": "integer",
+      "minimum": 1,
+      "const": 1,
+      "description": "Identity of the governing contract epoch (zonghe-model-cache/epoch-1). Changes only per MC0-CONTRACT-EPOCH-v1.md."
+    },
+    "workspace_namespace": {
+      "type": "string",
+      "pattern": "^ws-[0-9a-f]{32}$",
+      "description": "R1-E/R2: 'ws-' + first 32 lowercase hex chars (= 16 bytes = 128 bits) of SHA256 over the LEXICAL absolute workspace path (R2: . / .. collapsed lexically, NO symlink/junction target resolution, NO Unicode normalization of any kind, drive-letter case the only folded case). LEXICAL PATH IDENTITY - not object identity, not resolved-target identity (see WORKSPACE-NAMESPACE-v1.md). Never a raw path; never model-provided."
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact Runtime provider id. Key-relevant (D7)."
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact Runtime model string. Key-relevant (D7); no aliasing."
+    },
+    "messages": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["role", "content"],
+          "properties": {
+            "role": { "type": "string", "const": "system" },
+            "content": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["role", "content"],
+          "properties": {
+            "role": { "type": "string", "const": "user" },
+            "content": { "type": "string" }
+          }
+        }
+      ],
+      "items": false,
+      "description": "R1-C: the epoch-1 Runtime shape frozen mechanically - exactly two messages: index 0 role=system, index 1 role=user. Order preserved, never sorted (H); content is the exact model-visible byte string, no Unicode/content normalization. Any future conversation/message-shape expansion = CACHE_EPOCH_BUMP_REQUIRED."
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional. Present iff the model-visible request carries tools. Runtime-provided ORDER preserved (I); per-object map keys sort at canonical serialization only. Dormant in the shipped Runtime (capabilities UNMEASURED) - presence still participates in identity (AK). R1-G: parameter values are recursively restricted to the JSON domain the current measured Runtime tool schema supports; non-integer numbers are rejected.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "function"],
+        "properties": {
+          "type": { "type": "string", "const": "function" },
+          "function": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "description", "parameters"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "description": { "type": "string" },
+              "parameters": { "$ref": "#/$defs/toolValue" }
+            }
+          }
+        }
+      }
+    },
+    "tool_choice": {
+      "type": "string",
+      "description": "Optional; REQUIRED-together with tools (Runtime invariant tools<=>tool_choice). Independently key-relevant."
+    },
+    "stream": {
+      "type": "boolean",
+      "description": "R1-A repaired: REQUIRED and now actually defined. V1 KEY_RELEVANT (D6) - conservative exact request shape, not a claim that stream changes model semantics."
+    }
+  },
+  "allOf": [
+    { "if": { "required": ["tools"] }, "then": { "required": ["tool_choice"] } },
+    { "if": { "required": ["tool_choice"] }, "then": { "required": ["tools"] } }
+  ],
+  "$defs": {
+    "toolValue": {
+      "description": "R1-G: recursive value domain for tool parameter schemas. Permitted: string, boolean, null, array, object, and INTEGER numbers only. Non-integer numeric values (floats, exponent-form non-integers) are rejected - the current measured Runtime tool declarations contain no numeric values at all, and defining float canonicalization is therefore not needed in v1. Map-key ordering is a serialization concern (zonghe-canonical-json/1), not a schema concern.",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "boolean" },
+        { "type": "null" },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "array",
+          "items": { "$ref": "#/$defs/toolValue" }
+        },
+        {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/toolValue" }
+        }
+      ]
+    }
+  },
+  "x-zonghe-absent-by-contract": {
+    "description": "Fields deliberately ABSENT in v1; their appearance in a Runtime request is a CACHE_EPOCH_BUMP_REQUIRED event (AI). None may be injected as a guessed default (AB).",
+    "fields": [
+      "temperature", "top_p", "seed", "stop", "max_tokens", "max_completion_tokens",
+      "response_format", "reasoning_effort", "reasoning", "parallel_tool_calls",
+      "user", "metadata", "logprobs", "n", "frequency_penalty", "presence_penalty",
+      "stream_options", "attachments", "images", "file_ids",
+      "request_id", "timestamps", "credentials", "session_id"
+    ]
+  },
+  "x-zonghe-guidance-authority": {
+    "description": "MODEL_GUIDANCE has exactly ONE identity authority: the final system-message content bytes (deterministically appended by _guided_system_prompt). No separate guidance field exists; adding one is a CACHE_EPOCH_BUMP_REQUIRED event."
+  }
+}

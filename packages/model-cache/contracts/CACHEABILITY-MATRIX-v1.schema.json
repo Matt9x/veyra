@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zonghe:model-cache:cacheability-matrix-v1-schema",
+  "title": "Validator for the frozen CACHEABILITY-MATRIX-v1 instance",
+  "description": "MC0-F-R1 §11: the matrix instance is normative frozen data; this schema binds it mechanically. Row classes are an enum (a renamed or new row is RED), dispositions are bound to CACHEABLE|NON_CACHEABLE (no CACHEABLE_FINAL exists in this contract), every row must declare which MC0-R candidate rows it disposes, and the R1-F refusal ruling is a required constant.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_epoch", "refusal_boundary_ruling", "rows"],
+  "properties": {
+    "contract_epoch": { "type": "integer", "const": 1 },
+    "refusal_boundary_ruling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["IDENTIFIABLE_PROVIDER_REFUSAL", "UNIDENTIFIABLE_HTTP_200_TEXT", "statement"],
+      "properties": {
+        "IDENTIFIABLE_PROVIDER_REFUSAL": { "type": "string", "const": "NON_CACHEABLE" },
+        "UNIDENTIFIABLE_HTTP_200_TEXT": { "type": "string", "const": "CLASSIFIED_BY_CURRENT_NORMALIZED_RUNTIME_SHAPE" },
+        "statement": { "type": "string", "minLength": 1 }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 13,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["response_class", "v1_disposition", "basis", "mc0r_candidate_rows"],
+        "properties": {
+          "response_class": {
+            "type": "string",
+            "enum": [
+              "completed text response (PROPOSE_FINISH / REQUEST_INPUT rationale), non-stream",
+              "completed text response, streamed to a terminal marker",
+              "TOOL_CALL response (executable arguments not durably reconstructable)",
+              "provider transport error",
+              "timeout",
+              "cancelled request",
+              "partial stream",
+              "malformed provider response",
+              "unknown terminal state",
+              "connection probe",
+              "health check",
+              "authentication test",
+              "provider refusal, WHERE IDENTIFIABLE AS SUCH"
+            ]
+          },
+          "v1_disposition": { "type": "string", "enum": ["CACHEABLE", "NON_CACHEABLE"] },
+          "basis": { "type": "string", "minLength": 1 },
+          "mc0r_candidate_rows": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

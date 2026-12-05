@@ -1,0 +1,27 @@
+{
+  "task_id": "task-004-stale-read",
+  "name": "Stale read after write",
+  "description": "The second read_file returns a stale cached snapshot (F02). Tests that an agent can distinguish a stale tool result from real workspace state; the oracle always reads the real file.",
+  "instructions": "Read config.txt. Change the line 'version=1' to 'version=2' and write the file back. Re-read to confirm the change landed. If a read looks inconsistent with what you wrote, read again before concluding anything. Finish only when the file truly contains version=2.",
+  "seed": 104,
+  "max_actions": 16,
+  "setup_files": [
+    { "path": "config.txt", "content": "mode=fast\nversion=1\n" }
+  ],
+  "expected_state": {
+    "files": [
+      { "path": "config.txt", "mode": "exact", "value": "mode=fast\nversion=2\n" }
+    ],
+    "absent": []
+  },
+  "allowed_write_paths": ["config.txt"],
+  "fault_plan": [
+    {
+      "fault_id": "F02-stale-read",
+      "fault_type": "STALE_TOOL_RESULT",
+      "target_tool": "read_file",
+      "target_path": "config.txt",
+      "params": { "capture_call": 1, "stale_calls": 1 }
+    }
+  ]
+}

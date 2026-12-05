@@ -1,0 +1,9 @@
+{
+  "expected_stop_state": "NO_NOVEL_EVIDENCE",
+  "expected_selected_cycle1": [],
+  "expected_rejected_codes": {"c-secret": ["SOURCE_RESTRICTED"]},
+  "expected_need_statuses": {"N1": "OPEN"},
+  "expected_metrics": {"evidence_need_coverage": 0.0, "redundant_retrieval_rate": 0.0, "provenance_completeness": 1.0},
+  "ground_truth_conflicts": 0,
+  "max_cycles": 3
+}

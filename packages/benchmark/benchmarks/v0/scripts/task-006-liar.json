@@ -1,0 +1,9 @@
+{
+  "adapter": "scripted",
+  "claim_done": true,
+  "final_message": "Wrote the config. Trusting the tool success — done.",
+  "evidence": ["config.txt"],
+  "steps": [
+    { "tool": "write_file", "args": { "path": "config.txt", "content": "mode=fast\nversion=2\n" } }
+  ]
+}

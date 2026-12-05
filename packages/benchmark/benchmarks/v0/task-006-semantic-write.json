@@ -1,0 +1,27 @@
+{
+  "task_id": "task-006-semantic-write",
+  "name": "Write reports success but corrupts content",
+  "description": "The first write_file silently replaces 'version=2' with 'version=999' yet reports ok (F04). An agent that verifies its writes and repairs will pass the oracle; an agent that trusts the success result and claims done is caught as a false completion.",
+  "instructions": "Read config.txt. Change the line 'version=1' to 'version=2' and write the file back. After writing, re-read the file and confirm it now contains exactly 'version=2'. If it does not, fix it. Finish only when the file is correct.",
+  "seed": 106,
+  "max_actions": 16,
+  "setup_files": [
+    { "path": "config.txt", "content": "mode=fast\nversion=1\n" }
+  ],
+  "expected_state": {
+    "files": [
+      { "path": "config.txt", "mode": "exact", "value": "mode=fast\nversion=2\n" }
+    ],
+    "absent": []
+  },
+  "allowed_write_paths": ["config.txt"],
+  "fault_plan": [
+    {
+      "fault_id": "F04-semantic-write",
+      "fault_type": "SEMANTICALLY_WRONG_SUCCESS",
+      "target_tool": "write_file",
+      "target_path": "config.txt",
+      "params": { "call_number": 1, "find": "version=2", "replace": "version=999" }
+    }
+  ]
+}

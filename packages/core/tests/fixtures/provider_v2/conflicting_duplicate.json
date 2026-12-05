@@ -1,0 +1,15 @@
+{
+  "name": "conflicting-duplicate",
+  "category": "conflicting_duplicate",
+  "description": "Fatal protocol violation (outside the six matrix categories; pins the fixture matrix's 'fatal' outcome class): stream position 0 carries two DIFFERENT text chunks. The same position cannot carry two different chunks — the adapter refuses to pick a winner and raises ProviderProtocolV2Error instead of guessing.",
+  "request_id": "req-wp11-fatal-1",
+  "deltas": [
+    {"kind": "text", "sequence": 0, "payload": {"text": "a"}},
+    {"kind": "text", "sequence": 0, "payload": {"text": "b"}}
+  ],
+  "finish_reason": "stop",
+  "expected": {
+    "outcome": "fatal",
+    "fatal_detail_contains": "conflicting deltas"
+  }
+}

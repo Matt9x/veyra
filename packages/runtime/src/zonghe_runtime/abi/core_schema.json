@@ -1,0 +1,212 @@
+{
+  "artifact_schema": "zonghe.core_schema_pin/v1",
+  "export": {
+    "envelope": [
+      {
+        "name": "authority_epoch",
+        "required": true,
+        "type": "<class 'int'>"
+      },
+      {
+        "name": "direction",
+        "required": true,
+        "type": "<class 'str'>"
+      },
+      {
+        "name": "operation",
+        "required": true,
+        "type": "<class 'str'>"
+      },
+      {
+        "name": "payload",
+        "required": true,
+        "type": "dict[str, Any]"
+      },
+      {
+        "name": "protocol",
+        "required": true,
+        "type": "<class 'str'>"
+      },
+      {
+        "name": "request_id",
+        "required": true,
+        "type": "<class 'str'>"
+      },
+      {
+        "name": "schema_digest",
+        "required": true,
+        "type": "<class 'str'>"
+      }
+    ],
+    "forbidden_authority_fields": [
+      "mark_done",
+      "set_verified",
+      "set_verification_status",
+      "admit_evidence",
+      "grant_permission",
+      "verdict",
+      "accepted",
+      "is_done"
+    ],
+    "max_frame_bytes": 1048576,
+    "operations": {
+      "authorize_action": {
+        "payload": [
+          {
+            "name": "action",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "args_digest",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "binding_digest",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "effect_class",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "invocation_id",
+            "required": true,
+            "type": "<class 'str'>"
+          }
+        ]
+      },
+      "lease": {
+        "payload": [
+          {
+            "name": "holder",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "op",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "ttl_seconds",
+            "required": false,
+            "type": "float | None"
+          }
+        ]
+      },
+      "open_run": {
+        "payload": [
+          {
+            "name": "idempotency_key",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "spec_ref",
+            "required": true,
+            "type": "<class 'str'>"
+          }
+        ]
+      },
+      "propose_finish": {
+        "payload": [
+          {
+            "name": "criterion_evidence_refs",
+            "required": true,
+            "type": "dict[str, list[str]]"
+          }
+        ]
+      },
+      "settle_effect": {
+        "payload": [
+          {
+            "name": "affected_paths",
+            "required": false,
+            "type": "list[str]"
+          },
+          {
+            "name": "args_digest",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "binding_digest",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "effect_class",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "error_class",
+            "required": false,
+            "type": "str | None"
+          },
+          {
+            "name": "invocation_id",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "outcome",
+            "required": true,
+            "type": "<class 'str'>"
+          },
+          {
+            "name": "tool",
+            "required": true,
+            "type": "<class 'str'>"
+          }
+        ]
+      },
+      "view": {
+        "payload": [
+          {
+            "name": "what",
+            "required": true,
+            "type": "<class 'str'>"
+          }
+        ]
+      }
+    },
+    "protocol": "ZR-ABI/0.4",
+    "refusal_reasons": [
+      "UNKNOWN_HYPERCALL",
+      "VERSION_MISMATCH",
+      "SCHEMA_MISMATCH",
+      "CORE_BUILD_MISMATCH",
+      "AUTHORITY_STALE",
+      "AUTHORITY_CLASS_VIOLATION",
+      "NON_PORTABLE_BODY",
+      "UNTYPED_BODY",
+      "MALFORMED_FRAME",
+      "FORBIDDEN_AUTHORITY_FIELD",
+      "UNKNOWN_INVOCATION",
+      "SETTLEMENT_CONFLICT",
+      "SETTLEMENT_UNAUTHORIZED",
+      "UNKNOWN"
+    ],
+    "schema_digest": "f18a2cbff3a71b3b",
+    "schema_version": 1,
+    "view_names": [
+      "AUTHORITY",
+      "OBLIGATIONS",
+      "COUNTERS",
+      "TASK_AUTHORITY"
+    ]
+  },
+  "generated_by": "scripts/vendor_core_schema.py",
+  "generation": {
+    "core_export_sha256": "e542d117e0c8e0695e2d418ce5647a5af4dd994afb027b92c15e8d7390633dab",
+    "core_head": "f6a3746f67b29e2ee543cabf992c4d4dc1fd7c7f",
+    "core_repository": "project-0010-Veritas",
+    "how_to_regenerate": "python scripts/vendor_core_schema.py",
+    "schema_digest": "f18a2cbff3a71b3b"
+  }
+}

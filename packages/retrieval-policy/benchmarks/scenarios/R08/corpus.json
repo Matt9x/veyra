@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c-config", "source_id": "settings", "content": "server.port=9000 is the listening port for the server", "source_type": "configuration", "source_ref": "config/settings.ini", "scope": {"path_prefixes": ["config/settings.ini"]}, "created_at": 1, "updated_at": 290},
+  {"candidate_id": "c-test", "source_id": "retrylog", "content": "test log: timeout after retry limit exceeded (timeout, retry)", "source_type": "test_output", "source_ref": "tests/test_retry.log", "scope": {"path_prefixes": ["tests/test_retry.log"]}, "created_at": 1, "updated_at": 290}
+]}

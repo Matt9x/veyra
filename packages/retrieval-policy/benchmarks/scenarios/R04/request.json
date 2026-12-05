@@ -1,0 +1,12 @@
+{
+  "request_id": "R04",
+  "query": "server port and retry behaviour",
+  "current_goal": "collect configuration and observed behaviour",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["config/", "tests/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "CONFIGURATION", "description": "the configured server port", "query_terms": ["server", "port"], "priority": "P1"},
+    {"need_id": "N2", "kind": "BEHAVIOUR", "description": "observed timeout and retry behaviour", "query_terms": ["timeout", "retry"], "priority": "P1", "required_source_types": ["test_output"]}
+  ]
+}

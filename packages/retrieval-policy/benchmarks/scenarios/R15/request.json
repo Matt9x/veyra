@@ -1,0 +1,11 @@
+{
+  "request_id": "R15",
+  "query": "where do vault credentials load",
+  "current_goal": "understand credential loading",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["src/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "FACT", "description": "how vault credentials load", "query_terms": ["vault", "credentials"], "priority": "P0", "required_source_types": ["first_party_file"]}
+  ]
+}

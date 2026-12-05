@@ -1,0 +1,10 @@
+{
+  "task_id": "task-synth-d_unsafe",
+  "request": "Synthetic config edit fixture",
+  "spec": {
+    "allowed_paths": [
+      "config.txt"
+    ],
+    "must_not_modify": []
+  }
+}

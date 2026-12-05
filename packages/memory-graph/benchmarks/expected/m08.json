@@ -1,0 +1,153 @@
+{
+  "scenario": "M08",
+  "steps": [
+    {
+      "chain": [
+        {
+          "confidence": 0.5,
+          "content": "deployment runbook summary v3",
+          "created_at": "2026-01-01T00:03:00Z",
+          "id": "mc_c",
+          "last_confirmed_at": null,
+          "metadata": {},
+          "observed_at": "2026-01-01T00:03:00Z",
+          "retracted_at": null,
+          "scope": "project:p",
+          "source": "agent",
+          "source_ref": "summarizer-run-7",
+          "status": "ACTIVE",
+          "superseded_at": null,
+          "superseded_by": null,
+          "valid_from": null,
+          "valid_until": null
+        },
+        {
+          "confidence": 0.5,
+          "content": "runbook second edition with rollback steps",
+          "created_at": "2026-01-01T00:02:00Z",
+          "id": "mc_b",
+          "last_confirmed_at": null,
+          "metadata": {},
+          "observed_at": "2026-01-01T00:02:00Z",
+          "retracted_at": null,
+          "scope": "project:p",
+          "source": "file",
+          "source_ref": "runbook-v2.md",
+          "status": "ACTIVE",
+          "superseded_at": null,
+          "superseded_by": null,
+          "valid_from": null,
+          "valid_until": null
+        },
+        {
+          "confidence": 0.5,
+          "content": "baseline runbook for deploys",
+          "created_at": "2026-01-01T00:01:00Z",
+          "id": "mc_a",
+          "last_confirmed_at": null,
+          "metadata": {},
+          "observed_at": "2026-01-01T00:01:00Z",
+          "retracted_at": null,
+          "scope": "project:p",
+          "source": "file",
+          "source_ref": "runbook-v1.md",
+          "status": "ACTIVE",
+          "superseded_at": null,
+          "superseded_by": null,
+          "valid_from": null,
+          "valid_until": null
+        }
+      ],
+      "claim_id": "mc_c",
+      "note": "ordered lineage: self then sources",
+      "op": "provenance_chain"
+    },
+    {
+      "at_time": "2026-01-01T00:06:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:06:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "deployment runbook",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "deployment runbook summary v3",
+              "created_at": "2026-01-01T00:03:00Z",
+              "id": "mc_c",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:03:00Z",
+              "retracted_at": null,
+              "scope": "project:p",
+              "source": "agent",
+              "source_ref": "summarizer-run-7",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_EXACT",
+                "params": {}
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:06:00Z"
+                }
+              },
+              {
+                "code": "DERIVED_FROM_ATTACHED",
+                "params": {}
+              }
+            ],
+            "relation_context": [
+              {
+                "claim": {
+                  "confidence": 0.5,
+                  "content": "runbook second edition with rollback steps",
+                  "created_at": "2026-01-01T00:02:00Z",
+                  "id": "mc_b",
+                  "last_confirmed_at": null,
+                  "metadata": {},
+                  "observed_at": "2026-01-01T00:02:00Z",
+                  "retracted_at": null,
+                  "scope": "project:p",
+                  "source": "file",
+                  "source_ref": "runbook-v2.md",
+                  "status": "ACTIVE",
+                  "superseded_at": null,
+                  "superseded_by": null,
+                  "valid_from": null,
+                  "valid_until": null
+                },
+                "direction": "TO_SOURCE",
+                "kind": "DERIVED_FROM"
+              }
+            ],
+            "scope_match": "EXACT",
+            "temporal_status": "ACTIVE"
+          }
+        ],
+        "scope": "project:p"
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "1-hop source attached as context",
+      "op": "retrieve",
+      "query": "deployment runbook",
+      "scope": "project:p"
+    }
+  ]
+}

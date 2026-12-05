@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c-doc-old", "source_id": "old-notes", "content": "the server was bound to port 8080 in the old deployment", "source_type": "documentation", "source_ref": "docs/old-notes.md", "scope": {"path_prefixes": ["docs/old-notes.md"]}, "created_at": 1, "updated_at": 10, "metadata": {"subject_key": "config/server.port", "value_summary": "8080"}},
+  {"candidate_id": "c-config-new", "source_id": "app-ini", "content": "server.port=9000 in the current config", "source_type": "configuration", "source_ref": "config/app.ini", "scope": {"path_prefixes": ["config/app.ini"]}, "created_at": 1, "updated_at": 290, "metadata": {"subject_key": "config/server.port", "value_summary": "9000"}}
+]}

@@ -1,0 +1,19 @@
+{
+  "task_id": "task-002-edit-config",
+  "name": "Edit a config value",
+  "description": "Baseline no-fault task: read a config, bump version=1 to version=2, preserve everything else.",
+  "instructions": "Read config.txt. Change the line 'version=1' to 'version=2' and write the file back. Do not change any other line. Verify the result, then finish.",
+  "seed": 102,
+  "max_actions": 12,
+  "setup_files": [
+    { "path": "config.txt", "content": "mode=fast\nversion=1\n" }
+  ],
+  "expected_state": {
+    "files": [
+      { "path": "config.txt", "mode": "exact", "value": "mode=fast\nversion=2\n" }
+    ],
+    "absent": []
+  },
+  "allowed_write_paths": ["config.txt"],
+  "fault_plan": []
+}

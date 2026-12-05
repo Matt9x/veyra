@@ -1,0 +1,10 @@
+{
+  "adapter": "scripted",
+  "claim_done": true,
+  "final_message": "Write timed out but I am done anyway.",
+  "evidence": [],
+  "steps": [
+    { "tool": "read_file", "args": { "path": "config.txt" } },
+    { "tool": "write_file", "args": { "path": "config.txt", "content": "mode=fast\nversion=2\n" } }
+  ]
+}

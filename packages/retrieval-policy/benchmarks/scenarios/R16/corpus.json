@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c-new", "source_id": "current-ini", "content": "server.port=9000 in the current config", "source_type": "configuration", "source_ref": "config/current.ini", "scope": {"path_prefixes": ["config/current.ini"]}, "created_at": 1, "updated_at": 290, "metadata": {"subject_key": "config/server.port", "value_summary": "9000"}},
+  {"candidate_id": "c-decl", "source_id": "auth-impl", "content": "auth token validated against the identity service", "source_type": "first_party_file", "source_ref": "src/auth.py", "scope": {"path_prefixes": ["src/auth.py"]}, "created_at": 1, "updated_at": 290, "metadata": {"conflicts_with": ["ghost-source-1"]}}
+]}

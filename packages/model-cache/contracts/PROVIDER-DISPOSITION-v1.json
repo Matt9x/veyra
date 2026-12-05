@@ -1,0 +1,49 @@
+{
+  "contract_epoch": 1,
+  "providers": [
+    {
+      "provider_id": "sensenova",
+      "adapter_family": "openai-compatible/chat-completions/1",
+      "model_id_source": "ProviderSpec.model (static catalogue data; exact string; no aliasing)",
+      "tool_capability_state": "UNMEASURED_DORMANT",
+      "stream_support": "IMPLEMENTED_OFF_BY_DEFAULT",
+      "usage_mapping_state": "FIVE_CANONICAL_FIELDS_VIA_SINGLE_NORMALIZER",
+      "cache_telemetry_mapping_state": "CACHE_READ_PRESERVED__CACHE_WRITE_AND_UNCACHED_INPUT_DROPPED",
+      "implicit_defaults": "PROVIDER_IMPLICIT_UNKNOWN",
+      "v1_local_caching_allowed": true
+    },
+    {
+      "provider_id": "aliyun-qwen",
+      "adapter_family": "openai-compatible/chat-completions/1",
+      "model_id_source": "ProviderSpec.model (static catalogue data; exact string; no aliasing)",
+      "tool_capability_state": "UNMEASURED_DORMANT",
+      "stream_support": "IMPLEMENTED_OFF_BY_DEFAULT",
+      "usage_mapping_state": "FIVE_CANONICAL_FIELDS_VIA_SINGLE_NORMALIZER",
+      "cache_telemetry_mapping_state": "CACHE_READ_PRESERVED__CACHE_WRITE_AND_UNCACHED_INPUT_DROPPED",
+      "implicit_defaults": "PROVIDER_IMPLICIT_UNKNOWN",
+      "v1_local_caching_allowed": true
+    },
+    {
+      "provider_id": "agnes",
+      "adapter_family": "openai-compatible/chat-completions/1",
+      "model_id_source": "ProviderSpec.model (static catalogue data; exact string; no aliasing)",
+      "tool_capability_state": "UNMEASURED_DORMANT",
+      "stream_support": "IMPLEMENTED_OFF_BY_DEFAULT",
+      "usage_mapping_state": "FIVE_CANONICAL_FIELDS_VIA_SINGLE_NORMALIZER",
+      "cache_telemetry_mapping_state": "CACHE_READ_PRESERVED__CACHE_WRITE_AND_UNCACHED_INPUT_DROPPED",
+      "implicit_defaults": "PROVIDER_IMPLICIT_UNKNOWN",
+      "v1_local_caching_allowed": true
+    },
+    {
+      "provider_id": "nvidia",
+      "adapter_family": "openai-compatible/chat-completions/1",
+      "model_id_source": "ProviderSpec.model (static catalogue data; exact string; no aliasing)",
+      "tool_capability_state": "UNMEASURED_DORMANT",
+      "stream_support": "IMPLEMENTED_OFF_BY_DEFAULT",
+      "usage_mapping_state": "FIVE_CANONICAL_FIELDS_VIA_SINGLE_NORMALIZER",
+      "cache_telemetry_mapping_state": "CACHE_READ_PRESERVED__CACHE_WRITE_AND_UNCACHED_INPUT_DROPPED",
+      "implicit_defaults": "PROVIDER_IMPLICIT_UNKNOWN",
+      "v1_local_caching_allowed": true
+    }
+  ]
+}

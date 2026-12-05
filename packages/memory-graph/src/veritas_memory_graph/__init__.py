@@ -1,0 +1,81 @@
+"""Veritas Memory Graph — deterministic memory relationship engine.
+
+MEMORY_HAS_NO_TRUTH_AUTHORITY: memory is context, not truth. This package
+never decides which claim is true and never feeds Verifier / DONE /
+permission / TaskSpec / budget authority.
+"""
+
+from veritas_memory_graph.contracts import (
+    MEMORY_HAS_NO_TRUTH_AUTHORITY,
+    Claim,
+    ConflictExplanationCode,
+    ConflictSet,
+    CycleError,
+    EffectiveStatus,
+    Explanation,
+    InvariantCheck,
+    InvariantReport,
+    InvalidTimeError,
+    LineageView,
+    MemoryGraphClosedError,
+    MemoryGraphError,
+    Provenance,
+    ProvenanceRequiredError,
+    Reason,
+    ReasonCode,
+    Relation,
+    RelationConflictError,
+    RelationContext,
+    RelationKind,
+    ResolutionStatus,
+    RetrievalBundle,
+    RetrievalResult,
+    ScopeRelation,
+    ScopeSyntaxError,
+    SecretKeyRejectedError,
+    Source,
+    Status,
+    StorageIntegrityError,
+    SupersessionBranchError,
+    UnknownClaimError,
+)
+from veritas_memory_graph.graph import MemoryGraph
+
+__version__ = "0.1.0"
+
+__all__ = [
+    "MEMORY_HAS_NO_TRUTH_AUTHORITY",
+    "__version__",
+    "Claim",
+    "ConflictExplanationCode",
+    "ConflictSet",
+    "CycleError",
+    "EffectiveStatus",
+    "Explanation",
+    "InvariantCheck",
+    "InvariantReport",
+    "InvalidTimeError",
+    "LineageView",
+    "MemoryGraph",
+    "MemoryGraphClosedError",
+    "MemoryGraphError",
+    "Provenance",
+    "ProvenanceRequiredError",
+    "Reason",
+    "ReasonCode",
+    "Relation",
+    "RelationConflictError",
+    "RelationContext",
+    "RelationKind",
+    "ResolutionStatus",
+    "RetrievalBundle",
+    "RetrievalResult",
+    "ScopeRelation",
+    "ScopeSyntaxError",
+    "SecretKeyRejectedError",
+    "Source",
+    "Status",
+    "StorageIntegrityError",
+    "SupersessionBranchError",
+    "UnknownClaimError",
+]

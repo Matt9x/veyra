@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zonghe:model-cache:canonical-model-response/1",
+  "title": "CanonicalModelResponse v1 (zonghe-model-response/1) — R1-repaired",
+  "description": "R1-B split: this contract represents the NORMALIZED MODEL RESPONSE itself - all TERMINAL normalized shapes the Runtime decode can produce, including TOOL_CALL. It is NOT the durable-entry contract: what may be STORED is governed by DURABLE-CACHE-ENTRY-v1.json plus CACHEABILITY-MATRIX-v1 (TOOL_CALL is NON_CACHEABLE in V1 and cannot appear in a durable entry). Discriminated by 'kind' - cross-kind garbage fields are forbidden. Strict: unknown fields REFUSE. No floats in v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cache_contract_epoch", "kind", "rationale"],
+  "properties": {
+    "cache_contract_epoch": { "type": "integer", "minimum": 1, "const": 1 },
+    "kind": {
+      "type": "string",
+      "enum": ["PROPOSE_FINISH", "REQUEST_INPUT", "TOOL_CALL"],
+      "description": "The Runtime ProposalKind vocabulary (adapter.py:37-47)."
+    },
+    "rationale": {
+      "type": "string",
+      "description": "The exact model text: finish rationale, operator question (REQUEST_INPUT), or native-call fallback rationale. Byte-exact; no normalization."
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "description": "TOOL_CALL only: the proposed tool id."
+    },
+    "resource": {
+      "type": "string",
+      "description": "TOOL_CALL only: which resource the call means; '' names none."
+    },
+    "args_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "description": "TOOL_CALL only: one-way sha256[:32] of canonical argument JSON (the Runtime digest recipe). Raw executable arguments are NOT representable in this contract (D5/§S)."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "PROPOSE_FINISH" } }, "required": ["kind"] },
+      "then": {
+        "properties": {
+          "action": { "not": {} },
+          "resource": { "not": {} },
+          "args_digest": { "not": {} }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "REQUEST_INPUT" } }, "required": ["kind"] },
+      "then": {
+        "properties": {
+          "action": { "not": {} },
+          "resource": { "not": {} },
+          "args_digest": { "not": {} }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "TOOL_CALL" } }, "required": ["kind"] },
+      "then": { "required": ["action", "resource", "args_digest"] }
+    }
+  ],
+  "x-zonghe-response-digest": {
+    "definition": "SHA256( 'zonghe.model-response/v1' || 0x00 || zonghe-canonical-json/1 bytes of the semantic payload )",
+    "semantic_payload": "the {kind, rationale[, action, resource, args_digest]} object exactly as this schema defines it - the ONLY layer inside the response digest (P). Usage, provider provenance and cache provenance live on DurableCacheEntry and are never digested as semantics."
+  }
+}

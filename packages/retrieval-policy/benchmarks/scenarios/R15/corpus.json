@@ -1,0 +1,3 @@
+{"candidates": [
+  {"candidate_id": "c-secret", "source_id": "vault-impl", "content": "vault credentials are loaded at startup by the vault module", "source_type": "first_party_file", "source_ref": "src/vault.py", "scope": {"path_prefixes": ["src/vault.py"]}, "created_at": 1, "updated_at": 290, "access_classification": "RESTRICTED"}
+]}

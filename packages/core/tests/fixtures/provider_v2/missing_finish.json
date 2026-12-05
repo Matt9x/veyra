@@ -1,0 +1,20 @@
+{
+  "name": "missing-finish",
+  "category": "missing_finish",
+  "description": "缺失 finish: the provider streamed a complete, well-formed tool call but never sent finish_reason. The turn is DEGRADED_INCOMPLETE: proposed_calls stays empty (nothing executable, so no DONE can follow), a MISSING_FINISH warning is recorded, and the deltas survive as the presentation record only. The call name must not leak outside the presentation record.",
+  "request_id": "req-wp11-nofinish-1",
+  "deltas": [
+    {"kind": "text", "sequence": 0, "payload": {"text": "I will read the file."}},
+    {"kind": "tool_call", "sequence": 1, "payload": {"index": 0, "id": "call-mf", "name": "read_file", "arguments_fragment": "{\"path\": \"a.py\"}"}}
+  ],
+  "expected": {
+    "outcome": "degraded",
+    "assembled_message": "I will read the file.",
+    "proposed": [],
+    "refused": [],
+    "warnings": ["MISSING_FINISH"],
+    "delta_count": 2,
+    "finish_reason": null,
+    "names_absent_from_projection": ["read_file"]
+  }
+}

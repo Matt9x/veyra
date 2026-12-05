@@ -1,0 +1,7 @@
+{
+  "run_id": "b2_verified_done_no_claim",
+  "provider_profile": {
+    "provider_id": "deepseek",
+    "model_id": "deepseek-v4-flash"
+  }
+}

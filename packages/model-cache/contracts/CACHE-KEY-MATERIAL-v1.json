@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zonghe:model-cache:cache-key-material/1",
+  "title": "CacheKeyMaterial v1 (zonghe-model-cache-key/1) — R1-repaired",
+  "description": "The complete lookup key for a durable cache entry. Exact HIT requires all five components to match plus integrity/disposition/staleness checks (AG). No fuzzy fallback exists. R1-H: cache_contract_epoch is CONST 1 - a future epoch gets a future contract artifact, so a cross-epoch key is a schema RED (INCOMPATIBLE_EPOCH at lookup). R1-E/R2: workspace_namespace is 128-bit (32 lowercase hex chars), derived by R2 LEXICAL absolute path identity (no target resolution, no Unicode normalization).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cache_contract_epoch",
+    "workspace_namespace",
+    "provider_id",
+    "model_id",
+    "request_digest"
+  ],
+  "properties": {
+    "cache_contract_epoch": {
+      "type": "integer",
+      "const": 1,
+      "description": "R1-H: bound to this contract artifact. A future epoch is a NEW artifact (v2 schema), not a looser bound."
+    },
+    "workspace_namespace": { "type": "string", "pattern": "^ws-[0-9a-f]{32}$" },
+    "provider_id": { "type": "string", "minLength": 1 },
+    "model_id": { "type": "string", "minLength": 1 },
+    "request_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  },
+  "x-zonghe-normative": {
+    "is_normative_frozen_data": true,
+    "statement": "The x-zonghe-key-disposition-table below IS the normative frozen data of this contract (MC0-F-R1 §11 ruling): it binds the key-material disposition of every MC0-R field. The object schema above validates future KEY INSTANCES; the table binds the CONTRACT. The consuming master contract (docs/MC0-MODEL-CACHE-CONTRACT.md §4) declares the same."
+  },
+  "x-zonghe-key-disposition-table": [
+    { "field": "cache_contract_epoch", "disposition": "REQUIRED_IN_KEY", "note": "R1-H: const 1 in this artifact" },
+    { "field": "workspace_namespace", "disposition": "REQUIRED_IN_KEY", "note": "R1-E/R2: ws- + 32 lowercase hex chars (16 bytes = 128 bits); R2 lexical path identity, no target resolution, no Unicode normalization" },
+    { "field": "provider_id", "disposition": "REQUIRED_IN_KEY", "note": "exact string (D7)" },
+    { "field": "model_id", "disposition": "REQUIRED_IN_KEY", "note": "exact string (D7)" },
+    { "field": "messages (ordered, exact bytes)", "disposition": "REQUIRED_IN_KEY", "note": "via request_digest; cardinality/order enforced by CANONICAL-MODEL-REQUEST-v1 (R1-C)" },
+    { "field": "tools (ordered, when present)", "disposition": "REQUIRED_IN_KEY", "note": "via request_digest; dormant tools are not exempt (AK)" },
+    { "field": "tool_choice (when present)", "disposition": "REQUIRED_IN_KEY", "note": "via request_digest" },
+    { "field": "stream", "disposition": "REQUIRED_IN_KEY_V1", "note": "R1-A repaired: now a defined, REQUIRED property; D6 conservative exact request shape" },
+    { "field": "MODEL_GUIDANCE", "disposition": "REQUIRED_EXACTLY_ONCE", "note": "through final system-message bytes; no separate field (G)" },
+    { "field": "connect_timeout_s / request_timeout_s (connect/read timeouts)", "disposition": "EXCLUDED", "note": "MC0R-N2: bodies byte-identical across timeout values" },
+    { "field": "proxy", "disposition": "EXCLUDED", "note": "routing only" },
+    { "field": "credentials / credential source", "disposition": "EXCLUDED", "note": "header-only; secret-free; value never in key" },
+    { "field": "retry count / backoff / Retry-After", "disposition": "EXCLUDED", "note": "MC0R-N5: retry reuses identical body bytes" },
+    { "field": "attempt index / local request id", "disposition": "EXCLUDED", "note": "run-local identity" },
+    { "field": "provider request id", "disposition": "EXCLUDED", "note": "provenance on the entry (origin_provider_request_id), never key material (U)" },
+    { "field": "usage (all accounting fields)", "disposition": "EXCLUDED_FROM_REQUEST_KEY", "note": "accounting layer of the stored entry (V/W); R1-D single representation on DurableCacheEntry" },
+    { "field": "diagnostics (status, last_path, body hashes, failure counts)", "disposition": "EXCLUDED" },
+    { "field": "User-Agent / HTTP headers", "disposition": "EXCLUDED", "note": "transport-only (MC0R transport inventory)" },
+    { "field": "attachments / images / file ids", "disposition": "ABSENT_UNSUPPORTED_V1", "note": "AA; introduction is CACHE_EPOCH_BUMP_REQUIRED" },
+    { "field": "temperature/top_p/seed/stop/max_tokens/response_format/etc.", "disposition": "ABSENT_PROVIDER_IMPLICIT", "note": "not Runtime-controlled; never injected (AB); appearance = epoch bump (AI)" }
+  ],
+  "x-zonghe-digest-domain": {
+    "request_digest": "SHA256( 'zonghe.model-request/v1' || 0x00 || canonical_request_bytes )",
+    "response_digest": "SHA256( 'zonghe.model-response/v1' || 0x00 || canonical semantic payload bytes )",
+    "serialization": "zonghe-canonical-json/1 (UTF-8; object keys codepoint-sorted; no insignificant whitespace; array order preserved; INTEGER numbers only - R1-G: non-integer numerics are schema-rejected, so no float canonicalization is needed; minimal string escaping with non-ASCII as UTF-8 characters; duplicate keys impossible via strict parse)",
+    "rules": [
+      "The digest is identity/lookup correlation only - never authority, permission, or evidence (K).",
+      "The domain strings and the 0x00 separator are part of the frozen identity; changing either is a new contract epoch.",
+      "Provider wire-body bytes, header order, and CPython dict behavior are NOT digest inputs (J/U-4)."
+    ]
+  }
+}

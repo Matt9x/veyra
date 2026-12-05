@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c-known", "source_id": "retry-impl-2", "content": "the retry limit is three attempts per request", "source_type": "first_party_file", "source_ref": "src/retry.py", "scope": {"path_prefixes": ["src/retry.py"]}, "created_at": 1, "updated_at": 280},
+  {"candidate_id": "c-fresh", "source_id": "retry-impl-v2", "content": "retry limit was raised to five attempts in the new release", "source_type": "first_party_file", "source_ref": "src/retry_v2.py", "scope": {"path_prefixes": ["src/retry_v2.py"]}, "created_at": 1, "updated_at": 290}
+]}

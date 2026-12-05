@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c-similar", "source_id": "errlog", "content": "server port retry storm observed in server port settings", "source_type": "configuration", "source_ref": "config/server_err.ini", "scope": {"path_prefixes": ["config/server_err.ini"]}, "created_at": 1, "updated_at": 290},
+  {"candidate_id": "c-useful", "source_id": "settings", "content": "server.port=9000 defines the listening endpoint for the service", "source_type": "configuration", "source_ref": "config/settings.ini", "scope": {"path_prefixes": ["config/settings.ini"]}, "created_at": 1, "updated_at": 290, "metadata": {"subject_key": "config/server.port", "value_summary": "9000"}}
+]}

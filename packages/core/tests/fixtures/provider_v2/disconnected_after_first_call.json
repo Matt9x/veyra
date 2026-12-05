@@ -1,0 +1,20 @@
+{
+  "name": "disconnected-after-first-call",
+  "category": "disconnected_stream",
+  "description": "断流: call 0 streamed completely (intact JSON arguments), call 1 only got its id and name, then the stream died. The sharp negative control: even the FULLY-FORMED call stays presentation-only — without finish_reason there is no proposed_calls, no refusals, and no DONE.",
+  "request_id": "req-wp11-cut-2",
+  "deltas": [
+    {"kind": "tool_call", "sequence": 0, "payload": {"index": 0, "id": "call-ok", "name": "read_file", "arguments_fragment": "{\"path\": \"a.py\"}"}},
+    {"kind": "tool_call", "sequence": 1, "payload": {"index": 1, "id": "call-cut", "name": "search"}}
+  ],
+  "expected": {
+    "outcome": "degraded",
+    "assembled_message": "",
+    "proposed": [],
+    "refused": [],
+    "warnings": ["MISSING_FINISH"],
+    "delta_count": 2,
+    "finish_reason": null,
+    "names_absent_from_projection": ["read_file", "search"]
+  }
+}

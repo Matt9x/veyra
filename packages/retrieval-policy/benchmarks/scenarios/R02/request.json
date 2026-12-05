@@ -1,0 +1,12 @@
+{
+  "request_id": "R02",
+  "query": "which port does the service listen on",
+  "current_goal": "find the service port configuration",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["config/"]},
+  "budget": {"max_items": 1},
+  "needs": [
+    {"need_id": "N1", "kind": "CONFIGURATION", "description": "the configured server port", "query_terms": ["server", "port"], "priority": "P0"},
+    {"need_id": "N2", "kind": "FACT", "description": "the service endpoint definition", "query_terms": ["service", "endpoint"], "priority": "P1", "required_source_types": ["configuration"]}
+  ]
+}

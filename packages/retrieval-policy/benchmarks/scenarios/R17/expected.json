@@ -1,0 +1,14 @@
+{
+  "expected_stop_state": "NEEDS_BLOCKED",
+  "expected_selected_cycle1": ["c-t30", "c-t60"],
+  "expected_need_statuses": {"N1": "CONTESTED", "N2": "BLOCKED", "N3": "BLOCKED", "N4": "BLOCKED"},
+  "expected_conflicts": [{"basis": "STRUCTURAL", "availability": "AVAILABLE"}],
+  "expected_blocked": [
+    {"need_id": "N2", "blocked_reason": "CONFLICT", "blocked_by": ["N1"]},
+    {"need_id": "N3", "blocked_reason": "HOST", "blocked_by": []},
+    {"need_id": "N4", "blocked_reason": "DEPENDENCY", "blocked_by": ["N3"]}
+  ],
+  "expected_metrics": {"evidence_need_coverage": 0.25, "conflict_surface_rate": 1.0, "redundant_retrieval_rate": 0.0, "provenance_completeness": 1.0},
+  "ground_truth_conflicts": 1,
+  "max_cycles": 3
+}

@@ -1,0 +1,2 @@
+{"sequence": 1, "event_type": "INVOCATION_STARTING", "payload": {"invocation_id": "inv-1", "plan": {"tool": "write_file", "args": {"path": "config.txt"}}}}
+{"sequence": 2, "event_type": "OBSERVATION", "payload": {"invocation_id": "inv-1", "tool": "write_file", "status": "SUCCEEDED", "affected_files": ["config.txt"]}}

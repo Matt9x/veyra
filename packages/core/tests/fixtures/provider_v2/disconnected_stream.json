@@ -1,0 +1,21 @@
+{
+  "name": "disconnected-stream",
+  "category": "disconnected_stream",
+  "description": "断流: the transport cut the stream mid-argument (call 1's fragment never closes) and finish_reason never arrived. Negative controls: the complete-looking read_file call must NOT become executable, and the truncated fragment must NOT be mislabeled as an illegal call — no proposed_calls, no semantic refusals, no DONE-like outcome, names confined to the presentation record.",
+  "request_id": "req-wp11-cut-1",
+  "deltas": [
+    {"kind": "text", "sequence": 0, "payload": {"text": "I will read "}},
+    {"kind": "tool_call", "sequence": 1, "payload": {"index": 0, "id": "call-c1", "name": "read_file", "arguments_fragment": "{\"path\": \"a.py\"}"}},
+    {"kind": "tool_call", "sequence": 2, "payload": {"index": 1, "id": "call-c2", "name": "search", "arguments_fragment": "{\"query\": \"ver"}}
+  ],
+  "expected": {
+    "outcome": "degraded",
+    "assembled_message": "I will read ",
+    "proposed": [],
+    "refused": [],
+    "warnings": ["MISSING_FINISH"],
+    "delta_count": 3,
+    "finish_reason": null,
+    "names_absent_from_projection": ["read_file", "search"]
+  }
+}

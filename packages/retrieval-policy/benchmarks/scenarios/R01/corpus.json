@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c1", "source_id": "srv-impl", "content": "The server timeout is configured to 30 seconds by default.", "source_type": "first_party_file", "source_ref": "src/server.py", "scope": {"path_prefixes": ["src/server.py"]}, "created_at": 1, "updated_at": 280},
+  {"candidate_id": "c2", "source_id": "notes", "content": "Unrelated notes about gardening and weather patterns.", "source_type": "first_party_file", "source_ref": "docs/notes.md", "scope": {"path_prefixes": ["docs/notes.md"]}, "created_at": 1, "updated_at": 280}
+]}

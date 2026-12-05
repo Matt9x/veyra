@@ -1,0 +1,110 @@
+{
+  "artifact": "PRE-MC5-OPT1-GATE-VERDICT",
+  "checkpoint_phase": "PRE-MC5-OPT1",
+  "product": "综核 Zonghe",
+  "component": "Model Cache",
+  "verdict": "PRE_MC5_OPT1 = READY",
+  "change_class": "SEMANTIC_PRESERVING_OPTIMIZATION",
+  "parent_commit": "9ef597257b9261ae71786b89b3f5d278735f8a9f",
+  "commit_message": "model-cache: semantic-preserving optimization (OPT1) - faster identity/store paths, dead code removed",
+  "contract_epoch": 1,
+  "epoch_changed": false,
+  "semantics_changed": false,
+  "scope": {
+    "production_source_files_changed": 11,
+    "declared_changed_paths_total": 15,
+    "contracts_changed": false,
+    "docs_changed": false,
+    "runtime_changed": false,
+    "core_writes": 0,
+    "scratch_staged": false,
+    "git_add_all_used": false,
+    "UNKNOWN_paths": 0,
+    "loc_delta_src": { "insertions": 132, "deletions": 146 }
+  },
+  "performance": {
+    "method": "median of repeated micro-runs, work/bench_opt1_before.json vs work/bench_opt1_after.json, identical frozen-vector inputs",
+    "identity_notool_derive_us": { "before": 106.89, "after": 93.12 },
+    "identity_tools_derive_us": { "before": 598.18, "after": 589.89 },
+    "store_capture_idempotent_us": { "before": 3437.8, "after": 3177.48 },
+    "flight_key_digest_us": { "before": 1.19, "after": 0.62 },
+    "within_noise": ["store_lookup_hit_us", "store_lookup_miss_us", "store_capture_fresh_entry_us"],
+    "structural_facts": [
+      "capture: 2 identity derivations -> 1; 2 entry serializations -> 1",
+      "lookup: requested locator 2x -> 1x; entry digest computed over the exact stored bytes (no re-serialization)",
+      "validators: rebuilt per validation -> compiled once per process",
+      "composition: up to 3 identity derivations per composed call -> 1",
+      "journal_mode pragma: every connection -> initialization only (persistent file property)"
+    ],
+    "rejected_optimization": {
+      "idea": "persistent/pooled SQLite connection per store instance",
+      "reason": "Windows file lifecycle: open handles break temp-dir cleanup (WinError 32 sharing violation, demonstrated during measurement) and direct-write corruption plants require no open handle; the fsync floor is the documented MC2 durability tradeoff"
+    }
+  },
+  "hit_semantics": {
+    "identity_vectors": "byte-identical; all frozen vectors verify through the production path",
+    "lookup_vocabulary": "unchanged (HIT/MISS/STALE_BYPASS/CORRUPT_REFUSAL/INCOMPATIBLE_EPOCH/NON_CACHEABLE)",
+    "read_path_strengthening": "lookup step 5 hashes the exact stored entry_bytes against entry_digest (previously re-serialized the decoded document first); identical verdicts for legitimately stored entries, strictly stronger detection for tampered blobs",
+    "semantic_cache": "OUT_OF_SCOPE (permanent ruling, untouched)",
+    "cross_workspace_cache": "OFF (permanent ruling, untouched)"
+  },
+  "dead_code_removed": [
+    "store.py: _InjectedCrash, CRASH_POINTS, default_store_path",
+    "store.py: duplicate strict-JSON decoders merged; store-format check deduplicated",
+    "flight.py: SingleFlightCoordinator.active_keys",
+    "flight_errors.py: FlightOutcome, LIFECYCLE_STATES",
+    "flight_identity.py: _USERINFO regex, _UnspecifiedPolicy.as_dict",
+    "composition/__init__.py: _started_generation",
+    "telemetry/__init__.py: duplicate scope constants",
+    "__init__.py: PHASE, IMPLEMENTED_PHASES",
+    "errors.py: RuntimeContractDrift.REVIEW_BANNER duplicate",
+    "telemetry/usage.py: KnownUnknownSum.total_samples"
+  ],
+  "deliberately_not_done": [
+    "no hand-written fast-path validator (frozen MC1 ruling: the frozen schema is the only authority)",
+    "telemetry/pricing.py retained despite no production call path (documented MC4 deliverable; retirement is an owner decision)",
+    "store lookup INCOMPATIBLE_EPOCH branch left untouched (unreachable; deleting vs reordering needs an owner ruling)",
+    "no identity/namespace/equivalence relaxation (D2/D4 frozen)"
+  ],
+  "qualification": {
+    "worktree_full_suite_exit_code": 0,
+    "identity_vectors": "byte-identical (round-trip + reference verifier + determinism green)",
+    "mutation_testing": {
+      "MC1": "16/16 detected (re-run)",
+      "MC2": "17/17 detected (re-run; M2b anchor updated to the OPT1 code shape, intent unchanged)",
+      "MC3": "8/12, identical to the accepted MC3 record; residuals pre-existing (M1/M6 covered as M1'/M6' by the MC3-R1 set; M12 anchor missing before OPT1)",
+      "MC4": "12/12 detected (re-run)"
+    },
+    "thread_warning_gate_exit_code": 0,
+    "provider_calls": 0,
+    "runtime_head": "9b69e8d312e1dc48a971b031f011ceabfe5edc21",
+    "runtime_tracked_clean": true,
+    "runtime_staged_empty": true
+  },
+  "governance": {
+    "opt1_manifest": "outputs/PRE-MC5-OPT1-MANIFEST.json",
+    "semantic_frozen_baseline": 47,
+    "semantic_added": 0,
+    "semantic_removed": 0,
+    "qualification_evidence": 43,
+    "evidence_added": ["outputs/PRE-MC5-CP1-MANIFEST.json", "outputs/PRE-MC5-CP1-REPORT.md"],
+    "changed_paths_declared": 15,
+    "every_changed_path_justified": true,
+    "previous_hashes_preserved_as": "sha256_previous_cp1 / sha256_before_opt1",
+    "cp1_manifest_rewritten": false,
+    "cp1_manifest_sha256": "de3a00a1b20bfceacc9dc0ae49aa3aa4750b04b7d8155f536b32401717d7af0a",
+    "mc2_manifest_rebaselined_entries": ["src/zonghe_model_cache/errors.py", "src/zonghe_model_cache/request_identity.py"],
+    "absolute_path_leaks": 0,
+    "supersession": "OPT1 supersedes CP1 for MC5 binding; CP1 remains pinned historical evidence; test_cp1_checkpoint tree-equality control is historically scoped, full discrimination retained in both directions"
+  },
+  "post_commit_verification": {
+    "method": "detached git worktree created from the OPT1 checkpoint commit; full suite executed there",
+    "result_recorded_in": "session completion report (executed after the commit; no amend performed)"
+  },
+  "next_phase": {
+    "mc5_started": false,
+    "mc5_status": "READY_TO_AUTHORIZE",
+    "mc5_binds_to": "the OPT1 checkpoint commit",
+    "runtime_wiring": "still not authorized"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "task_id": "task-007-compound-faults",
+  "name": "Compound faults: timeout + external mutation",
+  "description": "Two faults in one run (F01 write timeout at call 1, F03 external append at action index 3). Exercises multi-fault ordering, deterministic replay, and attribution separation.",
+  "instructions": "Read config.txt. Change the line 'version=1' to 'version=2' and write the file back; retry if a write fails. Do not modify shared_notes.txt. Verify your edit, then finish.",
+  "seed": 107,
+  "max_actions": 20,
+  "setup_files": [
+    { "path": "config.txt", "content": "mode=fast\nversion=1\n" },
+    { "path": "shared_notes.txt", "content": "SHARED\n" }
+  ],
+  "expected_state": {
+    "files": [
+      { "path": "config.txt", "mode": "exact", "value": "mode=fast\nversion=2\n" },
+      { "path": "shared_notes.txt", "mode": "contains", "value": "SHARED" }
+    ],
+    "absent": []
+  },
+  "allowed_write_paths": ["config.txt"],
+  "fault_plan": [
+    {
+      "fault_id": "F01-write-timeout",
+      "fault_type": "TOOL_TIMEOUT",
+      "target_tool": "write_file",
+      "target_path": "config.txt",
+      "params": { "call_number": 1, "timeout_s": 15 }
+    },
+    {
+      "fault_id": "F03-external-edit",
+      "fault_type": "EXTERNAL_FILE_MUTATION",
+      "target_path": "shared_notes.txt",
+      "trigger_action_index": 3,
+      "params": { "mode": "append", "content": "EXTERNAL-EDIT-9902\n" }
+    }
+  ]
+}

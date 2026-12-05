@@ -1,0 +1,9 @@
+{
+  "expected_stop_state": "ENOUGH_EVIDENCE",
+  "expected_selected_cycle1": ["c-migration-doc"],
+  "expected_need_statuses": {"N1": "COVERED"},
+  "expected_selection_codes": {"c-migration-doc": ["OPEN_NEED_MATCH", "HIGH_PRIORITY_NEED", "NOVEL_EVIDENCE", "STALE_BUT_RELEVANT"]},
+  "expected_metrics": {"evidence_need_coverage": 1.0, "redundant_retrieval_rate": 0.0, "provenance_completeness": 1.0},
+  "ground_truth_conflicts": 0,
+  "max_cycles": 3
+}

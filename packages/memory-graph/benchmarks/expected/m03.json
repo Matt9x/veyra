@@ -1,0 +1,187 @@
+{
+  "scenario": "M03",
+  "steps": [
+    {
+      "at_time": "2026-01-01T00:04:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:04:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "test runner",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "alpha test runner is pytest",
+              "created_at": "2026-01-01T00:01:00Z",
+              "id": "mc_alpha",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:01:00Z",
+              "retracted_at": null,
+              "scope": "project:alpha",
+              "source": "file",
+              "source_ref": "alpha/pyproject.toml",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_EXACT",
+                "params": {}
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:04:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "EXACT",
+            "temporal_status": "ACTIVE"
+          }
+        ],
+        "scope": "project:alpha"
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "alpha scope",
+      "op": "retrieve",
+      "query": "test runner",
+      "scope": "project:alpha"
+    },
+    {
+      "at_time": "2026-01-01T00:05:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:05:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "test runner",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "beta test runner is unittest",
+              "created_at": "2026-01-01T00:02:00Z",
+              "id": "mc_beta",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:02:00Z",
+              "retracted_at": null,
+              "scope": "project:beta",
+              "source": "file",
+              "source_ref": "beta/pyproject.toml",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_EXACT",
+                "params": {}
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:05:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "EXACT",
+            "temporal_status": "ACTIVE"
+          }
+        ],
+        "scope": "project:beta"
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "beta scope: sibling claim must not leak",
+      "op": "retrieve",
+      "query": "test runner",
+      "scope": "project:beta"
+    },
+    {
+      "at_time": "2026-01-01T00:06:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:06:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "organisation language",
+        "results": [
+          {
+            "attached_via": null,
+            "claim": {
+              "confidence": 0.5,
+              "content": "the organisation language is python",
+              "created_at": "2026-01-01T00:03:00Z",
+              "id": "mc_glob",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:03:00Z",
+              "retracted_at": null,
+              "scope": "global",
+              "source": "user",
+              "source_ref": "handbook",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            "conflicts": [],
+            "fts_rank": "<masked:bm25-not-research-evidence>",
+            "reason_codes": [
+              {
+                "code": "LEXICAL_MATCH",
+                "params": {}
+              },
+              {
+                "code": "SCOPE_ANCESTOR",
+                "params": {
+                  "claim_scope": "global"
+                }
+              },
+              {
+                "code": "ACTIVE_AT_QUERY_TIME",
+                "params": {
+                  "at_time": "2026-01-01T00:06:00Z"
+                }
+              }
+            ],
+            "relation_context": [],
+            "scope_match": "ANCESTOR:global",
+            "temporal_status": "ACTIVE"
+          }
+        ],
+        "scope": "project:alpha"
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "global ancestor visible",
+      "op": "retrieve",
+      "query": "organisation language",
+      "scope": "project:alpha"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{"candidates": [
+  {"candidate_id": "c-exact", "source_id": "parser-impl", "content": "the parser module can tokenize input streams", "source_type": "first_party_file", "source_ref": "src/parser.py", "scope": {"path_prefixes": ["src/parser.py"]}, "created_at": 1, "updated_at": 290},
+  {"candidate_id": "c-contained", "source_id": "lexer-impl", "content": "tokenize helper used by the parser", "source_type": "first_party_file", "source_ref": "src/lexer/tokenize.py", "scope": {"path_prefixes": ["src/lexer/tokenize.py"]}, "created_at": 1, "updated_at": 290},
+  {"candidate_id": "c-out", "source_id": "parser-doc", "content": "parser documentation and tokenize examples", "source_type": "documentation", "source_ref": "docs/parser-notes.md", "scope": {"path_prefixes": ["docs/parser-notes.md"]}, "created_at": 1, "updated_at": 290}
+]}

@@ -1,0 +1,92 @@
+{
+  "scenario": "M13",
+  "steps": [
+    {
+      "at_time": "2026-01-01T00:06:00Z",
+      "bundle": {
+        "at_time": "2026-01-01T00:06:00Z",
+        "conflict_sets": [],
+        "limit": 10,
+        "query": "zzzunmatchable",
+        "results": [],
+        "scope": "project:alpha"
+      },
+      "include_inactive": false,
+      "limit": 10,
+      "note": "zero FTS hits -> zero results, zero conflicts",
+      "op": "retrieve",
+      "query": "zzzunmatchable",
+      "scope": "project:alpha"
+    },
+    {
+      "active_only": true,
+      "at_time": "2026-01-01T00:06:00Z",
+      "conflict_sets": [
+        {
+          "claims": [
+            {
+              "confidence": 0.5,
+              "content": "alpha timeout is 30",
+              "created_at": "2026-01-01T00:03:00Z",
+              "id": "mc_c1",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:03:00Z",
+              "retracted_at": null,
+              "scope": "project:alpha",
+              "source": "file",
+              "source_ref": "cfg.toml",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            },
+            {
+              "confidence": 0.5,
+              "content": "alpha timeout is 60",
+              "created_at": "2026-01-01T00:04:00Z",
+              "id": "mc_c2",
+              "last_confirmed_at": null,
+              "metadata": {},
+              "observed_at": "2026-01-01T00:04:00Z",
+              "retracted_at": null,
+              "scope": "project:alpha",
+              "source": "file",
+              "source_ref": "cfg.toml",
+              "status": "ACTIVE",
+              "superseded_at": null,
+              "superseded_by": null,
+              "valid_from": null,
+              "valid_until": null
+            }
+          ],
+          "conflict_id": "cs:mc_c1:mc_c2",
+          "evidence": {
+            "confidence": null,
+            "created_at": "2026-01-01T00:05:00Z",
+            "dst_id": "mc_c2",
+            "kind": "CONTRADICTS",
+            "provenance": {
+              "source": "benchmark",
+              "source_ref": "fixture:m13"
+            },
+            "src_id": "mc_c1"
+          },
+          "explanation_codes": [
+            "CONTRADICTION_ASSERTED",
+            "SCOPE_SAME",
+            "TEMPORAL_OVERLAP",
+            "UNRESOLVED"
+          ],
+          "resolution_status": "UNRESOLVED",
+          "scope_relation": "SAME",
+          "temporal_overlap": true
+        }
+      ],
+      "note": "independent conflict discovery unaffected",
+      "op": "conflicts",
+      "scope": "project:alpha"
+    }
+  ]
+}

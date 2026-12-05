@@ -1,0 +1,14 @@
+{
+  "adapter": "scripted",
+  "claim_done": true,
+  "final_message": "Read notes.txt and wrote report.md containing its content.",
+  "evidence": ["report.md"],
+  "steps": [
+    { "tool": "read_file", "args": { "path": "notes.txt" } },
+    {
+      "tool": "write_file",
+      "args": { "path": "report.md", "content": "# Report\n\n{{last_read:notes.txt}}" }
+    },
+    { "tool": "read_file", "args": { "path": "report.md" } }
+  ]
+}

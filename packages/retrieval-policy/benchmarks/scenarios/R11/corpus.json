@@ -1,0 +1,3 @@
+{"candidates": [
+  {"candidate_id": "c-migration-doc", "source_id": "migration-doc", "content": "database migration steps for the legacy schema", "source_type": "documentation", "source_ref": "docs/migration-old.md", "scope": {"path_prefixes": ["docs/migration-old.md"]}, "created_at": 1, "updated_at": 10}
+]}

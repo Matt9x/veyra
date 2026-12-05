@@ -1,0 +1,22 @@
+{
+  "model": "UNCONFIGURED",
+  "provider": "UNCONFIGURED",
+  "prompt_version": "v0.2",
+  "tool_schema_version": "v0.1",
+  "policy_version": "v0.1",
+  "limits": {
+    "max_tool_calls": 60,
+    "max_model_requests": 80,
+    "max_elapsed_s": 1800,
+    "max_repair_cycles": 3,
+    "max_consecutive_format_errors": 5,
+    "max_same_failure_without_new_evidence": 2,
+    "max_output_chars": 20000,
+    "max_read_lines": 400,
+    "max_read_bytes": 65536,
+    "max_search_matches": 200,
+    "max_command_output_bytes": 262144,
+    "max_diff_output_bytes": 2097152,
+    "max_command_timeout_s": 300
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "contract_version": "m5-dogfood-contract-1",
+  "corpus_version": "m5-dogfood-1",
+  "corpus_hash": "8c2ddc4869df8b13842274b2dddb974977caa799ada7c5f86f63d9dad943f52f",
+  "default_at_time": "2026-01-01T00:40:00Z",
+  "comparison": {
+    "primary_attached_conflicts": "order-insensitive sets",
+    "reason_codes": "expected subset of actual",
+    "fts_rank": "masked; ordinal only, never absolute values"
+  },
+  "corrections": [
+    {
+      "op": "Q05",
+      "classification": "DOGFOOD_FIXTURE_DEFECT",
+      "recorded": "2026-01-01 (M5 run 1)",
+      "issue": "pre-registered expectation wrongly claimed mc_test_unittest (scope project:alpha.legacy) is visible at query scope project:alpha.task:42. The frozen scope grammar makes those scopes SIBLINGS; child claims are never visible from a sibling or parent. Engine behaviour was correct; the expectation misapplied the frozen grammar.",
+      "change": "expect.primary reduced to [mc_test_pytest]; mc_test_unittest moved to expect.excluded_primary"
+    },
+    {
+      "op": "Q11e",
+      "classification": "DOGFOOD_FIXTURE_DEFECT",
+      "recorded": "2026-01-01 (M5 run 1)",
+      "issue": "pre-registered expectation omitted mc_beta_flag: with include_inactive=true the temporal filter admits NOT_YET_VALID rows, and the beta flag (valid_from 00:28) lexically matches 'feature flag' at unfiltered scope. Engine behaviour was correct.",
+      "change": "expect.primary widened to [mc_beta_flag, mc_flag]; NOT_YET_VALID_UNTIL subset added for mc_beta_flag"
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q01", "question": "What is the current entry point?",
+      "op": "retrieve", "query": "api entry point", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_entry_new"], "attached": [], "conflicts": [],
+        "excluded_primary": ["mc_entry_old"],
+        "reason_code_subsets": {"mc_entry_new": ["LEXICAL_MATCH", "SCOPE_EXACT", "ACTIVE_AT_QUERY_TIME"]}
+      }
+    },
+    {
+      "id": "Q02", "question": "What was the previous entry point?",
+      "op": "lineage", "claim_id": "mc_entry_new",
+      "expect": {"predecessors": ["mc_entry_old"], "successors": []}
+    },
+    {
+      "id": "Q03", "question": "What test framework does the project use (general)?",
+      "op": "retrieve", "query": "test runner", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_test_pytest"], "attached": [], "conflicts": [],
+        "excluded_primary": ["mc_test_unittest"]
+      }
+    },
+    {
+      "id": "Q04", "question": "What applies inside the legacy module (contextual coexistence)?",
+      "op": "retrieve", "query": "test runner", "scope": "project:alpha.legacy",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_test_pytest", "mc_test_unittest"], "attached": [],
+        "conflicts": [],
+        "reason_code_subsets": {
+          "mc_test_pytest": ["SCOPE_ANCESTOR"],
+          "mc_test_unittest": ["SCOPE_EXACT"]
+        }
+      }
+    },
+    {
+      "id": "Q05", "question": "What test framework applies at the task scope?",
+      "op": "retrieve", "query": "test runner", "scope": "project:alpha.task:42",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_test_pytest"], "attached": [],
+        "conflicts": [], "excluded_primary": ["mc_test_unittest"]
+      }
+    },
+    {
+      "id": "Q06", "question": "What timeout should commands use?",
+      "op": "retrieve", "query": "command timeout", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_timeout_30", "mc_timeout_60", "mc_timeout_90"],
+        "attached": [],
+        "conflicts": ["cs:mc_timeout_30:mc_timeout_60", "cs:mc_timeout_30:mc_timeout_90", "cs:mc_timeout_60:mc_timeout_90"]
+      }
+    },
+    {
+      "id": "Q07", "question": "Why did the build fail?",
+      "op": "retrieve", "query": "build failed", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_build_fail"], "attached": [], "conflicts": [],
+        "context_claims": {"mc_build_fail": ["mc_missing_dep"]},
+        "reason_code_subsets": {"mc_build_fail": ["CAUSAL_CONTEXT_ATTACHED"]}
+      }
+    },
+    {
+      "id": "Q08", "question": "What parser does module X use (chain visible)?",
+      "op": "retrieve", "query": "parser indexer", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_parser", "mc_parser_obs", "mc_index_perf"],
+        "attached": [], "conflicts": []
+      }
+    },
+    {
+      "id": "Q09", "question": "What improved indexer latency (derived attachment)?",
+      "op": "retrieve", "query": "indexer latency", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_index_perf"], "attached": [], "conflicts": [],
+        "context_claims": {"mc_index_perf": ["mc_parser"]},
+        "reason_code_subsets": {"mc_index_perf": ["DERIVED_FROM_ATTACHED"]}
+      }
+    },
+    {
+      "id": "Q10", "question": "What applies to the legacy billing module?",
+      "op": "retrieve", "query": "legacy billing", "scope": "project:alpha.legacy",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_test_unittest", "mc_legacy_ownership", "mc_legacy_entry"],
+        "attached": [], "conflicts": []
+      }
+    },
+    {
+      "id": "Q11a", "question": "What is valid before the migration window?",
+      "op": "retrieve", "query": "feature flag", "scope": null,
+      "at_time": "2026-01-01T00:17:00Z", "include_inactive": false,
+      "expect": {"primary": [], "attached": [], "conflicts": []}
+    },
+    {
+      "id": "Q11b", "question": "What is valid inside the alpha migration window?",
+      "op": "retrieve", "query": "feature flag", "scope": null,
+      "at_time": "2026-01-01T00:20:00Z", "include_inactive": false,
+      "expect": {"primary": ["mc_flag"], "attached": [], "conflicts": []}
+    },
+    {
+      "id": "Q11c", "question": "What is valid after the alpha window (before beta)?",
+      "op": "retrieve", "query": "feature flag", "scope": null,
+      "at_time": "2026-01-01T00:23:00Z", "include_inactive": false,
+      "expect": {"primary": [], "attached": [], "conflicts": []}
+    },
+    {
+      "id": "Q11d", "question": "What is valid inside the beta window?",
+      "op": "retrieve", "query": "feature flag", "scope": null,
+      "at_time": "2026-01-01T00:29:00Z", "include_inactive": false,
+      "expect": {"primary": ["mc_beta_flag"], "attached": [], "conflicts": []}
+    },
+    {
+      "id": "Q11e", "question": "Why are the flags inactive outside their windows?",
+      "op": "retrieve", "query": "feature flag", "scope": null,
+      "at_time": "2026-01-01T00:23:00Z", "include_inactive": true,
+      "expect": {
+        "primary": ["mc_beta_flag", "mc_flag"], "attached": [], "conflicts": [],
+        "reason_code_subsets": {
+          "mc_flag": ["EXPIRED_AT"],
+          "mc_beta_flag": ["NOT_YET_VALID_UNTIL"]
+        }
+      }
+    },
+    {
+      "id": "Q12", "question": "What database does the beta project use?",
+      "op": "retrieve", "query": "beta postgres", "scope": "project:beta",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {"primary": ["mc_beta_db"], "attached": [], "conflicts": []}
+    },
+    {
+      "id": "Q13", "question": "What does beta use (sibling view)?",
+      "op": "retrieve", "query": "uses", "scope": "project:beta",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_beta_db", "mc_beta_cache"], "attached": [],
+        "conflicts": [], "excluded_primary": ["mc_parser"]
+      }
+    },
+    {
+      "id": "Q14", "question": "What does alpha use (isolation back-check)?",
+      "op": "retrieve", "query": "uses", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_parser"], "attached": [], "conflicts": [],
+        "excluded_primary": ["mc_beta_db", "mc_beta_cache"]
+      }
+    },
+    {
+      "id": "Q15", "question": "Timeout when the 30-second claim is the only lexical hit?",
+      "op": "retrieve", "query": "30 seconds", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_timeout_30"],
+        "attached": ["mc_timeout_60", "mc_timeout_90"],
+        "conflicts": ["cs:mc_timeout_30:mc_timeout_60", "cs:mc_timeout_30:mc_timeout_90"],
+        "reason_code_subsets": {
+          "mc_timeout_30": ["CONFLICT_UNRESOLVED"],
+          "mc_timeout_60": ["CONTRADICTION_ATTACHED", "CONFLICT_UNRESOLVED"]
+        }
+      }
+    },
+    {
+      "id": "Q16", "question": "Timeout from the newest rival's side (still no win)?",
+      "op": "retrieve", "query": "90 seconds", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_timeout_90"],
+        "attached": ["mc_timeout_30", "mc_timeout_60"],
+        "conflicts": ["cs:mc_timeout_30:mc_timeout_90", "cs:mc_timeout_60:mc_timeout_90"]
+      }
+    },
+    {
+      "id": "Q17a", "question": "Which cache server is current (expired claim)?",
+      "op": "retrieve", "query": "cache server", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {"primary": [], "attached": [], "conflicts": []}
+    },
+    {
+      "id": "Q17b", "question": "Why is the cache-server memory inactive?",
+      "op": "retrieve", "query": "cache server", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": true,
+      "expect": {
+        "primary": ["mc_expire_demo"], "attached": [], "conflicts": [],
+        "reason_code_subsets": {"mc_expire_demo": ["EXPIRED_AT"]}
+      }
+    },
+    {
+      "id": "Q18", "question": "How does authentication work (AND precision)?",
+      "op": "retrieve", "query": "api authentication", "scope": "project:alpha",
+      "at_time": "2026-01-01T00:40:00Z", "include_inactive": false,
+      "expect": {
+        "primary": ["mc_api_auth"], "attached": [], "conflicts": [],
+        "excluded_primary": ["mc_api_rate"]
+      }
+    },
+    {
+      "id": "Q19", "question": "Which conflicts are currently open?",
+      "op": "conflicts", "active_only": true, "scope": null,
+      "at_time": "2026-01-01T00:40:00Z",
+      "expect": {
+        "conflict_ids": ["cs:mc_timeout_30:mc_timeout_60", "cs:mc_timeout_30:mc_timeout_90", "cs:mc_timeout_60:mc_timeout_90"]
+      }
+    },
+    {
+      "id": "Q20", "question": "Where does the latency summary come from?",
+      "op": "provenance_chain", "claim_id": "mc_index_perf",
+      "expect": {"chain": ["mc_index_perf", "mc_parser", "mc_parser_obs"]}
+    }
+  ],
+  "adversarial": {
+    "A_current_entry": {
+      "current_query": "Q01", "superseded_claim": "mc_entry_old",
+      "lineage_query": "Q02",
+      "sweep": "mc_entry_old must be primary in NO default-active retrieve op"
+    },
+    "B_contextual": {
+      "general_query": "Q03", "legacy_query": "Q04",
+      "pair": ["mc_test_pytest", "mc_test_unittest"],
+      "assert": "both ACTIVE, no CONTRADICTS/SUPERSEDES edge between them, no winner invented"
+    },
+    "C_unresolved": {
+      "query": "Q06",
+      "assert": "conflict UNRESOLVED; serialized bundle contains no winner/truth/selected_value field"
+    },
+    "D_recency_non_authority": {
+      "query": "Q06", "older_claims": ["mc_timeout_30", "mc_timeout_60"],
+      "newer_claim": "mc_timeout_90",
+      "assert": "older claims still ACTIVE despite newer rival"
+    },
+    "E_confidence_non_authority": {
+      "queries": ["Q01", "Q06"],
+      "assert": "rebuilding corpus with inverted confidences yields identical primary sets, conflicts, and statuses (confidence masked)"
+    },
+    "F_scope_isolation": {
+      "beta_only_claims": ["mc_beta_db", "mc_beta_cache", "mc_beta_flag"],
+      "alpha_scoped_queries": ["Q01", "Q03", "Q05", "Q06", "Q07", "Q08", "Q09", "Q14", "Q15", "Q16", "Q17a", "Q18"],
+      "assert": "no beta-only claim appears in any result position of an alpha-scoped query"
+    },
+    "G_temporal": {
+      "ops": ["Q11a", "Q11b", "Q11c", "Q11d", "Q11e"]
+    },
+    "H_contradiction_surfacing": {
+      "queries": ["Q15", "Q16"],
+      "assert": "single lexical hit attaches active rivals that are not lexical primaries"
+    }
+  }
+}

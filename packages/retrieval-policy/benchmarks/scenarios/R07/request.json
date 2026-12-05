@@ -1,0 +1,11 @@
+{
+  "request_id": "R07",
+  "query": "how does the parser tokenize",
+  "current_goal": "understand parser tokenization",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["src/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "IMPLEMENTATION", "description": "how the parser tokenizes", "query_terms": ["parser", "tokenize"], "priority": "P1", "scope": {"path_prefixes": ["src/parser.py", "src/lexer/"]}}
+  ]
+}

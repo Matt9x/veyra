@@ -1,0 +1,42 @@
+{
+  "name": "two-calls",
+  "category": "two_calls",
+  "description": "双调用 (首项不再丢失, the end-to-end fixture proof): two well-formed calls in one turn. BOTH appear in proposed_calls in the model-given order. The fixture carries the scenario in BOTH input forms — the delta stream and the complete Chat-Completions envelope — and both must satisfy the same expectation.",
+  "request_id": "req-wp11-two-1",
+  "deltas": [
+    {"kind": "text", "sequence": 0, "payload": {"text": "Reading the file next."}},
+    {"kind": "tool_call", "sequence": 1, "payload": {"index": 0, "id": "call-a", "name": "read_file", "arguments_fragment": "{\"pa"}},
+    {"kind": "tool_call", "sequence": 2, "payload": {"index": 0, "arguments_fragment": "th\": \"a.py\"}"}},
+    {"kind": "tool_call", "sequence": 3, "payload": {"index": 1, "id": "call-b", "name": "search", "arguments_fragment": "{\"query\": \"veritas\"}"}}
+  ],
+  "finish_reason": "tool_calls",
+  "envelope": {
+    "id": "chatcmpl-wp11-two",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Reading the file next.",
+          "tool_calls": [
+            {"id": "call-a", "type": "function", "function": {"name": "read_file", "arguments": "{\"path\": \"a.py\"}"}},
+            {"id": "call-b", "type": "function", "function": {"name": "search", "arguments": "{\"query\": \"veritas\"}"}}
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {"prompt_tokens": 12, "completion_tokens": 7}
+  },
+  "expected": {
+    "outcome": "assembled",
+    "assembled_message": "Reading the file next.",
+    "proposed": [
+      {"index": 0, "call_id": "call-a", "name": "read_file", "arguments": {"path": "a.py"}},
+      {"index": 1, "call_id": "call-b", "name": "search", "arguments": {"query": "veritas"}}
+    ],
+    "refused": [],
+    "warnings": [],
+    "finish_reason": "tool_calls"
+  }
+}

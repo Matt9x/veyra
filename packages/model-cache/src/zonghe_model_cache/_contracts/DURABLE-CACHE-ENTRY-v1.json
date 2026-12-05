@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zonghe:model-cache:durable-cache-entry/1",
+  "title": "DurableCacheEntry v1 (zonghe-model-cache-entry/1) — R1-repaired",
+  "description": "R1-B: the STORED contract, separated from CanonicalModelResponse. A durable entry may represent only response classes the frozen CACHEABILITY-MATRIX-v1 marks CACHEABLE. R1 ruling enforced mechanically: kind is restricted to PROPOSE_FINISH|REQUEST_INPUT and TOOL_CALL is NOT representable in a durable entry - no matrix reading, no prose, schema RED. Strict: unknown fields REFUSE.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cache_contract_epoch",
+    "created_at",
+    "workspace_namespace",
+    "provider_id",
+    "model_id",
+    "request_digest",
+    "cacheability_disposition",
+    "terminal",
+    "semantic",
+    "response_digest",
+    "origin_provider_usage"
+  ],
+  "properties": {
+    "cache_contract_epoch": { "type": "integer", "minimum": 1, "const": 1 },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC3339 UTC. Age is diagnostic/policy input only - never validity or authority (D8/AC)."
+    },
+    "workspace_namespace": { "type": "string", "pattern": "^ws-[0-9a-f]{32}$" },
+    "provider_id": { "type": "string", "minLength": 1 },
+    "model_id": { "type": "string", "minLength": 1 },
+    "request_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA256('zonghe.model-request/v1' || 0x00 || canonical_request_bytes), lowercase hex."
+    },
+    "cacheability_disposition": {
+      "type": "string",
+      "const": "CACHEABLE",
+      "description": "Only CACHEABLE matrix rows may be stored; NON_CACHEABLE classes never produce entries (R)."
+    },
+    "terminal": {
+      "type": "boolean",
+      "const": true,
+      "description": "A durable entry exists only for a terminal, fully decoded response (Q)."
+    },
+    "semantic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "rationale"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["PROPOSE_FINISH", "REQUEST_INPUT"],
+          "description": "R1-B: TOOL_CALL is deliberately ABSENT from the durable-entry vocabulary. A TOOL_CALL normalized response is representable in CANONICAL-MODEL-RESPONSE-v1 but can never be stored (D5: executable arguments are not durably reconstructable; matrix row NON_CACHEABLE)."
+        },
+        "rationale": { "type": "string" }
+      },
+      "description": "The cached normalized model result. The semantic layer ALONE is covered by response_digest (P)."
+    },
+    "response_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA256('zonghe.model-response/v1' || 0x00 || canonical semantic payload bytes). Independently recomputable from the stored payload on every lookup (AL: the cache cannot vouch for itself)."
+    },
+    "origin_provider_usage": {
+      "$ref": "#/$defs/usageAccounting",
+      "description": "R1-D: REQUIRED on every durable entry - the single representation of usage unknownness. A response whose provider reported no usage stores all five slots as the literal string 'unknown'; omitting this object is a schema RED, and manufacturing zeros for absent provider data is a semantic control RED (V). Accounting of the HISTORICAL origin call only - a cache-hit run performs zero provider calls (W). Excluded from both digests."
+    },
+    "origin_provider_request_id": {
+      "type": ["string", "null"],
+      "description": "PROVENANCE ONLY (U). The historical wire request id if the origin supplied one (the Runtime records presence-only). NEVER presented as current_provider_request_id - on a HIT there is no current provider call. Never enters authority."
+    },
+    "cache_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin"],
+      "properties": {
+        "origin": { "type": "string", "enum": ["provider_call_capture"] },
+        "runtime_head_at_capture": {
+          "type": "string",
+          "description": "Diagnostic provenance of the capture environment. NOT the cache epoch (M); never used for lookup."
+        },
+        "manual_invalidation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "invalidated": { "type": "boolean" },
+            "reason": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "usageAccounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_uncached_input_tokens",
+        "provider_cache_read_tokens",
+        "provider_cache_write_tokens",
+        "provider_output_tokens",
+        "provider_reasoning_tokens"
+      ],
+      "properties": {
+        "provider_uncached_input_tokens": { "$ref": "#/$defs/usageSlot" },
+        "provider_cache_read_tokens": { "$ref": "#/$defs/usageSlot" },
+        "provider_cache_write_tokens": { "$ref": "#/$defs/usageSlot" },
+        "provider_output_tokens": { "$ref": "#/$defs/usageSlot" },
+        "provider_reasoning_tokens": { "$ref": "#/$defs/usageSlot" },
+        "provider_input_tokens_reported": {
+          "$ref": "#/$defs/usageSlot",
+          "description": "Optional: the vendor's total input field verbatim; its inclusive/exclusive semantics are vendor-dependent UNKNOWN."
+        },
+        "streamed_usage_complete": {
+          "type": ["boolean", "string"],
+          "enum": [true, false, "unknown"],
+          "description": "R1-D: the frozen tri-state rule is retained (U-1)."
+        }
+      }
+    },
+    "usageSlot": {
+      "description": "Known integer, or the literal string 'unknown' (V). Unknownness is the ONLY representation of absent provider data - never a manufactured zero.",
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        { "type": "string", "const": "unknown" }
+      ]
+    }
+  }
+}

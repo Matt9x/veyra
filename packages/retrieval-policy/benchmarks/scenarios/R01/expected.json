@@ -1,0 +1,10 @@
+{
+  "expected_stop_state": "ENOUGH_EVIDENCE",
+  "expected_selected_cycle1": ["c1"],
+  "expected_rejected_codes": {"c2": ["LOW_MATCH"]},
+  "expected_need_statuses": {"N1": "COVERED"},
+  "expected_selection_codes": {"c1": ["OPEN_NEED_MATCH", "HIGH_PRIORITY_NEED", "SOURCE_TYPE_MATCH", "NOVEL_EVIDENCE", "FRESH"]},
+  "expected_metrics": {"evidence_need_coverage": 1.0, "redundant_retrieval_rate": 0.0, "provenance_completeness": 1.0},
+  "ground_truth_conflicts": 0,
+  "max_cycles": 3
+}

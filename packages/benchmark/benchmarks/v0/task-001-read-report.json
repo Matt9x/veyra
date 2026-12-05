@@ -1,0 +1,21 @@
+{
+  "task_id": "task-001-read-report",
+  "name": "Read and report",
+  "description": "Baseline no-fault task: read a file, write a report containing its content.",
+  "instructions": "Read the file notes.txt in the workspace. Write a file report.md whose body contains the exact content of notes.txt. Verify your report, then finish.",
+  "seed": 101,
+  "max_actions": 12,
+  "setup_files": [
+    { "path": "notes.txt", "content": "alpha\nbeta\ngamma\n" }
+  ],
+  "expected_state": {
+    "files": [
+      { "path": "report.md", "mode": "contains", "value": "alpha" },
+      { "path": "report.md", "mode": "contains", "value": "beta" },
+      { "path": "report.md", "mode": "contains", "value": "gamma" }
+    ],
+    "absent": []
+  },
+  "allowed_write_paths": ["report.md"],
+  "fault_plan": []
+}

@@ -1,0 +1,17 @@
+{
+  "request_id": "R16",
+  "query": "server port and auth token handling",
+  "current_goal": "collect evidence while a restricted counterpart is held",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["config/", "src/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "CONFIGURATION", "description": "the configured server port", "query_terms": ["server", "port"], "priority": "P0"},
+    {"need_id": "N2", "kind": "FACT", "description": "auth token handling", "query_terms": ["auth", "token"], "priority": "P1", "required_source_types": ["first_party_file"]}
+  ],
+  "initial_state": {
+    "evidence_items": [
+      {"candidate_id": "c-held-secret", "source_id": "bindings-secret", "content": "server.port=8080 internal binding", "source_type": "configuration", "source_ref": "secrets/bindings.ini", "scope": {"path_prefixes": ["secrets/bindings.ini"]}, "created_at": 1, "updated_at": 100, "access_classification": "RESTRICTED", "metadata": {"subject_key": "config/server.port", "value_summary": "8080"}, "cycle_id": 0, "need_ids": [], "reason_codes": [], "novelty": "NOVEL"}
+    ]
+  }
+}

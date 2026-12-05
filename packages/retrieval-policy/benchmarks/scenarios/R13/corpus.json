@@ -1,0 +1,4 @@
+{"candidates": [
+  {"candidate_id": "c-cache", "source_id": "cache-impl", "content": "cache ttl is 60 seconds by default", "source_type": "first_party_file", "source_ref": "src/cache.py", "scope": {"path_prefixes": ["src/cache.py"]}, "created_at": 1, "updated_at": 290},
+  {"candidate_id": "c-queue", "source_id": "queue-impl", "content": "the queue worker pool has four workers", "source_type": "first_party_file", "source_ref": "src/queue.py", "scope": {"path_prefixes": ["src/queue.py"]}, "created_at": 1, "updated_at": 290}
+]}

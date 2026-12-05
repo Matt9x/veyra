@@ -1,0 +1,37 @@
+{
+  "name": "illegal-arguments-envelope",
+  "category": "illegal_arguments",
+  "description": "非法 args (unknown shape, wire form): envelope tool_calls entry 1 carries an unknown key and entry 2 has no function object — both refused UNKNOWN_SHAPE with their wire index, kept fully visible. Entry 0 (arguments delivered as a parsed object) is proposed. Refused calls are never executable.",
+  "request_id": "req-wp11-badargs-2",
+  "envelope": {
+    "id": "chatcmpl-wp11-badshape",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {"id": "call-ok", "type": "function", "function": {"name": "read_file", "arguments": {"path": "a.py"}}},
+            {"id": "call-unknown", "type": "function", "function": {"name": "read_file", "arguments": "{}"}, "transport_hint": true},
+            {"id": "call-nofn", "type": "function"}
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {"prompt_tokens": 3, "completion_tokens": 5}
+  },
+  "expected": {
+    "outcome": "assembled",
+    "proposed": [
+      {"index": 0, "call_id": "call-ok", "name": "read_file", "arguments": {"path": "a.py"}}
+    ],
+    "refused": [
+      {"index": 1, "call_id": "call-unknown", "reason": "UNKNOWN_SHAPE", "detail_contains": "unknown keys"},
+      {"index": 2, "call_id": "call-nofn", "reason": "UNKNOWN_SHAPE", "detail_contains": "no function object"}
+    ],
+    "warnings": [],
+    "finish_reason": "tool_calls"
+  }
+}

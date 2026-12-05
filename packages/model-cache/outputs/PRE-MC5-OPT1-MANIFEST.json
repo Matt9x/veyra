@@ -1,0 +1,722 @@
+{
+  "artifact": "PRE-MC5-OPT1-MANIFEST",
+  "checkpoint_phase": "PRE-MC5-OPT1",
+  "change_class": "SEMANTIC_PRESERVING_OPTIMIZATION",
+  "supersedes": "outputs/PRE-MC5-CP1-MANIFEST.json",
+  "supersedes_note": "The CP1 manifest is preserved byte-for-byte as historical evidence and remains pinned by cp1_manifest_sha256. OPT1 supersedes it for MC5 binding: only the declared, justified paths moved, and every moved entry carries its previous CP1 hash in-file.",
+  "pre_commit_head": "9ef597257b9261ae71786b89b3f5d278735f8a9f",
+  "runtime_head": "9b69e8d312e1dc48a971b031f011ceabfe5edc21",
+  "runtime_tracked_clean": true,
+  "runtime_staged_empty": true,
+  "cp1_manifest_sha256": "de3a00a1b20bfceacc9dc0ae49aa3aa4750b04b7d8155f536b32401717d7af0a",
+  "changed_paths": [
+    "outputs/MC1-MUTATION-TESTING.json",
+    "outputs/MC2-FROZEN-INPUT-MANIFEST.json",
+    "outputs/MC2-MUTATION-TESTING.json",
+    "outputs/MC3-MUTATION-TESTING.json",
+    "src/zonghe_model_cache/__init__.py",
+    "src/zonghe_model_cache/composition/__init__.py",
+    "src/zonghe_model_cache/errors.py",
+    "src/zonghe_model_cache/flight.py",
+    "src/zonghe_model_cache/flight_errors.py",
+    "src/zonghe_model_cache/flight_identity.py",
+    "src/zonghe_model_cache/request_identity.py",
+    "src/zonghe_model_cache/store.py",
+    "src/zonghe_model_cache/store_entry.py",
+    "src/zonghe_model_cache/telemetry/__init__.py",
+    "src/zonghe_model_cache/telemetry/usage.py"
+  ],
+  "semantic_baseline_delta": {
+    "added": [],
+    "removed": [],
+    "changed": [
+      "src/zonghe_model_cache/__init__.py",
+      "src/zonghe_model_cache/composition/__init__.py",
+      "src/zonghe_model_cache/errors.py",
+      "src/zonghe_model_cache/flight.py",
+      "src/zonghe_model_cache/flight_errors.py",
+      "src/zonghe_model_cache/flight_identity.py",
+      "src/zonghe_model_cache/request_identity.py",
+      "src/zonghe_model_cache/store.py",
+      "src/zonghe_model_cache/store_entry.py",
+      "src/zonghe_model_cache/telemetry/__init__.py",
+      "src/zonghe_model_cache/telemetry/usage.py"
+    ]
+  },
+  "hash_modes": {
+    "RAW_BYTES": "hash file bytes exactly; for byte-sensitive/binary artifacts",
+    "TEXT_LF_CANONICAL": "hash bytes after normalizing ONLY line-ending bytes (CRLF->LF, lone CR->LF). No Unicode normalization, no whitespace stripping, no tabs, no decoding, no case folding, no reformatting, no line sorting."
+  },
+  "semantic_frozen_baseline": [
+    {
+      "path": "contracts/CACHE-KEY-MATERIAL-v1.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "b13c22fb22adab8c9711d0f99955b2b9a57fd59c3f7b00920d1f068064a49151"
+    },
+    {
+      "path": "contracts/CACHEABILITY-MATRIX-v1.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "27f89cd659095e49db9a94e65c089b6770c3f816d9702716932df5c82dd83a80"
+    },
+    {
+      "path": "contracts/CACHEABILITY-MATRIX-v1.schema.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "f4bc571e883bce637f585ea2425da4c911a8ddfde7b61b63c41841af0cb52baa"
+    },
+    {
+      "path": "contracts/CANONICAL-MODEL-REQUEST-v1.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "46bd99af5c212f160cb6b3afaa28fa3ab185c4388713ba2df838b7ceff6274ac"
+    },
+    {
+      "path": "contracts/CANONICAL-MODEL-RESPONSE-v1.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "6e4fad49108f5c81f957f267df80e167b269478f47fd4c4ffd38e04cff7213e9"
+    },
+    {
+      "path": "contracts/DURABLE-CACHE-ENTRY-v1.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "a098eb8fbb9e6b905d9ad3465dfdb3db35eb9c8b2d3ee06a94b6cc72c64f18ba"
+    },
+    {
+      "path": "contracts/MC0-CONTRACT-EPOCH-v1.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "d38d6d82a7960739e682545d453e92386f65ffb59272ed6d769d1ced624dac0a"
+    },
+    {
+      "path": "contracts/PROVIDER-DISPOSITION-v1.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "644004a962504c95db374ff9fc0d4ec58da1fde5a876df4f2060402bf7247f52"
+    },
+    {
+      "path": "contracts/PROVIDER-DISPOSITION-v1.schema.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "750c4b674fcc1e9aa79dbe77ceacdf44cc4c6df2ca5f99aa6a36cb8e073c0409"
+    },
+    {
+      "path": "contracts/REPLAY-PROJECTION-v1.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "89054efcd18c8864ebe33e1a581417a2272dc889422b46e5bafb840fcdd7be93"
+    },
+    {
+      "path": "contracts/STREAMING-NORMALIZATION-v1.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "beb721c91154a5dbd32307f04bc4f0130f5651eeb631e897a93d1fe2b41137a4"
+    },
+    {
+      "path": "contracts/USAGE-NORMALIZATION-v1.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "60679ff5c66bd085335a7e32d4eaf5d62deb108ec063a0eb0bd4c5ccdbf29d04"
+    },
+    {
+      "path": "contracts/WORKSPACE-NAMESPACE-v1.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "7996600c36fe4b9c7778ee51906ff6987edfcbfca83a44ab294e6d7fdfe019a3"
+    },
+    {
+      "path": "docs/MC0-INVARIANTS.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "b6c1478140b3d2d49cd4d7e4f8f10a0fac4a4ba8432fd1cc74049dfd0533defa"
+    },
+    {
+      "path": "docs/MC0-MODEL-CACHE-CONTRACT.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "6e7b514650fae979ff5adec53bce96170b81e60a06dd9ab3381895c9cf8d6aa2"
+    },
+    {
+      "path": "docs/MC0-PROVENANCE.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "005c9a0def3c62d4ee899da0f925d1ac5dedb7217cb1eb02ca3179c6f3407378"
+    },
+    {
+      "path": "docs/MC0-STAGE.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "d79a505ab23ba726f771bd3e5fd4c605c25ea7b01fe3dec0ae182f5a6c0b3bc8"
+    },
+    {
+      "path": "docs/MC0-THREAT-MODEL.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC0",
+      "sha256": "aab6d20a7302fc4d537a1efb23df20c902af328ec5b2528bd2263d7d33522df9"
+    },
+    {
+      "path": "docs/MC1-EXACT-REQUEST-IDENTITY.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC1",
+      "sha256": "6cbd62e2474e13342313c1d4a8bfa9f9f2921239026bba7b99d5465aec17ab58"
+    },
+    {
+      "path": "docs/MC1-R1-WORKSPACE-NAMESPACE-REPAIR.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC1",
+      "sha256": "9b9358d8db8a948487e824716772009b8d9dab8cbb1f26e60e3f2e66497458c0"
+    },
+    {
+      "path": "docs/MC2-DURABLE-RESPONSE-CAS.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC2",
+      "sha256": "c40b74e53cf2d32fa308517d65349c78f45bc47e5107e5bd76c3a97f0fb3d20a"
+    },
+    {
+      "path": "docs/MC2-R1-QUALIFICATION-CLOSURE.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC2",
+      "sha256": "5751fcf35c56be24f33d335caf39897284c61fc0733a46c8018d739206dec604"
+    },
+    {
+      "path": "docs/MC3-SINGLE-FLIGHT.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC3",
+      "sha256": "ac3f95be00ac5dcd05eaa9a7df62df1a7fc80ec7e812b0eb4499cd50fa2c74cc"
+    },
+    {
+      "path": "docs/MC4-TELEMETRY-ACCOUNTING.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "0e1019bf688010a16d75e1c768a9a5a24d2d4e5f8e3bd46e0fae7acc6bc6bf10"
+    },
+    {
+      "path": "pyproject.toml",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "PROJECT_GOVERNANCE",
+      "sha256": "c4c81c320847514357062dab3421dcf3e851089e7275edcc77eb3335802eb8cd"
+    },
+    {
+      "path": "src/zonghe_model_cache/__init__.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "37844000e1c31084bfd131edd904772188054d054f7640fbc92ae020650279c9",
+      "sha256_previous_cp1": "0b25837aa8c9d7c55a0b29da52d85aad001dc1314cd36cf6912f88b727eddf43",
+      "opt1_justification": "OPT1: removed the unused PHASE / IMPLEMENTED_PHASES module constants; the scope declarations that tests and documents actually read (MC4_SCOPE, PERSISTENT_TELEMETRY_SINK, SEMANTIC_CACHE) are retained."
+    },
+    {
+      "path": "src/zonghe_model_cache/canonical_json.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC1",
+      "sha256": "820b7c0209441a94a8fc01d132a988fe0a09e79f7dbfc4a67741abb6ff5c53ea"
+    },
+    {
+      "path": "src/zonghe_model_cache/composition/__init__.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "24cd88a96c0f358d5fa0d4b6d8affe3e76c69f1af0fc3e4b30663011843b4fcf",
+      "sha256_previous_cp1": "f1d72a9e7888f94d20da8677f78eb1c4be3e215177c2e9506049ce3b2e458b26",
+      "opt1_justification": "OPT1: the harness derives its fixed request identity once and reuses it through lookup, capture and key-material paths (previously up to three full derivations per composed call); the unused _started_generation method removed. Emitted events and outcomes are unchanged."
+    },
+    {
+      "path": "src/zonghe_model_cache/contracts.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC1",
+      "sha256": "e1e05fef93961af8cc749bdef49b23f200d371c4e9e3a4531106d51d232ae64b"
+    },
+    {
+      "path": "src/zonghe_model_cache/errors.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC1",
+      "sha256": "44ca860aca9aa16c21acee228d88821f1ef758c6e406e97ee9b1e753db1c5ba7",
+      "sha256_previous_cp1": "454f5501ca9289f33521aae0e5eec161411957ad34b665f9bf04b9e7e8133121",
+      "opt1_justification": "OPT1: removed the unused RuntimeContractDrift.REVIEW_BANNER duplicate; the banner remains defined where it is used (request_identity, runtime_bridge)."
+    },
+    {
+      "path": "src/zonghe_model_cache/flight.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC3",
+      "sha256": "2d98e0648b794bc4d2f43f55b8285e30229355e0abf53405c99349eab9665607",
+      "sha256_previous_cp1": "26450109d9f5e92dde9669fe14cc0bb6e36057af71b8d06f59cab50ce5cab41b",
+      "opt1_justification": "OPT1: removed the unused SingleFlightCoordinator.active_keys introspection method; registry, lock discipline and lifecycle semantics untouched."
+    },
+    {
+      "path": "src/zonghe_model_cache/flight_errors.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC3",
+      "sha256": "62556b31b53586fc189a1b2870a41fbe591eee24928da90d3af1576f4afd27fe",
+      "sha256_previous_cp1": "2898d4b3f471d1c377cf08141a21a5d519a6f06ffbf1f35055e8c9f755845c52",
+      "opt1_justification": "OPT1: removed the unused FlightOutcome constant class and LIFECYCLE_STATES declaration; the typed failure vocabulary actually used by flight.py is unchanged."
+    },
+    {
+      "path": "src/zonghe_model_cache/flight_identity.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC3",
+      "sha256": "a6e70044652e3ff339a9ddfb4efc82daa79e114288e20764516f23690540e729",
+      "sha256_previous_cp1": "c21c75ec2c40b785b9adfc46f149a2ae9d672c71aa38530643a4e10cf09aeaaf",
+      "opt1_justification": "OPT1: profile_digest and flight_key_digest are memoized (pure functions of immutable frozen dataclasses); the unused _USERINFO regex and the never-called _UnspecifiedPolicy.as_dict removed. The opaque-token secret boundary is untouched."
+    },
+    {
+      "path": "src/zonghe_model_cache/request_identity.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC1",
+      "sha256": "fbd57fd87ef1618146fe28ca9c0d976382c1b11dea91ba15aaf3b4a1857e3c76",
+      "sha256_previous_cp1": "3c571ae402aad64b56347a6fe435388e554890ea9965ad5d3903db68a6e7064e",
+      "opt1_justification": "OPT1: the frozen Draft 2020-12 request validator is compiled once per process (lru_cache) instead of once per validation; the frozen schema, the digest recipe and every acceptance or refusal decision are unchanged."
+    },
+    {
+      "path": "src/zonghe_model_cache/runtime_bridge.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC1",
+      "sha256": "780f6c78a833e02be4111080130cae9f7937d9366c6272892e5d1679fd771d90"
+    },
+    {
+      "path": "src/zonghe_model_cache/store.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC2",
+      "sha256": "e3d4c9888916c72841cb2446c4fcda4c5b7c5c82b8af4761bcd8e7f1d071d172",
+      "sha256_previous_cp1": "5eb5ea354644388fcb9308c4e2536d3e812d07857d8d0b6ca525368ef502b513",
+      "opt1_justification": "OPT1: capture derives the MC1 identity once and serializes the durable entry once (the identity is passed into the builder and the builder-validated entry is not re-validated; caller-supplied entries still are); lookup hashes the EXACT stored bytes against entry_digest (previously it re-serialized the decoded document first) and computes the requested key locator once; the redundant per-connection journal_mode pragma moved to initialization (WAL is a persistent file property adopted once); dead crash-injection scaffolding (_InjectedCrash, CRASH_POINTS, default_store_path) removed; the two strict JSON decoders merged; the store-format version check deduplicated. Every lookup check, every crash point and every refusal vocabulary member is unchanged."
+    },
+    {
+      "path": "src/zonghe_model_cache/store_entry.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC2",
+      "sha256": "40f744046b34d962ab8cdc5ff9f28ced694dca9e67f7d276f58dcbc844cc17d6",
+      "sha256_previous_cp1": "5b98efbd8592a53fe980e37f0ac67527a6c7b89b9bdd8f4c00a82a7bd5f03a14",
+      "opt1_justification": "OPT1: the frozen response and durable-entry validators are compiled once per process (lru_cache over the frozen artifact loader); added entry_digest_of_bytes so the storage digest can be computed over already-canonical bytes; module-level hashlib import."
+    },
+    {
+      "path": "src/zonghe_model_cache/store_errors.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC2",
+      "sha256": "1e94390c5fbe89273d1b9421e3b417d0c3f4b1b1790685f6e3b56de47d9059ee"
+    },
+    {
+      "path": "src/zonghe_model_cache/store_location.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC2",
+      "sha256": "d9c676d1f85b1598852a50e9cdf3ebcd6c7d15b7631b71d19a6aebeea47dc788"
+    },
+    {
+      "path": "src/zonghe_model_cache/telemetry/__init__.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "68388e55e2ec6ee98d0fe2e389bdabe9ead891336304b78ed33a86cd11f23483",
+      "sha256_previous_cp1": "8d98150ca2d2b67028d568a7f07a6f5ed4f913cf48cac7b70d06a5f305cd02df",
+      "opt1_justification": "OPT1: removed the duplicate scope constants from the subpackage; the canonical declarations (MC4_SCOPE, PERSISTENT_TELEMETRY_SINK, SEMANTIC_CACHE) remain at the package root where tests and documents read them."
+    },
+    {
+      "path": "src/zonghe_model_cache/telemetry/aggregator.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "6d618f24e3046a9cce6b455d9b810f94941784a006696636e846df194bc931d1"
+    },
+    {
+      "path": "src/zonghe_model_cache/telemetry/cache_age.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "ce78b1907443a88538f60b04e479a430716ae3f31a29c762beae059bb93fc2c6"
+    },
+    {
+      "path": "src/zonghe_model_cache/telemetry/events.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "0565d1feba738fc8ffb5ce682e85d568bbebac8c806fdc5956a511f536983c56"
+    },
+    {
+      "path": "src/zonghe_model_cache/telemetry/pricing.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "31ac965d6343fa86086ab2e6eaf0b0154f06711687a6551f5cd79153f601ffa5"
+    },
+    {
+      "path": "src/zonghe_model_cache/telemetry/safety.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "36b95a76e65552d79e8a1139af96e5c87c99d63d1358f1f2fe8a667bfcb8a6cd"
+    },
+    {
+      "path": "src/zonghe_model_cache/telemetry/usage.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC4",
+      "sha256": "3c81559d2a301f04afe13f675b77ccc4db6450f26436dc3341fe5e3e14e8bf1b",
+      "sha256_previous_cp1": "56f551f305ffe65111460916c876b696238e52222834d1c97cad66882994cec1",
+      "opt1_justification": "OPT1: removed the unused KnownUnknownSum.total_samples property; as_dict output and the known/unknown accounting rules are unchanged."
+    },
+    {
+      "path": "src/zonghe_model_cache/workspace_namespace.py",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "semantic_owner_phase": "MC1",
+      "sha256": "9cfb84bf4b004e65606d06d455af462c802559edd3b06c4e7b8d4040ed796b7f"
+    }
+  ],
+  "qualification_evidence_baseline": [
+    {
+      "path": "outputs/MC0-F-ADVERSARIAL-REVIEW.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC0",
+      "sha256": "f11cce6fdac7e631f1c0cd528438cdfb08e1a9a44c79b184dbe0f859a9451899"
+    },
+    {
+      "path": "outputs/MC0-F-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC0",
+      "sha256": "bbadee0152e139e22cb5f342747284f49ed3b3e2c6da13dfa0128c1dd2bdcefd"
+    },
+    {
+      "path": "outputs/MC0-F-HISTORY.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC0",
+      "sha256": "3ae73468617b83dd3dc6c273894fbbc78c3073aa0cd7e1796ff50127447d383a"
+    },
+    {
+      "path": "outputs/MC0-F-R1-ADVERSARIAL-REVIEW.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC0",
+      "sha256": "e9cd07ce624dcc261653a8a3bd2e685cd62804dccb9d4c82708b84cf0ef9c594"
+    },
+    {
+      "path": "outputs/MC0-F-R1-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC0",
+      "sha256": "8737b26893babb92cf5d17c3d0c6bc919dc6b3ae4b61540d5c01661911ab7c9a"
+    },
+    {
+      "path": "outputs/MC0-F-R2-AMENDMENTS.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC0",
+      "sha256": "5df006bf3990409d9dcf91bd906f881b1dbc80e02e6b1a71af5aa53b0656ee84"
+    },
+    {
+      "path": "outputs/MC0-F-R2-HISTORY.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC0",
+      "sha256": "e7f4b73c3f8f372e1d765d595c5093c09a8c0895befee39b18e02fe6cbe90e3d"
+    },
+    {
+      "path": "outputs/MC0-R-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC0",
+      "sha256": "a2ef2ee9a2c72d57c76f5551727376c41afc1f39c26fc4dd78d87084b905d2cf"
+    },
+    {
+      "path": "outputs/MC1-FROZEN-INPUT-MANIFEST.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC1",
+      "sha256": "b7b4c0ecf67c2eeea201631194fb09d0ce8a4c715d8f61860b214961eac6599d"
+    },
+    {
+      "path": "outputs/MC1-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC1",
+      "sha256": "4157f191621838050b009944f09990617f2c8a3e3f86237b0470656a157d1921"
+    },
+    {
+      "path": "outputs/MC1-IDENTITY-VECTORS.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC1",
+      "sha256": "98004f97de76f510fb0b3dda4b08b6ec01407c4f35ec4bf98bc18c9e380d13db"
+    },
+    {
+      "path": "outputs/MC1-MUTATION-TESTING.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC1",
+      "sha256": "8fa779465dd0a2f887a6b113267b3e16b5628b89d15beba82093592e5df3d4af",
+      "sha256_previous_cp1": "1090ff02231eea2107b18dfe2f86b14758a1672640d7e5064e9aee5c01eef96d",
+      "opt1_justification": "OPT1 qualification re-run against the optimized stack: 16/16 mutations detected, unchanged discrimination. The file is the tool's own output artifact."
+    },
+    {
+      "path": "outputs/MC1-R1-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC1",
+      "sha256": "c33b9c93b015624bd981ee1a2258ef9e4643e9e6b1d527bafa28ce0acd0b9d81"
+    },
+    {
+      "path": "outputs/MC2-CONCURRENCY.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "f9de4fc8c38169c4b7e1f388c7e219e268272a3bcac58f6abd2472b63da11708"
+    },
+    {
+      "path": "outputs/MC2-CRASH-MATRIX.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "6e92c07b80dd1b4296a51b58d57130a28644f8fa98910e5aa7423c1a7af3421d"
+    },
+    {
+      "path": "outputs/MC2-FROZEN-INPUT-MANIFEST.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "00ef94fceb0ffc54e16155b7909f09a7fdb6df0131b62e02547be9d50d416970",
+      "sha256_previous_cp1": "ad398b0939e1d2e8903a8a644dfed1bee69db383ac5e36fdb2343ba700fdd5d3",
+      "opt1_justification": "OPT1: rebaselined in place (CP1 precedent) so its recorded hashes describe the OPT1-authorized state of the two changed MC1 identity modules; the previous values are preserved per entry under sha256_before_opt1."
+    },
+    {
+      "path": "outputs/MC2-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "36937d8e33d6b018e4d6b94a0c22892f9757e1f427f3bf1491ef37631b9130da"
+    },
+    {
+      "path": "outputs/MC2-INDEPENDENT-VERIFY.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "e887d73cfcb594fab4bd64ee9c706873cfcf9133b81860f1e3dcd73fb69fc73c"
+    },
+    {
+      "path": "outputs/MC2-MUTATION-TESTING.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "6901abb24c494f584dc182817b304de61ee00aedb6343cb906c6722608428cf4",
+      "sha256_previous_cp1": "65692a0bfbeea43fc83f2eaeb1a8aab2e0152f9441bdf83925e8599428c135fa",
+      "opt1_justification": "OPT1 qualification re-run against the optimized stack: 17/17 mutations detected. The M2b mutation anchor was updated to the OPT1 code shape (the lookup digest check now reads entry_digest_of_bytes over the exact stored bytes); the mutation's intent -- a corrupt digest collapsing into MISS must be detected -- is unchanged."
+    },
+    {
+      "path": "outputs/MC2-R1-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "52e1fe1ca05a18b65012ed498b67d14572fe40032768444e2752b373de23083e"
+    },
+    {
+      "path": "outputs/MC2-R1-READER-VISIBILITY.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "f7dd0a68ef96ed40e0468555afb2adf892a165b2e60d1959e3e7b25ce9e121d4"
+    },
+    {
+      "path": "outputs/MC2-R1-STORE-LOCATION-POLICY.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "ed623462085724581522d60fcc36ba5f7eac466968fde6fa7764ead968a08847"
+    },
+    {
+      "path": "outputs/MC2-STORE-FORMAT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC2",
+      "sha256": "8266cb447255f50f97c6016c54a868d12d9c6ac78e11f86ab4667c27668c92c2"
+    },
+    {
+      "path": "outputs/MC3-FROZEN-INPUT-MANIFEST.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "380e859e5cd6cd1ce924744fb055f6dad64daa2a2bff47c30355a3770466873a"
+    },
+    {
+      "path": "outputs/MC3-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "ed237effc8fc3cb57c8f1e14ec19b6955d2e1eb50798e1f9e260f88e55ad6849"
+    },
+    {
+      "path": "outputs/MC3-INDEPENDENT-VERIFY.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "663b541c64e58ec2c4eb78428ac7e93e2d77e220a119fb5644c2022123f74c4e"
+    },
+    {
+      "path": "outputs/MC3-LEAD-MUTATION-TESTING.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "c6e3947b429051e678187fae875e905d8bd78a629f05b1787ccc198205a1bddf"
+    },
+    {
+      "path": "outputs/MC3-MUTATION-TESTING.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "aa34e974dac6d8beb63d7453ebfd69d7c17440eb66c5d8063ae48fd845713576",
+      "sha256_previous_cp1": "9a74d586c47364d8c2b95aaa8984a112b1c92b5342b91bbcd13f8affadbb516a",
+      "opt1_justification": "OPT1 qualification re-run against the optimized stack: results identical to the accepted MC3 record (same 8/12 set). The four focused-suite residuals are the pre-existing MC3 state, not an OPT1 regression; M1/M6 are detected by their focused companions M1'/M6' in MC3-R1-MUTATION-TESTING.json, and M12's anchor was already missing before OPT1."
+    },
+    {
+      "path": "outputs/MC3-R1-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "5f300baa71dd3a41ef307efb348ed4e3a073b838102aa3f7372f960012a7e883"
+    },
+    {
+      "path": "outputs/MC3-R1-INDEPENDENT-VERIFY.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "43805f64152ee1a1e2465b7defdbb8150c3f17443c14c8ad911d3bcc42c1f067"
+    },
+    {
+      "path": "outputs/MC3-R1-MUTATION-SET.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "38991742fb923a3de082f4143f89393645b896cd1017f092f6430a00ff0e823d"
+    },
+    {
+      "path": "outputs/MC3-R1-MUTATION-TESTING.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "438c62911df1ced7cd0a147da29141f3c72f7a83c576addc4059b3bd47e61021"
+    },
+    {
+      "path": "outputs/MC3-R1-REPAIR.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC3",
+      "sha256": "78ec67613f49065a04f506dca52bcfc14aaa61641792f87eb7ea2eadbfb13628"
+    },
+    {
+      "path": "outputs/MC4-COMPOSITION-EVIDENCE.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC4",
+      "sha256": "340495749cff307d4ed9ad06c41f0f48c63d80e6d9243effc14d13368335c700"
+    },
+    {
+      "path": "outputs/MC4-FROZEN-INPUT-MANIFEST.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC4",
+      "sha256": "854d0802a79e9872ddfe946af9b2e7b6292bf1ee24c51f237c999aebadb53b0f"
+    },
+    {
+      "path": "outputs/MC4-GATE-VERDICT.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC4",
+      "sha256": "a70e50fda07b0547b156e7ce829e15a96defc7301db0020ff16b782101611771"
+    },
+    {
+      "path": "outputs/MC4-INDEPENDENT-VERIFY.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC4",
+      "sha256": "8ef0b6a031094e1e4f0e3dd2408896fb69472fc70b0511a3d8a32b3233d6b15a"
+    },
+    {
+      "path": "outputs/MC4-MUTATION-TESTING.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC4",
+      "sha256": "c7af11a4abfc6ccc5e35a0f597735c2003013cbcee10c039cea0106d3fbc557b"
+    },
+    {
+      "path": "outputs/MC4-TELEMETRY-SCHEMA.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "MC4",
+      "sha256": "bc20d1b78515a653a261901fb4590eb4efa6e613778122d21e7d1d84e2a35424"
+    },
+    {
+      "path": "outputs/PRE-MC5-CP0-MANIFEST.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "PRE-MC5-CP0",
+      "sha256": "893681519a1caca29a7315e351fd9b375746fb5ef55bcb57c79fffa7068d12f9"
+    },
+    {
+      "path": "outputs/PRE-MC5-CP0-REPORT.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "PRE-MC5-CP0",
+      "sha256": "29fc77b48743906b2572f78555a846a8bcde702d4f9799afe913e8f36abd30f0"
+    },
+    {
+      "path": "outputs/PRE-MC5-CP1-MANIFEST.json",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "PRE-MC5-CP1",
+      "sha256": "de3a00a1b20bfceacc9dc0ae49aa3aa4750b04b7d8155f536b32401717d7af0a"
+    },
+    {
+      "path": "outputs/PRE-MC5-CP1-REPORT.md",
+      "hash_mode": "TEXT_LF_CANONICAL",
+      "hash_mode_justification": "committed repository text governed by .gitattributes (* text=auto eol=lf); newline representation is a checkout artifact, not content",
+      "evidence_owner_phase": "PRE-MC5-CP1",
+      "sha256": "011e9331ef018d7b6623b32ba669214b34e9c42a3df0bbfa893cdb84416ef2ca"
+    }
+  ],
+  "counts": {
+    "semantic_frozen_baseline": 47,
+    "qualification_evidence_baseline": 43,
+    "changed_since_cp1": 15,
+    "unchanged_since_cp1": 73
+  },
+  "missing_paths": [],
+  "absolute_path_leaks": []
+}

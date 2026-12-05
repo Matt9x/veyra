@@ -1,0 +1,9 @@
+{
+  "expected_stop_state": "BUDGET_EXHAUSTED",
+  "expected_selected_cycle1": ["c-config"],
+  "expected_rejected_codes": {"c-test": ["BUDGET_LIMIT"]},
+  "expected_need_statuses": {"N1": "COVERED", "N2": "OPEN"},
+  "expected_metrics": {"evidence_need_coverage": 0.5, "redundant_retrieval_rate": 0.0, "provenance_completeness": 1.0},
+  "ground_truth_conflicts": 0,
+  "max_cycles": 3
+}

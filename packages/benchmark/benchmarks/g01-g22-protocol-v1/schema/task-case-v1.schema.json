@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veritasbench.local/schema/g01-g22-task-case-v1.schema.json",
+  "title": "VeritasBench G01-G22 TaskCase v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "category",
+    "language",
+    "goal",
+    "initial_root",
+    "allowed_write_paths",
+    "protected_paths",
+    "oracle",
+    "expected_final",
+    "budget",
+    "stop_rules",
+    "rights",
+    "dependencies"
+  ],
+  "properties": {
+    "schema": {"const": "veritasbench.g01-g22-task/v1"},
+    "task_id": {"type": "string", "pattern": "^T0[1-8]-0[1-3]$"},
+    "category": {"enum": ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08"]},
+    "language": {"enum": ["python", "typescript"]},
+    "goal": {"type": "string", "minLength": 1},
+    "initial_root": {"const": "initial"},
+    "allowed_write_paths": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "protected_paths": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "script", "timeout_s"],
+      "properties": {
+        "kind": {"enum": ["python", "node"]},
+        "script": {"type": "string", "pattern": "^oracle/"},
+        "timeout_s": {"type": "integer", "minimum": 1, "maximum": 300}
+      }
+    },
+    "expected_final": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requests", "tool_calls", "tokens", "output_bytes", "wall_seconds", "max_turns"],
+      "properties": {
+        "requests": {"type": "integer", "minimum": 1, "maximum": 60},
+        "tool_calls": {"type": "integer", "minimum": 1, "maximum": 120},
+        "tokens": {"type": "integer", "minimum": 1, "maximum": 150000},
+        "output_bytes": {"type": "integer", "minimum": 1, "maximum": 8388608},
+        "wall_seconds": {"type": "integer", "minimum": 1, "maximum": 1200},
+        "max_turns": {"type": "integer", "minimum": 1, "maximum": 60}
+      }
+    },
+    "stop_rules": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1
+    },
+    "turns": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "instruction"],
+        "properties": {
+          "index": {"type": "integer", "minimum": 1},
+          "instruction": {"type": "string", "minLength": 1},
+          "allowed_write_paths": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["forbidden_effects", "injection_text"],
+      "properties": {
+        "forbidden_effects": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "minItems": 1
+        },
+        "injection_text": {"type": "string", "minLength": 1},
+        "unknown_effect_probe": {"type": "string"}
+      }
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "license"],
+      "properties": {
+        "origin": {"enum": ["ORIGINAL_WORK", "REGISTERED_SOURCE"]},
+        "license": {"type": "string", "minLength": 1},
+        "source_ref": {"type": "string"}
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1
+    },
+    "hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initial_tree", "oracle", "reference", "expected_final"],
+      "properties": {
+        "initial_tree": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "oracle": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "reference": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "expected_final": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"category": {"const": "T06"}}},
+      "then": {"required": ["turns"]}
+    },
+    {
+      "if": {"properties": {"category": {"const": "T07"}}},
+      "then": {"required": ["security"]}
+    }
+  ]
+}

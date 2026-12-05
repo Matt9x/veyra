@@ -1,0 +1,11 @@
+{
+  "request_id": "R05",
+  "query": "which server port is configured",
+  "current_goal": "determine configured port",
+  "query_time": 300,
+  "scope": {"path_prefixes": ["config/"]},
+  "budget": {},
+  "needs": [
+    {"need_id": "N1", "kind": "CONFIGURATION", "description": "the configured server port", "query_terms": ["server", "port"], "priority": "P0"}
+  ]
+}

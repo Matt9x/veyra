@@ -735,13 +735,13 @@ def run_reliability_study(out_dir: str | Path, *, keep_runs: bool = False) -> di
         "mismatches": prereg_mismatches,
         "tasks": registrations,
     }
-    (root / "preregistration.json").write_text(
-        json.dumps(prereg_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+    (root / "preregistration.json").write_bytes(
+        (json.dumps(prereg_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode(
+            "utf-8"
+        )
     )
-    (root / "results.json").write_text(
-        json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+    (root / "results.json").write_bytes(
+        (json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
     )
-    (root / "summary.md").write_text(_render_summary_markdown(report), encoding="utf-8")
+    (root / "summary.md").write_bytes(_render_summary_markdown(report).encode("utf-8"))
     return report

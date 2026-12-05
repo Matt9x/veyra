@@ -2482,7 +2482,7 @@ class RuntimeLoop:
                     # lost answer (zero recall), a latched refusal repeats, and only
                     # a genuine first execution reaches Core — exactly once.
                     from .native_repair import finish_action_of
-                    from .real_core_client_v05 import NativeFinishResult
+                    from .real_core_client_v05 import CoreV05Refused, NativeFinishResult, RealCoreClientV05
                     key=(result.turn_id,action.call_id)
                     if self.autonomy_mode in {"auto_edit", "full_auto"}:
                         note = "Execution segment ended. The Host will obtain the current Core acceptance result."
@@ -2526,14 +2526,26 @@ class RuntimeLoop:
                     frontier,core_view,unavailable=self._read_frontier(log=log,epoch=epoch,turn=count,wall_time=time.time())
                     if unavailable:return stop("CORE_PROOF_UNAVAILABLE")
                     refs=derive_ref_projection(core_view=core_view,authority_epoch=epoch)
+                    if isinstance(self.core, RealCoreClientV05):
+                        try:
+                            acceptance = self.core.acceptance_status()
+                        except CoreV05Refused:
+                            # The formal proposal below still obtains Core's typed refusal.
+                            pass
+                        else:
+                            refs = refs.with_native_acceptance(acceptance)
                     for criterion,locator in self.core_settlement_refs:
                         refs=refs.with_core_settlement(locators=(locator,),criterion_id=criterion,authority_epoch=epoch)
                     if self.repair_scope is None:
-                        # Pre-slice shape: without a repair policy the original direct
-                        # proposal stays byte-identical (A7). Reachable only when no
-                        # durable finish fact exists for this call.
+                        # Without a repair policy, use the direct proposal. The replay
+                        # checks above already ruled out an existing durable finish fact.
                         self.finish_attempts_at_boundary+=1
-                        decision=self._propose_finish(epoch=epoch,refs=refs)
+                        try:
+                            decision = self._propose_finish(epoch=epoch, refs=refs)
+                        except CoreV05Refused as refusal:
+                            pending["status"] = "complete"
+                            save(pending)
+                            return stop("CORE_FINISH_REFUSED:" + refusal.code)
                         pending["status"]="complete";save(pending)
                         return stop("CORE_FINISH_PROPOSAL",outcome=RunOutcome.CORE_DECIDED,decision=decision)
                     if result_facts.get(key):

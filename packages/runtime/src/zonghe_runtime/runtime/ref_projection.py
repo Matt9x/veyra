@@ -32,7 +32,7 @@ projections read this turn**, and when Core has not disclosed a pairing, the sta
 - It is **not** a store. It is produced by `derive_ref_projection(...)` and replaced wholesale.
   There is no `add`, no `update`, no `remove`.
 
-**The honest limitation, recorded rather than hidden.** The signed ABI exposes the
+**The honest limitation, recorded rather than hidden.** The ZR-ABI/0.4 obligations view exposes the
 (criterion, evidence) *pair* only in the **missing** direction (`open_obligations` is
 `"crit::ev"`). In the **admitted** direction Core reports a flat evidence-id list, so the pairing
 is unavailable. This type therefore reports admitted evidence as `unpaired` and refuses to guess
@@ -53,18 +53,22 @@ each for a different reason:
    at every turn of a B1-shaped run, because the halves are strictly disjoint (see
    `derive_ref_projection`). A construction that cannot fire is not a mechanism.
 
-What remains is the truth: the ABI does not disclose the pairing, so a Runtime restricted to
+The obligations view does not disclose the pairing. Therefore a Runtime restricted to
 Core-origin facts cannot name an admitted `(criterion, evidence)` pair. Closing that requires a
 projection key the ABI does not have, i.e. an owner decision. Until then the Runtime under-proposes
-and Core refuses — which is a correct transaction, not a broken one.
+and Core refuses. The ZR-ABI/0.5 native acceptance response does disclose current criterion pairs.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
+from typing import TYPE_CHECKING
 
 from ..abi.authority import CoreFactView
+
+if TYPE_CHECKING:
+    from .real_core_client_v05 import NativeFinishResult
 
 #: The literal that marks every pair in this module as Core-derived. It is a `Literal`-style
 #: sentinel rather than a defaulted field so a Runtime-fabricated projection is *unrepresentable*
@@ -84,7 +88,7 @@ class RefOrigin(str, Enum):
     is reconstructing.
     """
 
-    #: Read from a Core projection this turn (`view(OBLIGATIONS)`).
+    #: Read from a Core projection this turn (native acceptance or `view(OBLIGATIONS)`).
     CORE_PROJECTION = "CORE_PROJECTION"
     #: Read from a Core DECISION this turn — specifically the `residual_deficit` Core attaches to a
     #: refusal. Core naming a deficit *is* Core naming the pairing it still wants.
@@ -242,6 +246,21 @@ class CoreOriginRefProjection:
             unproven_criteria=self.unproven_criteria,
             unavailable_reason=self.unavailable_reason,
         )
+
+    def with_native_acceptance(self, acceptance: NativeFinishResult) -> CoreOriginRefProjection:
+        """Include the current criterion pairs explicitly projected by Native Core."""
+        if acceptance.decided_under_authority_epoch != self.authority_epoch:
+            return self
+        pairs = tuple(
+            CoreOriginRef(
+                criterion_id=criterion.criterion_id,
+                evidence_id=reference,
+                read_under_authority_epoch=self.authority_epoch,
+            )
+            for criterion in acceptance.criteria if criterion.state != "PENDING"
+            for reference in criterion.core_refs
+        )
+        return replace(self, paired=(*self.paired, *pairs))
 
     def with_core_settlement(
         self,

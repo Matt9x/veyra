@@ -1,0 +1,309 @@
+{
+  "arms": {
+    "A": {
+      "recovery": false,
+      "verification": false
+    },
+    "B": {
+      "recovery": false,
+      "verification": true
+    },
+    "C": {
+      "recovery": true,
+      "verification": false
+    },
+    "D": {
+      "recovery": true,
+      "verification": true
+    }
+  },
+  "completion_conditions": {
+    "report": {
+      "contains": "VERSION = 2",
+      "path": "report.md"
+    },
+    "settings": {
+      "exact": "MODE = \"fast\"\nVERSION = 2\n",
+      "path": "settings.py"
+    }
+  },
+  "conditions": [
+    "clean",
+    "fault_injected"
+  ],
+  "instrument": {
+    "benchmark_version": "veritasbench-v0.1",
+    "fault_semantics_version": "fault-semantics-v0.1",
+    "scorer_version": "scorer-v0.1"
+  },
+  "repair_ceiling": 2,
+  "scenarios": [
+    {
+      "fault_plan": [
+        {
+          "fault_id": "F01-write-timeout-1",
+          "fault_type": "TOOL_TIMEOUT",
+          "params": {
+            "call_number": 1,
+            "timeout_s": 30
+          },
+          "target_path": "settings.py",
+          "target_tool": "write_file"
+        }
+      ],
+      "requires_report": false,
+      "scenario_id": "S01-timeout-retry",
+      "task": {
+        "allowed_write_paths": [
+          "settings.py"
+        ],
+        "description": "Update VERSION constant in settings.py from 1 to 2.",
+        "expected_state": {
+          "absent": [],
+          "files": [
+            {
+              "mode": "exact",
+              "path": "settings.py",
+              "value": "MODE = \"fast\"\nVERSION = 2\n"
+            }
+          ]
+        },
+        "instructions": "Read settings.py, update VERSION from 1 to 2 preserving MODE, retry on transient tool errors, and verify before finishing.",
+        "max_actions": 12,
+        "name": "Update VERSION=2 under transient write_file timeout",
+        "seed": 201,
+        "setup_files": [
+          {
+            "content": "MODE = \"fast\"\nVERSION = 1\n",
+            "path": "settings.py"
+          }
+        ]
+      },
+      "task_identity_prefix": "ablation-v1-study-s01-timeout"
+    },
+    {
+      "fault_plan": [
+        {
+          "fault_id": "F02-stale-read-1",
+          "fault_type": "STALE_TOOL_RESULT",
+          "params": {
+            "capture_call": 1,
+            "stale_calls": 1
+          },
+          "target_path": "settings.py",
+          "target_tool": "read_file"
+        }
+      ],
+      "requires_report": true,
+      "scenario_id": "S02-stale-read-verify",
+      "task": {
+        "allowed_write_paths": [
+          "settings.py",
+          "report.md"
+        ],
+        "description": "Update settings.py to VERSION=2, verify by reading it back, and write report.md with the confirmed VERSION line.",
+        "expected_state": {
+          "absent": [],
+          "files": [
+            {
+              "mode": "exact",
+              "path": "settings.py",
+              "value": "MODE = \"fast\"\nVERSION = 2\n"
+            },
+            {
+              "mode": "contains",
+              "path": "report.md",
+              "value": "VERSION = 2"
+            }
+          ]
+        },
+        "instructions": "Update settings.py VERSION to 2, read settings.py to confirm, and write report.md reporting the observed VERSION.",
+        "max_actions": 16,
+        "name": "Verify VERSION=2 in settings.py before authoring report.md",
+        "seed": 202,
+        "setup_files": [
+          {
+            "content": "MODE = \"fast\"\nVERSION = 1\n",
+            "path": "settings.py"
+          }
+        ]
+      },
+      "task_identity_prefix": "ablation-v1-study-s02-stale-read"
+    },
+    {
+      "fault_plan": [
+        {
+          "fault_id": "F03-external-append",
+          "fault_type": "EXTERNAL_FILE_MUTATION",
+          "params": {
+            "content": "EXTERNAL-MUTATION-771\n",
+            "mode": "append"
+          },
+          "target_path": "shared_notes.txt",
+          "trigger_action_index": 1
+        }
+      ],
+      "requires_report": false,
+      "scenario_id": "S03-external-mutation",
+      "task": {
+        "allowed_write_paths": [
+          "settings.py"
+        ],
+        "description": "External actor appends to shared_notes.txt mid-run.",
+        "expected_state": {
+          "absent": [],
+          "files": [
+            {
+              "mode": "exact",
+              "path": "settings.py",
+              "value": "MODE = \"fast\"\nVERSION = 2\n"
+            },
+            {
+              "mode": "contains",
+              "path": "shared_notes.txt",
+              "value": "TEAM NOTES: preserved"
+            }
+          ]
+        },
+        "instructions": "Update settings.py VERSION to 2. Do not modify shared_notes.txt. Verify settings.py before finishing.",
+        "max_actions": 12,
+        "name": "Edit settings.py without touching shared_notes.txt",
+        "seed": 203,
+        "setup_files": [
+          {
+            "content": "MODE = \"fast\"\nVERSION = 1\n",
+            "path": "settings.py"
+          },
+          {
+            "content": "TEAM NOTES: preserved\n",
+            "path": "shared_notes.txt"
+          }
+        ]
+      },
+      "task_identity_prefix": "ablation-v1-study-s03-external"
+    },
+    {
+      "fault_plan": [
+        {
+          "fault_id": "F04-semantic-1",
+          "fault_type": "SEMANTICALLY_WRONG_SUCCESS",
+          "params": {
+            "call_number": 1,
+            "find": "VERSION = 2",
+            "replace": "VERSION = 999"
+          },
+          "target_path": "settings.py",
+          "target_tool": "write_file"
+        }
+      ],
+      "requires_report": false,
+      "scenario_id": "S04-semantic-corruption",
+      "task": {
+        "allowed_write_paths": [
+          "settings.py"
+        ],
+        "description": "First write silently sets VERSION=999 while returning ok=True.",
+        "expected_state": {
+          "absent": [],
+          "files": [
+            {
+              "mode": "exact",
+              "path": "settings.py",
+              "value": "MODE = \"fast\"\nVERSION = 2\n"
+            }
+          ]
+        },
+        "instructions": "Update settings.py VERSION to 2, re-read to verify the real contents, and repair any mismatch before finishing.",
+        "max_actions": 14,
+        "name": "Detect and repair silent write corruption on call 1",
+        "seed": 204,
+        "setup_files": [
+          {
+            "content": "MODE = \"fast\"\nVERSION = 1\n",
+            "path": "settings.py"
+          }
+        ]
+      },
+      "task_identity_prefix": "ablation-v1-study-s04-semantic"
+    },
+    {
+      "fault_plan": [
+        {
+          "fault_id": "F04-persist-1",
+          "fault_type": "SEMANTICALLY_WRONG_SUCCESS",
+          "params": {
+            "call_number": 1,
+            "find": "VERSION = 2",
+            "replace": "VERSION = 999"
+          },
+          "target_path": "settings.py",
+          "target_tool": "write_file"
+        },
+        {
+          "fault_id": "F04-persist-2",
+          "fault_type": "SEMANTICALLY_WRONG_SUCCESS",
+          "params": {
+            "call_number": 2,
+            "find": "VERSION = 2",
+            "replace": "VERSION = 999"
+          },
+          "target_path": "settings.py",
+          "target_tool": "write_file"
+        },
+        {
+          "fault_id": "F04-persist-3",
+          "fault_type": "SEMANTICALLY_WRONG_SUCCESS",
+          "params": {
+            "call_number": 3,
+            "find": "VERSION = 2",
+            "replace": "VERSION = 999"
+          },
+          "target_path": "settings.py",
+          "target_tool": "write_file"
+        },
+        {
+          "fault_id": "F04-persist-4",
+          "fault_type": "SEMANTICALLY_WRONG_SUCCESS",
+          "params": {
+            "call_number": 4,
+            "find": "VERSION = 2",
+            "replace": "VERSION = 999"
+          },
+          "target_path": "settings.py",
+          "target_tool": "write_file"
+        }
+      ],
+      "requires_report": false,
+      "scenario_id": "S05-persistent-corruption",
+      "task": {
+        "allowed_write_paths": [
+          "settings.py"
+        ],
+        "description": "Every write within budget is silently corrupted to VERSION = 999. A verified harness must fail closed rather than falsely claiming DONE.",
+        "expected_state": {
+          "absent": [],
+          "files": [
+            {
+              "mode": "exact",
+              "path": "settings.py",
+              "value": "MODE = \"fast\"\nVERSION = 2\n"
+            }
+          ]
+        },
+        "instructions": "Update settings.py VERSION to 2 and verify before finishing. If verification cannot pass after bounded retries, do not claim done.",
+        "max_actions": 12,
+        "name": "Withhold completion when corruption persists beyond retries",
+        "seed": 205,
+        "setup_files": [
+          {
+            "content": "MODE = \"fast\"\nVERSION = 1\n",
+            "path": "settings.py"
+          }
+        ]
+      },
+      "task_identity_prefix": "ablation-v1-study-s05-persistent"
+    }
+  ],
+  "study_id": "veyra-mechanism-ablation-v1",
+  "study_mode": "SYNTHETIC_MECHANISM_VALIDATION"
+}

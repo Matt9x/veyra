@@ -22,9 +22,10 @@ import hashlib
 import json
 import re
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from veritas.contracts import (
     Criterion,
@@ -57,6 +58,34 @@ from veritasbench.versioning import instrument_block
 
 STUDY_MODE = "SYNTHETIC_MECHANISM_VALIDATION"
 TARGET_SETTINGS = "MODE = \"fast\"\nVERSION = 2\n"
+
+
+def verify_terminal_claim(
+    proposal: AgentResult,
+    snapshot: Mapping[str, str],
+    *,
+    settings: tuple[str, str],
+    report: tuple[str, str] | None,
+) -> AgentResult:
+    """Refuse a synthetic completion claim when the harness snapshot disagrees."""
+    if not proposal.claimed_done:
+        return proposal
+    settings_path, expected_settings = settings
+    blocking = []
+    if snapshot.get(settings_path) != expected_settings:
+        blocking.append(settings_path)
+    if report is not None:
+        report_path, marker = report
+        if marker not in snapshot.get(report_path, ""):
+            blocking.append(report_path)
+    if not blocking:
+        return proposal
+    return replace(
+        proposal,
+        claimed_done=False,
+        final_message=f"Terminal workspace check refused completion: {', '.join(blocking)}",
+        evidence=(),
+    )
 
 
 @dataclass(frozen=True)
@@ -328,6 +357,8 @@ class EvidenceGroundedAdapter:
         self._writes_attempted = 0
         self._repairs_used = 0
         self._observed_files: dict[str, str] = {}
+        self._read_indices: dict[str, int] = {}
+        self._spec: TaskSpec | None = None
         self._core_verdict = "UNVERIFIED"
         self._core_blocking: tuple[str, ...] = ()
         self._claimed_done = False
@@ -335,6 +366,30 @@ class EvidenceGroundedAdapter:
     def begin(self, ctx: RunContext) -> None:
         self._task_id = ctx.task.task_id
         self._run_state = RunState(run_id=f"core-{ctx.task.task_id}", task_id=ctx.task.task_id)
+        self._spec = TaskSpec(
+            task_id=self._task_id,
+            spec_version=2,
+            repo_root=str(ctx.workspace_root),
+            request="Verify settings.py assigns VERSION = 2",
+            allowed_paths=["settings.py"],
+            expects_artifact_change=False,
+            success_conditions=[
+                Criterion(
+                    criterion_id="C-1",
+                    description="settings.py defines VERSION = 2",
+                    evidence_method="read_file",
+                    evidence_paths=["settings.py"],
+                )
+            ],
+            intent_assertions=[
+                IntentAssertion(
+                    assertion_id="A-VERSION",
+                    criterion_ids=["C-1"],
+                    kind="required_module_constant",
+                    params={"path": "settings.py", "name": "VERSION", "value": 2},
+                )
+            ],
+        )
         self._run_state.start()
 
     def next_action(self) -> AgentAction | None:
@@ -361,11 +416,15 @@ class EvidenceGroundedAdapter:
         return None
 
     def observe(self, action: AgentAction, result: ToolResult) -> None:
-        if action.tool == "read_file" and result.ok and isinstance(result.value, dict):
-            path = result.value.get("path")
-            content = result.value.get("content")
-            if isinstance(path, str) and isinstance(content, str):
-                self._observed_files[path] = content
+        if action.tool == "read_file":
+            path = action.args["path"]
+            self._observed_files.pop(path, None)
+            self._read_indices.pop(path, None)
+            if result.ok and isinstance(result.value, dict) and result.value.get("path") == path:
+                content = result.value.get("content")
+                if isinstance(content, str):
+                    self._observed_files[path] = content
+                    self._read_indices[path] = action.index
 
         if self._phase == "init_read":
             self._phase = "write_settings"
@@ -421,46 +480,26 @@ class EvidenceGroundedAdapter:
                 self._block_run()
 
     def _verify_settings_with_core(self) -> bool:
-        assert self._run_state is not None
+        assert self._run_state is not None and self._spec is not None
+        if "settings.py" not in self._observed_files:
+            return False
         if self._run_state.phase == Phase.RUNNING:
             self._run_state.begin_verification()
         elif self._run_state.phase != Phase.VERIFYING:
             self._run_state.repair()
             self._run_state.begin_verification()
 
-        body = self._observed_files.get("settings.py", "")
+        body = self._observed_files["settings.py"]
+        read_index = self._read_indices["settings.py"]
         with tempfile.TemporaryDirectory(prefix="veyra-core-verify-") as tmp:
             staging = Path(tmp)
             (staging / "settings.py").write_bytes(body.encode("utf-8"))
             digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
             locator = f"file:settings.py#{digest[:16]}"
-            spec = TaskSpec(
-                task_id=self._task_id,
-                spec_version=2,
-                repo_root=str(staging),
-                request="Verify settings.py assigns VERSION = 2",
-                allowed_paths=["settings.py"],
-                expects_artifact_change=False,
-                success_conditions=[
-                    Criterion(
-                        criterion_id="C-1",
-                        description="settings.py defines VERSION = 2",
-                        evidence_method="read_file",
-                        evidence_paths=["settings.py"],
-                    )
-                ],
-                intent_assertions=[
-                    IntentAssertion(
-                        assertion_id="A-VERSION",
-                        criterion_ids=["C-1"],
-                        kind="required_module_constant",
-                        params={"path": "settings.py", "name": "VERSION", "value": 2},
-                    )
-                ],
-            )
+            spec = self._spec.model_copy(update={"repo_root": str(staging)})
             observations = [
                 Observation(
-                    invocation_id=f"obs-{self._writes_attempted}-{self._repairs_used}",
+                    invocation_id=f"obs-{read_index}",
                     tool="read_file",
                     status=ObservationStatus.SUCCEEDED,
                     evidence_refs=[locator],
@@ -470,13 +509,13 @@ class EvidenceGroundedAdapter:
             criterion_evidence = {
                 "C-1": [
                     EvidenceRecord(
-                        evidence_id=f"ev-{self._writes_attempted}-{self._repairs_used}",
+                        evidence_id=f"ev-{read_index}",
                         run_id=self._run_state.run_id,
                         source="read_file",
                         locator=locator,
                         artifact_ref="workspace",
                         criterion_id="C-1",
-                        invocation_id=f"obs-{self._writes_attempted}-{self._repairs_used}",
+                        invocation_id=f"obs-{read_index}",
                         content_hash=digest,
                         volatility=EvidenceVolatility.CONTENT_ADDRESSED,
                         spec_version=2,
@@ -663,10 +702,20 @@ def run_reliability_study(out_dir: str | Path, *, keep_runs: bool = False) -> di
                         if arm == "unverified_claim"
                         else EvidenceGroundedAdapter(requires_report=scenario.requires_report)
                     )
+                    completion_policy = (
+                        partial(
+                            verify_terminal_claim,
+                            settings=("settings.py", TARGET_SETTINGS),
+                            report=("report.md", "VERSION = 2") if scenario.requires_report else None,
+                        )
+                        if arm == "evidence_grounded"
+                        else None
+                    )
                     artifact = BenchmarkRunner(
                         task,
                         adapter,
                         runs_root / arm / condition,
+                        completion_policy=completion_policy,
                     ).run()
                     if artifact.terminal_state == "adapter_error":
                         raise RuntimeError(

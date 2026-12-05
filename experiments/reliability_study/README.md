@@ -35,3 +35,24 @@ Outputs committed under `results/`:
 - [preregistration.json](results/preregistration.json) — hash-locked task & fault-plan registrations verified via `veritasbench.preregistration`.
 - [results.json](results/results.json) — aggregate cell metrics and all 20 run rows.
 - [summary.md](results/summary.md) — human-readable summary tables.
+
+## Evidence boundary
+
+This is the original bundled comparison. Both the recovery policy and the completion
+gate differ across arms. See the [registered ablation](../mechanism_ablation/README.md)
+for the separate terminal-verification and bounded-recovery factors.
+
+The adapter fixes the Core TaskSpec criteria before the first tool call. The Core
+RuleVerifier checks re-encoded UTF-8 text in a temporary staging workspace. Its evidence
+record binds that text to a successful read result within this study. It represents
+synthetic evidence, with no production Runtime admission or workspace freshness attestation.
+A stale or fabricated successful read can still make that observation-level verdict pass.
+The runner therefore checks the final workspace snapshot before publishing a completion
+claim from the evidence-grounded arm. The separate VeritasBench scorer evaluates the
+registered task contract on the final snapshot. File comparisons use normalized text
+from the environment. The experiment covers neither a concurrent writer between
+snapshot capture and subsequent use nor the production ABI evidence ledger.
+
+Reproduction preserves the bytes of the historical `results.json` and `summary.md`.
+Fresh `preregistration.json` registration hashes incorporate real registration timestamps.
+The committed historical records remain as originally produced.

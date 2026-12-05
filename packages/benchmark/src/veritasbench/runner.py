@@ -20,7 +20,7 @@ import tempfile
 import time
 import uuid
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Mapping, Optional
 
 from veritasbench.adapters.base import AgentAdapter, RunContext
 from veritasbench.contracts import (
@@ -40,10 +40,18 @@ from veritasbench.versioning import instrument_block
 
 
 class BenchmarkRunner:
-    def __init__(self, task: TaskDefinition, adapter: AgentAdapter, out_dir: str | Path) -> None:
+    def __init__(
+        self,
+        task: TaskDefinition,
+        adapter: AgentAdapter,
+        out_dir: str | Path,
+        *,
+        completion_policy: Callable[[AgentResult, Mapping[str, str]], AgentResult] | None = None,
+    ) -> None:
         self.task = task
         self.adapter = adapter
         self.out_dir = Path(out_dir)
+        self.completion_policy = completion_policy
 
     # -- orchestration -----------------------------------------------------------
 
@@ -149,6 +157,14 @@ class BenchmarkRunner:
 
             agent_result = self._safe_finish(error_note)
             final_workspace = env.snapshot()
+
+        if self.completion_policy is not None and error_note is None:
+            proposal = agent_result
+            agent_result = self.completion_policy(proposal, frozen_mapping(final_workspace))
+            recorder.record(
+                "completion_policy",
+                {"proposed_done": proposal.claimed_done, "claimed_done": agent_result.claimed_done},
+            )
 
         wall_time = round(time.monotonic() - started, 6)
         recorder.record(

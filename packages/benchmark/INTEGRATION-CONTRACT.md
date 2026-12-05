@@ -87,6 +87,13 @@ Per run, one directory `<out>/<run_id>/`:
   the sandbox `workspace_root`; adapters must not point real user
   repositories at the benchmark.
 
+
+An experiment may supply an explicit host completion policy to the synthetic runner.
+In that case the runner records the raw proposal and the resulting claim, evaluates the
+policy after capturing the final workspace, and passes the arm's resulting claim to the
+unchanged scorer. The adapter cannot access that snapshot or gate verdict through this
+policy. Without a policy, the runner observes the adapter claim verbatim.
+
 ## 7. Failure semantics
 
 | Failure | Behaviour |

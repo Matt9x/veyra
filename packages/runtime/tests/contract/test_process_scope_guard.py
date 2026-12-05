@@ -46,7 +46,9 @@ def real_session(root, *, protected=True, check_body=None):
     environment["PYTHONPATH"] = str(CORE / "src")
     identity = json.loads(subprocess.check_output([sys.executable, "-B", "-m", "veritas.zr_abi_v05",
         "--workspace-identity", str(workspace)], env=environment))
-    command_config = NativeCommandConfig(executables=(("python", sys.executable),), max_timeout_s=30)
+    # Core command admission requires an actual executable rather than a venv symlink.
+    executable = str(Path(sys.executable).resolve())
+    command_config = NativeCommandConfig(executables=(("python", executable),), max_timeout_s=30)
     host = dict(task_id="process-scope", workspace_id=identity["workspace_id"], draft=draft,
         confirmation=confirmation, workspace_registry_path=str(root / "registry.sqlite3"),
         entry_qualification="offline_disposable_v05", runtime_source_root=None,

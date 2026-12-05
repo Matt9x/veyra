@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 RUNTIME_CWD = "packages/runtime"
-BATCH_SIZES = {"core-abi": 5, "full-extra": 25}
+BATCH_SIZES = {"core-abi": 5, "full-extra": 6}
 MODES = ("structural", "unit", "core-abi", "full-extra")
 
 

@@ -1,4 +1,4 @@
-"""veritasbench CLI.
+"""VeyraBench command-line interface.
 
 Usage::
 
@@ -34,10 +34,10 @@ from veritasbench.offline.scoring import validate_mapping
 from veritasbench.runner import BenchmarkRunner
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(*, prog: str = "veyra-bench") -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="veritasbench",
-        description="Deterministic reliability benchmark harness for coding agents.",
+        prog=prog,
+        description="VeyraBench — deterministic fault injection and independent scoring.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -70,7 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     imp_p.add_argument("--run-dir", required=True, help="Exported Veritas run directory (read only).")
     imp_p.add_argument("--snapshot", required=True, help="Frozen workspace snapshot JSON.")
-    imp_p.add_argument("--task", required=True, help="Explicit VeritasBench TaskDefinition JSON.")
+    imp_p.add_argument("--task", required=True, help="Explicit VeyraBench TaskDefinition JSON.")
     imp_p.add_argument(
         "--mapping",
         required=True,
@@ -81,8 +81,8 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
+def main(argv: list[str] | None = None, *, prog: str = "veyra-bench") -> int:
+    parser = build_parser(prog=prog)
     args = parser.parse_args(argv)
 
     if args.command == "snapshot":

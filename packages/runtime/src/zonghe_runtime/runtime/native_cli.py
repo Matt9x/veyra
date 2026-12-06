@@ -27,7 +27,7 @@ class _Parser(argparse.ArgumentParser):
 
 
 def parser() -> argparse.ArgumentParser:
-    result = _Parser(prog="zonghe", description="访问综核桌面使用的同一会话；不会创建第二个执行内核。")
+    result = _Parser(prog="veyra core", description="Veyra Runtime — 访问无头运行服务的会话。")
     result.add_argument("--state-root", type=Path, default=None)
     result.add_argument("--request-id", default=None, help="重试同一操作时复用此标识。")
     commands = result.add_subparsers(dest="command", required=True)

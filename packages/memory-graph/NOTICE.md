@@ -1,4 +1,4 @@
-# Notice — `veritas-memory-graph`
+# Notice — Veyra Memory Graph
 
 Copyright (c) 2026 Matt9x
 

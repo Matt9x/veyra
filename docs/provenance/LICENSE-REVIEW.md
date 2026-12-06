@@ -14,10 +14,10 @@ outside the release. [Asset migration record](ASSET-MIGRATION-RECORD.md)
 |---|---|---|
 | `veyra-harness` | `Apache-2.0` | [License](../../LICENSE) and [notice](../../NOTICE) |
 | `veyra-core` | `Apache-2.0 AND MIT` | [Apache text](../../packages/core/LICENSE), [original MIT text](../../packages/core/LICENSE.veritas-mit), and [notice](../../packages/core/NOTICE) |
-| `veritas-memory-graph` | `MIT` | [MIT text](../../packages/memory-graph/LICENSE) and [source notice](../../packages/memory-graph/NOTICE.md) |
-| `veyra-runtime`, `veritasbench`, `veritas-retrieval-policy`, `veritas-skillforge`, `veritas-toolbridge`, `zonghe-model-cache` | `Apache-2.0` | License and notice in each package directory |
+| `veyra-memory-graph` | `MIT` | [MIT text](../../packages/memory-graph/LICENSE) and [source notice](../../packages/memory-graph/NOTICE.md) |
+| `veyra-runtime`, `veyra-bench`, `veyra-retrieval-policy`, `veyra-skillforge`, `veyra-toolbridge`, `veyra-model-cache` | `Apache-2.0` | License and notice in each package directory |
 
-VeritasBench's original `c6ee4ff279440bc1249a00886c60179e04e21aea` metadata
+VeyraBench's original `c6ee4ff279440bc1249a00886c60179e04e21aea` metadata
 said `Proprietary`. Matt9x expressly relicensed the migrated code, documentation,
 tests, fixtures and corresponding Veyra history under Apache-2.0. The Memory Graph
 source at `fb544027ce65a123999f6dd1ec037e562912ddf9` carried MIT metadata. The

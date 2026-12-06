@@ -29,6 +29,7 @@ EXPECTED_ABI_V05_SCHEMA_DIGEST = (
 @dataclass(frozen=True)
 class PackageSpec:
     distribution: str
+    display_name: str
     import_name: str
     maturity: str
     role: str
@@ -37,54 +38,63 @@ class PackageSpec:
 PACKAGE_SPECS: tuple[PackageSpec, ...] = (
     PackageSpec(
         distribution="veyra-harness",
+        display_name="Veyra",
         import_name="veyra",
         maturity="Research Harness Facade (v0.1rc)",
         role="Unified CLI, wheel-safe path resolver, offline doctor & flagship study",
     ),
     PackageSpec(
         distribution="veyra-core",
+        display_name="Veyra Core",
         import_name="veritas",
         maturity="Integrated Headless Kernel (ZR-ABI/0.5)",
         role="Authority separation, RunState gate, RuleVerifier & evidence admission",
     ),
     PackageSpec(
         distribution="veyra-runtime",
+        display_name="Veyra Runtime",
         import_name="zonghe_runtime",
         maturity="Integrated Headless Runtime (ZR-ABI/0.5)",
         role="Execution loop, durability journal, scheduling & Core host client",
     ),
     PackageSpec(
-        distribution="veritasbench",
+        distribution="veyra-bench",
+        display_name="VeyraBench",
         import_name="veritasbench",
         maturity="Evaluation Harness (v0.1)",
         role="Deterministic fault injection, preregistration & independent workspace oracle",
     ),
     PackageSpec(
-        distribution="veritas-memory-graph",
+        distribution="veyra-memory-graph",
+        display_name="Veyra Memory Graph",
         import_name="veritas_memory_graph",
         maturity="Standalone Frozen Mechanism (v0.1)",
         role="Temporal claim lineage & explicit conflict edges (SQLite + FTS5)",
     ),
     PackageSpec(
-        distribution="veritas-retrieval-policy",
+        distribution="veyra-retrieval-policy",
+        display_name="Veyra Retrieval Policy",
         import_name="veritas_retrieval_policy",
         maturity="Standalone Frozen Mechanism (v0.1)",
         role="Evidence-aware retrieval selection & budget stopping policy",
     ),
     PackageSpec(
-        distribution="veritas-skillforge",
+        distribution="veyra-skillforge",
+        display_name="Veyra SkillForge",
         import_name="veritas_skillforge",
         maturity="Standalone Frozen Mechanism (v0.1)",
         role="Propose/validate/promote separation for procedural skills",
     ),
     PackageSpec(
-        distribution="veritas-toolbridge",
+        distribution="veyra-toolbridge",
+        display_name="Veyra ToolBridge",
         import_name="toolbridge",
         maturity="Standalone Frozen Mechanism (v0.1)",
         role="Capability normalization, probing & canonical RegistrySnapshot export",
     ),
     PackageSpec(
-        distribution="zonghe-model-cache",
+        distribution="veyra-model-cache",
+        display_name="Veyra Model Cache",
         import_name="zonghe_model_cache",
         maturity="Standalone Frozen Mechanism (v0.1)",
         role="Exact request identity, CAS storage & in-process single-flight",
@@ -133,6 +143,7 @@ def get_package_inventory() -> list[dict[str, Any]]:
         inventory.append(
             {
                 "distribution": spec.distribution,
+                "display_name": spec.display_name,
                 "import_name": spec.import_name,
                 "version": version,
                 "install_mode": mode,

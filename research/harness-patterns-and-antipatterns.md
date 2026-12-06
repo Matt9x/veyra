@@ -95,7 +95,7 @@ variants while auditing false completions and recovery separately from raw pass 
 
 ## Eight Anti-Patterns Veyra Avoids
 
-1. **No Framework Rewrite Churn**: Do not rewrite working Python Core/Runtime state
+1. **No Framework Rewrite Churn**: Do not rewrite working Veyra Core and Veyra Runtime state
    machines into external orchestration frameworks just to mimic JS/Rust ecosystems.
 2. **No Blind Constant Copying**: Retry counts, timeouts, and compaction thresholds must
    derive from measured task constraints, not borrowed defaults.

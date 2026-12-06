@@ -1,9 +1,9 @@
 [project]
-name = "veritas-memory-graph"
+name = "veyra-memory-graph"
 version = "0.1.0"
 license = "MIT"
 license-files = ["LICENSE"]
-description = "Deterministic memory relationship engine (claims, provenance, relations, conflicts). Research precursor for a Veritas context-plane adapter."
+description = "Veyra Memory Graph — Deterministic claim lineage, provenance and explicit conflicts"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []

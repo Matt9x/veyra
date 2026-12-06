@@ -1,6 +1,6 @@
-# Veyra Runtime (`zonghe_runtime`)
+# Veyra Runtime
 
-Veyra Runtime provides the headless agent execution loop, scheduler, broker, durable edit journal, context compiler, and ZR-ABI/0.5 host client preserved from the Zonghe Runtime lineage.
+Veyra Runtime provides the headless agent execution loop, scheduler, broker, durable edit journal, context compiler, and ZR-ABI/0.5 host client.
 
 - **Distribution**: `veyra-runtime`
 - **Python namespace**: `zonghe_runtime` (preserved for ZR-ABI/0.5 wire compatibility and Core boundary separation)

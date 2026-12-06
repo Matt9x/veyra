@@ -1,11 +1,11 @@
-# Veritas ToolBridge — project-0015
+# Veyra ToolBridge
 
 Status: **v0.1 PLAN FROZEN**. The current repository contains descriptor,
 normalization, registry, probe and snapshot implementations; the implementation
 ledger records M1–M6 completion and closure. Those recorded results are historical
 evidence, not a new test run. X4 and the Provider adapter remain unimplemented.
 
-Veritas ToolBridge is a deterministic, provider-neutral, read-mostly capability discovery and
+Veyra ToolBridge is a deterministic, provider-neutral, read-mostly capability discovery and
 normalization layer that converts heterogeneous tool descriptions into provenance-preserving,
 machine-readable **ToolDescriptors** and **CapabilityRegistry snapshots**.
 
@@ -13,15 +13,15 @@ It answers: what tools exist, where they come from, what their schemas are, what
 they expose, whether they are currently available, and at what version — as evidence.
 
 It never answers: whether a tool may run, whether a task is done, or what is true.
-Those authorities stay with Veritas Core / 0010 (permission + execution) and the Verifier (DONE).
+Those authorities stay with Veyra Core (permission + execution) and the Verifier (DONE).
 
-## Position in the Veritas family
+## Position in Veyra
 
 ```
-Environment ─→ ToolBridge (0015, evidence only) ─→ Veritas Core (0010) ─→ Verifier ─→ VeritasBench (0011)
+Environment ─→ Veyra ToolBridge (evidence only) ─→ Veyra Core ─→ Verifier ─→ VeyraBench
 ```
 
-X4 (ToolBridge → Veritas Core adapter) is **designed as a seam, not implemented**.
+X4 (Veyra ToolBridge → Veyra Core adapter) is **designed as a seam, not implemented**.
 Projects 0010–0014 require zero modification. ToolBridge imports none of them.
 
 ## Document map

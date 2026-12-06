@@ -3,11 +3,11 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "veritas-skillforge"
+name = "veyra-skillforge"
 version = "0.1.0"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-description = "Evidence-gated skill governance engine: agents may propose, only evidence promotes."
+description = "Veyra SkillForge — Evidence-gated skill proposal, validation and promotion"
 requires-python = ">=3.10"
 dependencies = []
 
@@ -15,6 +15,7 @@ dependencies = []
 dev = ["pytest>=8"]
 
 [project.scripts]
+veyra-skillforge = "veritas_skillforge.cli:main"
 skillforge = "veritas_skillforge.cli:main"
 
 [tool.setuptools.packages.find]

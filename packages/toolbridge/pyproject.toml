@@ -3,11 +3,11 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "veritas-toolbridge"
+name = "veyra-toolbridge"
 version = "0.1.0"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-description = "Deterministic tool capability discovery, schema normalization, and registry snapshots for the Veritas ecosystem (evidence plane; no execution or permission authority)."
+description = "Veyra ToolBridge — Deterministic capability discovery, normalization and registry snapshots"
 requires-python = ">=3.12"
 dependencies = ["pydantic>=2,<3"]
 

@@ -1,6 +1,6 @@
 # LIVE-FAULT-CONTRACT (VB-05B0-A)
 
-The runtime-neutral LIVE interception contract for VeritasBench fault
+The runtime-neutral LIVE interception contract for VeyraBench fault
 injection. A host runtime embeds `veritasbench.live.LiveFaultSession` and
 hands it real tool executions; the session decides what the agent sees.
 

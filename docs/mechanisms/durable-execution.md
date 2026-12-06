@@ -5,10 +5,10 @@ or receives a partial stream, silently retrying or assuming success corrupts wor
 
 ## 1. Persist-Before-Effect & Event Logs
 
-- Core persists task bindings, owner leases, resource intents, effect claims, and settlement
+- Veyra Core persists task bindings, owner leases, resource intents, effect claims, and settlement
   receipts in SQLite (`DurableAuthorityStore` in
   [durable_authority.py](../../packages/core/src/veritas/durable_authority.py) and `StateStore`).
-- Runtime maintains its own append-only execution trace (`events.jsonl`) and derived frontier /
+- Veyra Runtime maintains its own append-only execution trace (`events.jsonl`) and derived frontier /
   recovery state without ever mutating Core's authority ledger directly.
 - Non-fatal display projections (`desktop/projections_v2.py`, `timeline.py`) are strictly
   derived views over persisted records.

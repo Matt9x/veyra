@@ -1,4 +1,4 @@
-# DOMAIN_MODEL — Veritas ToolBridge v0.1
+# DOMAIN_MODEL — Veyra ToolBridge v0.1
 
 All models are frozen (immutable) after construction. Serialization is canonical JSON
 (SNAPSHOT_SPEC §2). Every type records `descriptor_schema_version="v0.1"` where applicable.

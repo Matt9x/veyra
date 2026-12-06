@@ -1,4 +1,4 @@
-# IMPLEMENTATION_PLAN — Veritas ToolBridge v0.1
+# IMPLEMENTATION_PLAN — Veyra ToolBridge v0.1
 
 Conventions: tasks have IDs `TB-M<n>-<nnn>`; every milestone states goal / allowed scope /
 expected files / tests / exit criteria / stop conditions / dependency on the prior

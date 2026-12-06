@@ -1,8 +1,8 @@
-"""Example 01: Core Authority Separation & Live ZR-ABI/0.5 Handshake.
+"""Example 01: Veyra Core Authority Separation & Live ZR-ABI/0.5 Handshake.
 
 Demonstrates two core invariants offline (zero LLM calls):
 1. RunState refuses transition to DONE without VerificationConclusion.PASS.
-2. Headless Runtime communicates with Core over ZR-ABI/0.5 subprocess RPC.
+2. Headless Veyra Runtime communicates with Veyra Core over ZR-ABI/0.5 subprocess RPC.
 """
 
 from __future__ import annotations

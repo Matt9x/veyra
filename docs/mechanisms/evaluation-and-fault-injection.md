@@ -1,7 +1,7 @@
-# Mechanism: Fault Injection & Independent Scoring (`VeritasBench`)
+# Mechanism: Fault Injection & Independent Scoring (VeyraBench)
 
 Evaluating agent harnesses purely on fault-free pass@1 scores hides premature completion bugs.
-`veritasbench` (`packages/benchmark`) injects deterministic, reproducible faults at tool and
+VeyraBench (`packages/benchmark`) injects deterministic, reproducible faults at tool and
 workspace boundaries and scores outcomes using an isolated oracle.
 
 ## 1. Fault Taxonomy
@@ -38,6 +38,6 @@ Four fault mechanisms live under `packages/benchmark/src/veritasbench/faults/`:
 
 - Included CI/demo evaluations run deterministic scripted/Core-gated adapters (`llm_calls = 0`,
   `study_mode = "SYNTHETIC_MECHANISM_VALIDATION"`).
-- Offline imports of historical runs (`veritasbench import-veritas`) keep
+- Offline imports of historical runs (`veyra bench import-veritas`) keep
   `source_agent_claimed_done`, `source_verified_done`, and independent `task_success` strictly
   separate (`cross_oracle_disagreement` is reported as a diagnostic).

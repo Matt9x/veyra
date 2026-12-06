@@ -1,11 +1,11 @@
 """Example 03: Standalone Research Mechanisms & Explicit Authority Boundaries.
 
 Demonstrates all five standalone research modules with zero LLM calls:
-1. veritas_memory_graph: explicit CONTRADICTS preserves both claims without winner.
-2. veritas_retrieval_policy: RETRIEVAL_HAS_NO_TRUTH_OR_AUTHORITY bounded selection.
-3. veritas_skillforge: proposer cannot promote its own skill (COMMIT_UNAUTHORIZED).
-4. toolbridge: canonical ToolDescriptor -> CapabilityRegistry -> RegistrySnapshot digest.
-5. zonghe_model_cache: dict-order-invariant canonical request digest.
+1. Veyra Memory Graph: explicit CONTRADICTS preserves both claims without winner.
+2. Veyra Retrieval Policy: RETRIEVAL_HAS_NO_TRUTH_OR_AUTHORITY bounded selection.
+3. Veyra SkillForge: proposer cannot promote its own skill (COMMIT_UNAUTHORIZED).
+4. Veyra ToolBridge: canonical ToolDescriptor -> CapabilityRegistry -> RegistrySnapshot digest.
+5. Veyra Model Cache: dict-order-invariant canonical request digest.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ def demo_memory_and_retrieval() -> None:
         conflicts = graph.conflicts(active_only=True)
         assert len(conflicts) == 1
         assert graph.get_claim(c1.id) is not None and graph.get_claim(c2.id) is not None
-        print(f"[memory-graph] preserved {len(conflicts)} conflict set with both claims active")
+        print(f"[Veyra Memory Graph] preserved {len(conflicts)} conflict set with both claims active")
 
     budget = rp.Budget(max_items=2, max_total_chars=1000, max_rounds=1)
     need = rp.EvidenceNeed(
@@ -73,14 +73,14 @@ def demo_memory_and_retrieval() -> None:
     bundle = rp.retrieve(req, candidates)
     assert rp.RETRIEVAL_HAS_NO_TRUTH_OR_AUTHORITY is True
     assert len(bundle.selected_items) == 1
-    print(f"[retrieval-policy] selected={len(bundle.selected_items)} authority=False")
+    print(f"[Veyra Retrieval Policy] selected={len(bundle.selected_items)} authority=False")
 
 
 def demo_skillforge() -> None:
     with tempfile.TemporaryDirectory(prefix="veyra-ex03-sf-") as tmp_str:
         rc = sf_cli.main(["smoke", "--store", str(Path(tmp_str) / "sf.db")])
         assert rc == 0
-        print("[skillforge] smoke passed: proposer self-commit refused with COMMIT_UNAUTHORIZED")
+        print("[Veyra SkillForge] smoke passed: proposer self-commit refused with COMMIT_UNAUTHORIZED")
 
 
 def demo_toolbridge() -> None:
@@ -110,7 +110,7 @@ def demo_toolbridge() -> None:
     )
     digest = tb_snap.compute_snapshot_digest(snap.to_payload())
     assert digest.startswith("sha256:")
-    print(f"[toolbridge] tools={len(reg.all_tools())} snapshot_digest={digest[:24]}...")
+    print(f"[Veyra ToolBridge] tools={len(reg.all_tools())} snapshot_digest={digest[:24]}...")
 
 
 def demo_model_cache() -> None:
@@ -152,7 +152,7 @@ def demo_model_cache() -> None:
         mc.canonical_request_from_runtime_body(body_b, workspace_namespace=ns, provider_id="syn")
     )
     assert id_a.request_digest == id_b.request_digest
-    print(f"[model-cache] canonical_digest={id_a.request_digest[:16]}... (key-order invariant)")
+    print(f"[Veyra Model Cache] canonical_digest={id_a.request_digest[:16]}... (key-order invariant)")
 
 
 def main() -> int:

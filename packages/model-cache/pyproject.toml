@@ -3,11 +3,11 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "zonghe-model-cache"
+name = "veyra-model-cache"
 version = "0.1.0"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-description = "Zonghe Model Cache - exact request identity, durable response CAS, single-flight coalescing, and telemetry (MC1-MC4)"
+description = "Veyra Model Cache — Exact request identity, durable response storage and single-flight coalescing"
 requires-python = ">=3.11"
 dependencies = ["jsonschema>=4.20"]
 

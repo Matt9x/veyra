@@ -1,4 +1,4 @@
-# VERITAS MEMORY GRAPH — ARCHITECTURE (v0.1)
+# Veyra Memory Graph Architecture (v0.1)
 
 Status: frozen by the approved Implementation Plan + Plan Final Closure.
 This document describes what IS implemented in M0–M4.

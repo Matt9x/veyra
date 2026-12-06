@@ -1,8 +1,8 @@
-# PRODUCT_CHARTER — Veritas ToolBridge v0.1
+# PRODUCT_CHARTER — Veyra ToolBridge v0.1
 
 ## One-liner
 
-Veritas ToolBridge is a deterministic, provider-neutral, read-mostly capability discovery and
+Veyra ToolBridge is a deterministic, provider-neutral, read-mostly capability discovery and
 normalization layer that converts heterogeneous tool descriptions into provenance-preserving,
 machine-readable ToolDescriptors and CapabilityRegistry snapshots.
 

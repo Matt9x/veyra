@@ -7,7 +7,7 @@ name = "veyra-core"
 version = "0.1.0rc2"
 license = "Apache-2.0 AND MIT"
 license-files = ["LICENSE", "LICENSE.veritas-mit", "NOTICE"]
-description = "Veyra Core (veritas namespace) — headless authority separation, evidence-grounded verification, and durable execution state"
+description = "Veyra Core — headless authority separation, evidence-grounded verification, and durable execution state"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

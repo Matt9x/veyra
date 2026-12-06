@@ -3,11 +3,11 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "veritas-retrieval-policy"
+name = "veyra-retrieval-policy"
 version = "0.1.0"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-description = "Deterministic, evidence-aware retrieval decision layer for coding agents"
+description = "Veyra Retrieval Policy — Deterministic, evidence-aware retrieval decision layer for coding agents"
 requires-python = ">=3.12"
 dependencies = ["pydantic>=2.0,<3.0"]
 

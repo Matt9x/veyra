@@ -1,4 +1,4 @@
-# Veritas Memory Graph
+# Veyra Memory Graph
 
 A standalone, deterministic memory **relationship** engine: typed claims with
 mandatory provenance, explicit relations, temporal validity, scope visibility,

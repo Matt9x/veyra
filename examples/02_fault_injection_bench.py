@@ -1,4 +1,4 @@
-"""Example 02: Preregistered Paired Fault-Injection Evaluation with VeritasBench.
+"""Example 02: Preregistered Paired Fault-Injection Evaluation with VeyraBench.
 
 Compares ``UnverifiedClaimAdapter`` vs ``EvidenceGroundedAdapter`` under silent
 write corruption (``SEMANTICALLY_WRONG_SUCCESS``) without any LLM calls.

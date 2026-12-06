@@ -1,4 +1,4 @@
-# veritas-retrieval-policy
+# Veyra Retrieval Policy
 
 A deterministic, evidence-aware retrieval **decision layer** for coding agents.
 

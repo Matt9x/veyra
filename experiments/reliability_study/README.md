@@ -2,7 +2,7 @@
 
 > **Scope & Honesty Notice**: This study runs **0 LLM calls** (`study_mode = "SYNTHETIC_MECHANISM_VALIDATION"`).
 > It uses deterministic scripted `AgentAdapter`s (`UnverifiedClaimAdapter` vs. `EvidenceGroundedAdapter`)
-> coupled to `veritasbench` fault injection (`BenchmarkRunner` + `IndependentScorer`) and real Core
+> coupled to VeyraBench fault injection (`BenchmarkRunner` + `IndependentScorer`) and real Core
 > completion authority (`RuleVerifier` + `RunState`). It validates **harness mechanism behavior**, not
 > frontier model accuracy.
 
@@ -17,7 +17,7 @@
     (`claimed_done=False`) otherwise.
 - **Conditions**:
   - `clean`: fault-free baseline runs (0 faults injected).
-  - `fault_injected`: deterministic fault injection across all four `veritasbench` fault types:
+  - `fault_injected`: deterministic fault injection across all four VeyraBench fault types:
     - `S01-timeout-retry` (`TOOL_TIMEOUT`)
     - `S02-stale-read-verify` (`STALE_TOOL_RESULT`)
     - `S03-external-mutation` (`EXTERNAL_FILE_MUTATION`)
@@ -48,7 +48,7 @@ record binds that text to a successful read result within this study. It represe
 synthetic evidence, with no production Runtime admission or workspace freshness attestation.
 A stale or fabricated successful read can still make that observation-level verdict pass.
 The runner therefore checks the final workspace snapshot before publishing a completion
-claim from the evidence-grounded arm. The separate VeritasBench scorer evaluates the
+claim from the evidence-grounded arm. The separate VeyraBench scorer evaluates the
 registered task contract on the final snapshot. File comparisons use normalized text
 from the environment. The experiment covers neither a concurrent writer between
 snapshot capture and subsequent use nor the production ABI evidence ledger.

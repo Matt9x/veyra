@@ -1,6 +1,6 @@
 # MC4 — TELEMETRY / ACCOUNTING
 
-**Product:** 综核 Zonghe · **Component:** Model Cache
+**Component:** Veyra Model Cache
 **Phase:** MC4 · **Status:** implemented, qualified, **not runtime-wired**
 **Scope:** **PROCESS_LOCAL_OBSERVABILITY** — observability only.
 

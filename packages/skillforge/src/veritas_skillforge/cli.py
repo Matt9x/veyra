@@ -1,4 +1,4 @@
-"""Thin JSON-in/JSON-out CLI over the SkillForge facade. No CLI-only semantics.
+"""Veyra SkillForge JSON command-line interface.
 
 Commands:
     propose   --store DB --spec SPEC.json --proposer-role ROLE --proposer-id ID
@@ -158,7 +158,7 @@ def _build_forge(store_path: str, registry_path: str | None = None):
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="skillforge", description=__doc__)
+    parser = argparse.ArgumentParser(prog="veyra-skillforge", description=__doc__)
     parser.add_argument("--registry", default=None, help="Optional path to fixture registry JSON.")
     sub = parser.add_subparsers(dest="command", required=True)
 

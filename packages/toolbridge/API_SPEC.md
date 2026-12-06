@@ -1,4 +1,4 @@
-# API_SPEC — Veritas ToolBridge v0.1
+# API_SPEC — Veyra ToolBridge v0.1
 
 Public surface is deliberately small. The M0 authority-surface allowlist test (T5) freezes
 `toolbridge.__all__`; every addition below requires a deliberate allowlist + test update

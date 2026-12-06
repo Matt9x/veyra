@@ -10,7 +10,7 @@ clean-Runtime-frontier revision. See docs/MC0-PROVENANCE.md section 7.
 
 ## 1. WHAT THE CACHE IS
 
-The Zonghe Model Cache answers exactly one question:
+The Veyra Model Cache answers exactly one question:
 
     "Have we already performed this EXACT model computation?"
 
@@ -27,13 +27,13 @@ Those questions live outside the cache permanently.
 
 ## 2. TRUST BOUNDARY
 
-    Zonghe Runtime  (authority-adjacent, owns validation and scheduling)
+    Veyra Runtime  (authority-adjacent, owns validation and scheduling)
           |
           v
     final provider request
           |
           v
-    Zonghe Model Cache   <-- UNTRUSTED OPTIMIZATION LAYER
+    Veyra Model Cache   <-- UNTRUSTED OPTIMIZATION LAYER
           |
           v  MISS
     Provider Adapter

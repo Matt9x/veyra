@@ -7,7 +7,7 @@ name = "veyra-runtime"
 version = "0.1.0rc2"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-description = "Veyra Runtime (zonghe_runtime namespace) — headless execution loop, durability, scheduling, and ZR-ABI/0.5 host"
+description = "Veyra Runtime — headless execution loop, durability, scheduling, and ZR-ABI/0.5 host"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

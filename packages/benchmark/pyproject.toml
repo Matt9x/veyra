@@ -3,11 +3,11 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "veritasbench"
+name = "veyra-bench"
 version = "0.1.0"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-description = "Deterministic reliability benchmark harness for coding agents (fault injection, independent scoring)."
+description = "VeyraBench — Deterministic fault injection and independent workspace scoring"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
@@ -16,6 +16,7 @@ dependencies = []
 dev = ["pytest>=8"]
 
 [project.scripts]
+veyra-bench = "veritasbench.cli:main"
 veritasbench = "veritasbench.cli:main"
 
 [tool.setuptools.packages.find]

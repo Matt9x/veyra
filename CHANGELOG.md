@@ -2,6 +2,17 @@
 
 All notable changes to Veyra will be documented in this file.
 
+## Naming update on `main`
+
+- Use Veyra throughout the public component names, documentation and command help.
+- Publish local distribution metadata for `veyra-bench`, `veyra-memory-graph`,
+  `veyra-retrieval-policy`, `veyra-skillforge`, `veyra-toolbridge` and `veyra-model-cache`.
+  The existing Python imports and the `veritasbench` and `skillforge` commands remain available.
+- Retain `v0.1.0-rc2` as the original public snapshot and
+  `f850a2340e258750f8a561f7b44b43f75703f992` as the RC2 technical qualification baseline.
+  This update changes presentation and packaging names. Protocol and cache identities,
+  license terms and frozen experiment artifacts are preserved.
+
 ## 0.1.0rc2 (First Research Preview)
 
 - Restore Python 3.12 and 3.13 import compatibility for the isolated-check host model.
@@ -29,15 +40,17 @@ All notable changes to Veyra will be documented in this file.
   `docs/`, adapted 2026 harness notes under `research/`, `scripts/audit_oss_hygiene.py`,
   and `.github/workflows/ci.yml`.
 
-### Migrated & Adapted from `Matt9x/zonghe-veritas-archive` (`2026-12-02`)
-- **Headless Core (`packages/core`, `veyra-core`)**: 122 headless Core `.py` modules plus
+### Research components and source provenance
+
+The [asset migration record](docs/provenance/ASSET-MIGRATION-RECORD.md) records the source snapshot.
+- **Veyra Core (`packages/core`, `veyra-core`)**: 122 headless Core `.py` modules plus
   resources, excluding PySide6 Desktop & Textual TUI shells, preserving `ZR-ABI/0.5` schema
   digest and 17 `veritas.*` cryptographic hash domains.
-- **Headless Runtime (`packages/runtime`, `veyra-runtime`)**: 125 headless Runtime `.py`
+- **Veyra Runtime (`packages/runtime`, `veyra-runtime`)**: 125 headless Runtime `.py`
   modules, Qt-free facade/projection modules, wheel/portability updates, excluding GUI and
   withheld `runtime-phase2a` payloads.
-- **Evaluation Harness (`packages/benchmark`, `veritasbench`)**: Fault-injection runner,
+- **VeyraBench (`packages/benchmark`)**: Fault-injection runner,
   preregistration, paired comparisons, and independent snapshot oracle.
-- **Standalone Research Modules**: `veritas-memory-graph`, `veritas-retrieval-policy`,
-  `veritas-skillforge` (with synthetic S7 fixtures), `veritas-toolbridge`, and
-  `zonghe-model-cache` (updated compatibility suite with synthetic `ProviderSpec` fixtures).
+- **Standalone Research Modules**: Veyra Memory Graph, Veyra Retrieval Policy,
+  Veyra SkillForge (with synthetic S7 fixtures), Veyra ToolBridge, and Veyra Model Cache
+  (updated compatibility suite with synthetic `ProviderSpec` fixtures).

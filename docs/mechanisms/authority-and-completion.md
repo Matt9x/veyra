@@ -2,7 +2,7 @@
 
 Autonomous agents frequently confuse *proposing completion* (or seeing a tool return exit code `0`)
 with *proving the requested state transition actually holds in the workspace*. Veyra isolates
-task authority and completion verification inside `veyra-core` (`veritas`).
+task authority and completion verification inside Veyra Core (`veritas`).
 
 ## 1. Admission vs. Execution (`TaskDraft` -> `TaskSpec`)
 

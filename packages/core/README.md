@@ -1,6 +1,6 @@
-# Veyra Core (`veritas`)
+# Veyra Core
 
-Veyra Core provides the deterministic authority, verification, and durable state plane preserved from the Veritas engineering lineage.
+Veyra Core provides deterministic authority, verification and durable execution state.
 
 - **Distribution**: `veyra-core`
 - **Python namespace**: `veritas` (preserved for ZR-ABI/0.5 wire compatibility and ADR-0041 hash-domain stability)

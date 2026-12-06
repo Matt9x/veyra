@@ -4,8 +4,7 @@
 
 *A Research Harness for Verifiable Autonomous Agents.*
 
-Veyra 0.1.0rc2 is the first **Research Preview**. It draws on the Veritas and Zonghe
-research projects to investigate one question:
+Veyra is a **Research Preview** that investigates one question:
 
 > How can deterministic mechanisms independent of the model make an autonomous agent's actions,
 > evidence, durable state, recovery, and completion verdict verifiable?
@@ -14,14 +13,15 @@ research projects to investigate one question:
 
 ## Core Architecture
 
-The model proposes actions, Runtime executes authorized actions, and Core adjudicates completion over the wire. VeritasBench scores workspace outcomes independently.
+The model proposes actions. Veyra Runtime executes authorized actions, Veyra Core
+judges completion, and VeyraBench independently scores workspace outcomes.
 
 ```mermaid
 flowchart LR
-    Model["Model proposals"] --> Runtime["Runtime"]
-    Runtime <-->|"Authorization, evidence, completion · ZR-ABI/0.5"| Core["Core authority"]
+    Model["Model proposals"] --> Runtime["Veyra Runtime"]
+    Runtime <-->|"Authorization, evidence, completion · ZR-ABI/0.5"| Core["Veyra Core · authority"]
     Runtime <-->|"Execute and recover"| State["Workspace and durable journal"]
-    State -.->|"Workspace snapshot"| Oracle["Independent benchmark oracle"]
+    State -.->|"Workspace snapshot"| Oracle["VeyraBench · independent oracle"]
 ```
 
 1. **Veyra Core (`packages/core`, namespace `veritas`)**: Authority kernel holding `TaskSpec` /
@@ -31,16 +31,16 @@ flowchart LR
    append-only durability journal, scheduling, recovery leases, and typed subprocess RPC client
    over **`ZR-ABI/0.5`** (`SCHEMA_DIGEST = b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756`).
    The Runtime peer reaches Core over framed RPC. The Core CLI retains a lazy launcher for the separate Runtime entry point.
-3. **VeritasBench (`packages/benchmark`, namespace `veritasbench`)**: Deterministic fault
+3. **VeyraBench (`packages/benchmark`, namespace `veritasbench`)**: Deterministic fault
    injection (`TOOL_TIMEOUT`, `STALE_TOOL_RESULT`, `EXTERNAL_FILE_MUTATION`,
    `SEMANTICALLY_WRONG_SUCCESS`), preregistration hashing, paired runner, and an independent
    workspace-snapshot oracle that never trusts `claimed_done`.
 4. **Standalone Research Modules (`packages/`)**:
-   - `veritas-memory-graph`: SQLite + FTS5 temporal claims and explicit conflicts (`MEMORY_HAS_NO_TRUTH_AUTHORITY`)
-   - `veritas-retrieval-policy`: Evidence-aware selection & budget stopping (`RETRIEVAL_HAS_NO_TRUTH_OR_AUTHORITY`)
-   - `veritas-skillforge`: Propose / fixture-validate / role-gated promotion separation
-   - `veritas-toolbridge`: Deterministic capability discovery, normalization, and canonical snapshots
-   - `zonghe-model-cache`: Canonical `zonghe-model-request/1` request identity, CAS storage & single-flight
+   - **Veyra Memory Graph**: SQLite + FTS5 temporal claims and explicit conflicts (`MEMORY_HAS_NO_TRUTH_AUTHORITY`)
+   - **Veyra Retrieval Policy**: Evidence-aware selection & budget stopping (`RETRIEVAL_HAS_NO_TRUTH_OR_AUTHORITY`)
+   - **Veyra SkillForge**: Propose / fixture-validate / role-gated promotion separation
+   - **Veyra ToolBridge**: Deterministic capability discovery, normalization, and canonical snapshots
+   - **Veyra Model Cache**: Canonical `zonghe-model-request/1` request identity, CAS storage & single-flight
 
 See [docs/architecture/OVERVIEW.md](docs/architecture/OVERVIEW.md),
 [docs/architecture/INVARIANTS.md](docs/architecture/INVARIANTS.md), and
@@ -50,7 +50,9 @@ See [docs/architecture/OVERVIEW.md](docs/architecture/OVERVIEW.md),
 
 ## Quick Start
 
-Use Python 3.12 or newer. Run these commands from the repository root.
+Use Python 3.12 or newer. Run these commands from the repository root. If you installed
+the original RC2 tag, create a fresh virtual environment for `main` so the renamed
+distributions do not share import files with the previous packages.
 
 ```bash
 python -m venv .venv
@@ -123,6 +125,9 @@ the action budgets and scoring in the [ablation report](experiments/mechanism_ab
 
 ## Release status
 
+The [first Research Preview tag](https://github.com/Matt9x/veyra/releases/tag/v0.1.0-rc2)
+records the original public snapshot. The distribution names above apply to `main`.
+
 The RC2 qualification run ended with three jobs passed and eight cancelled. A Core
 startup handshake timed out in two hosted Windows extended batches. The corresponding
 local assertions passed before Python exited with an access violation. The final
@@ -139,12 +144,12 @@ veyra/
 ├── packages/
 │   ├── core/                   # veyra-core (veritas namespace, headless authority kernel)
 │   ├── runtime/                # veyra-runtime (zonghe_runtime, headless loop & host client)
-│   ├── benchmark/              # veritasbench (fault injector, preregistration, oracle)
-│   ├── memory-graph/           # veritas-memory-graph (temporal claim graph)
-│   ├── retrieval-policy/       # veritas-retrieval-policy (evidence-aware retrieval policy)
-│   ├── skillforge/             # veritas-skillforge (propose vs. promote separation)
-│   ├── toolbridge/             # veritas-toolbridge (capability normalization & snapshot)
-│   └── model-cache/            # zonghe-model-cache (exact identity, CAS, single-flight)
+│   ├── benchmark/              # veyra-bench (fault injector, preregistration, oracle)
+│   ├── memory-graph/           # veyra-memory-graph (temporal claim graph)
+│   ├── retrieval-policy/       # veyra-retrieval-policy (evidence-aware retrieval policy)
+│   ├── skillforge/             # veyra-skillforge (propose vs. promote separation)
+│   ├── toolbridge/             # veyra-toolbridge (capability normalization & snapshot)
+│   └── model-cache/            # veyra-model-cache (exact identity, CAS, single-flight)
 ├── experiments/                # Reproducible 2x2 mechanism study & committed results
 ├── examples/                   # Runnable zero-LLM mechanism demonstrations
 ├── research/                   # Sanitized comparative agent harness surveys (2026)
@@ -167,7 +172,7 @@ veyra/
 ## License
 
 Veyra's own code, documentation, original synthetic fixtures and included synthetic
-research outputs are available under [Apache-2.0](LICENSE). Memory Graph is available
+research outputs are available under [Apache-2.0](LICENSE). Veyra Memory Graph is available
 under its [MIT License](packages/memory-graph/LICENSE). Core retains MIT terms and
 attribution for identified historical Veritas portions. See the [third-party and
 historical notices](THIRD-PARTY-NOTICES.md) for package scope and attribution.

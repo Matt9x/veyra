@@ -1,4 +1,4 @@
-# VeritasBench Architecture (v0.1)
+# VeyraBench Architecture (v0.1)
 
 ## 1. Boundary diagram
 

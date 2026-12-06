@@ -20,12 +20,12 @@ def _cmd_info(args: argparse.Namespace) -> int:
         print(json.dumps({"brand": "Veyra", "version": CLI_VERSION, "packages": inventory}, indent=2))
         return 0
     print(f"Veyra v{CLI_VERSION} — Autonomy, grounded in evidence.")
-    print(f"{'Distribution':<28} {'Version':<10} {'Mode':<10} {'Namespace':<26} Maturity")
-    print("-" * 100)
+    print(f"{'Component':<24} {'Distribution':<24} {'Version':<10} {'Mode':<10} {'Namespace':<26} Maturity")
+    print("-" * 115)
     for item in inventory:
         ver = item["version"] or "missing"
         print(
-            f"{item['distribution']:<28} {ver:<10} {item['install_mode']:<10} "
+            f"{item['display_name']:<24} {item['distribution']:<24} {ver:<10} {item['install_mode']:<10} "
             f"{item['import_name']:<26} {item['maturity']}"
         )
     return 0
@@ -85,8 +85,8 @@ def build_parser() -> argparse.ArgumentParser:
     demo_p.add_argument("--out", type=Path, default=None, help="Output directory for artifacts.")
     demo_p.add_argument("--json", action="store_true", help="Emit JSON output.")
 
-    sub.add_parser("bench", help="Delegate arguments to veritasbench CLI.")
-    sub.add_parser("core", help="Delegate arguments to veritas CLI.")
+    sub.add_parser("bench", help="Run VeyraBench tasks or import offline runs.")
+    sub.add_parser("core", help="Use the Veyra Core and Native Runtime command interface.")
     return parser
 
 
@@ -95,11 +95,11 @@ def main(argv: list[str] | None = None) -> int:
     if raw and raw[0] == "bench":
         from veritasbench.cli import main as bench_main
 
-        return int(bench_main(raw[1:]))
+        return int(bench_main(raw[1:], prog="veyra bench"))
     if raw and raw[0] == "core":
         from veritas.cli import main as core_main
 
-        return int(core_main(raw[1:]))
+        return int(core_main(raw[1:], prog="veyra core"))
 
     parser = build_parser()
     args = parser.parse_args(raw)

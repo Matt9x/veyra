@@ -1,6 +1,6 @@
 # MC3 — SINGLE-FLIGHT / IN-FLIGHT REQUEST COALESCING
 
-**Product:** 综核 Zonghe · **Repository:** Model Cache
+**Component:** Veyra Model Cache
 **Phase:** MC3 · **Status:** implemented, qualified, **not runtime-wired**
 **Scope:** **PROCESS-LOCAL COORDINATION ONLY** (`MC3_SINGLE_FLIGHT_SCOPE = PROCESS_LOCAL`)
 

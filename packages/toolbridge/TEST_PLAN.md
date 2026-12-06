@@ -1,4 +1,4 @@
-# TEST_PLAN — Veritas ToolBridge v0.1
+# TEST_PLAN — Veyra ToolBridge v0.1
 
 Discipline: a small number of discriminating tests; behavioural tests over source-string
 tests; AST/public-export scans only for structural boundaries. No benchmark obsession.

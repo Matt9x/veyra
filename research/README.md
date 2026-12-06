@@ -1,4 +1,4 @@
-# Adapted Harness Research Notes
+# Veyra Harness Research Notes
 
 > **Scope & Epistemic Boundary**: The documents in this directory are curated,
 > sanitized research notes adapted from static source inspections conducted in

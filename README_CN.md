@@ -4,8 +4,7 @@
 
 *A Research Harness for Verifiable Autonomous Agents.*
 
-Veyra 0.1.0rc2 是首个 **Research Preview（研究预览版）**。项目来自 Veritas 与 Zonghe
-的研究积累，聚焦一个问题：
+Veyra 是一个 **Research Preview（研究预览版）**，聚焦一个问题：
 
 > 如何通过独立于模型的确定性机制，使自主智能体的行动、证据、状态、恢复与完成裁决具备可验证性？
 
@@ -17,10 +16,10 @@ English overview: [README.md](README.md).
 
 ```mermaid
 flowchart LR
-    Model["模型提出行动"] --> Runtime["Runtime 执行"]
-    Runtime <-->|"授权、证据与完成裁决 · ZR-ABI/0.5"| Core["Core 权威裁决"]
+    Model["模型提出行动"] --> Runtime["Veyra Runtime · 执行"]
+    Runtime <-->|"授权、证据与完成裁决 · ZR-ABI/0.5"| Core["Veyra Core · 权威裁决"]
     Runtime <-->|"执行与恢复"| State["工作区与持久日志"]
-    State -.->|"工作区快照"| Oracle["独立评测 Oracle"]
+    State -.->|"工作区快照"| Oracle["VeyraBench · 独立评测"]
 ```
 
 1. **Veyra Core（`packages/core`，命名空间 `veritas`）**：权威裁决内核，负责
@@ -29,15 +28,15 @@ flowchart LR
 2. **Veyra Runtime（`packages/runtime`，命名空间 `zonghe_runtime`）**：无头执行循环、追加写持久日志、
    调度与租约恢复及 `ZR-ABI/0.5` 子进程客户端（`SCHEMA_DIGEST = b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756`）。
    Runtime 通过子进程 ABI 请求 Core 裁决。Core CLI 保留惰性加载的 Runtime 启动接线。
-3. **VeritasBench（`packages/benchmark`，命名空间 `veritasbench`）**：确定性故障注入
+3. **VeyraBench（`packages/benchmark`，命名空间 `veritasbench`）**：确定性故障注入
    （`TOOL_TIMEOUT`、`STALE_TOOL_RESULT`、`EXTERNAL_FILE_MUTATION`、`SEMANTICALLY_WRONG_SUCCESS`）、
    实验预注册、成对对比以及独立工作区快照 Oracle（绝不采信智能体自报完成状态）。
 4. **独立研究模块（`packages/`）**：
-   - `veritas-memory-graph`：基于 SQLite + FTS5 的时序记忆与显式冲突保留（无真值裁决权）
-   - `veritas-retrieval-policy`：证据感知检索选择、冲突捆绑保留与预算停机策略
-   - `veritas-skillforge`：技能提案、固定夹具独立评测与基于角色的晋级隔离
-   - `veritas-toolbridge`：能力发现、Schema 规范化、受控探测与规范快照导出
-   - `zonghe-model-cache`：规范请求身份（`zonghe-model-request/1`）、内容寻址缓存与单飞去重
+   - **Veyra Memory Graph**：基于 SQLite + FTS5 的时序记忆与显式冲突保留（无真值裁决权）
+   - **Veyra Retrieval Policy**：证据感知检索选择、冲突捆绑保留与预算停机策略
+   - **Veyra SkillForge**：技能提案、固定夹具独立评测与基于角色的晋级隔离
+   - **Veyra ToolBridge**：能力发现、Schema 规范化、受控探测与规范快照导出
+   - **Veyra Model Cache**：规范请求身份（`zonghe-model-request/1`）、内容寻址缓存与单飞去重
 
 ---
 
@@ -79,7 +78,8 @@ flowchart LR
 
 ## 快速上手与验证
 
-使用 Python 3.12 或更新版本，从仓库根目录运行。
+使用 Python 3.12 或更新版本，从仓库根目录运行。若已安装原 RC2 标签的版本，
+请为 `main` 创建新的虚拟环境，避免更名前后的发行包共用导入文件。
 
 ```bash
 python -m venv .venv
@@ -107,6 +107,9 @@ python scripts/test_all.py --full-runtime
 
 ## 发布状态
 
+[首个研究预览标签](https://github.com/Matt9x/veyra/releases/tag/v0.1.0-rc2)
+记录原始公开快照。本文的发行包命名适用于 `main`。
+
 RC2 最终远端 CI 有 3 个作业通过、8 个取消。托管 Windows 的两个扩展批次发生 Core
 初始握手超时。本机复测相关断言通过，随后 Python 因访问冲突退出。固定提交的跨平台
 矩阵与 Windows wheel 验证仍不完整。详见
@@ -122,6 +125,6 @@ RC2 最终远端 CI 有 3 个作业通过、8 个取消。托管 Windows 的两�
 ## 许可证
 
 Veyra 自有代码、文档、原创合成夹具和随仓分发的合成研究结果采用
-[Apache-2.0](LICENSE)。Memory Graph 采用 [MIT](packages/memory-graph/LICENSE)。
+[Apache-2.0](LICENSE)。Veyra Memory Graph 采用 [MIT](packages/memory-graph/LICENSE)。
 Core 保留已识别的历史 Veritas 部分原有的 MIT 条款与署名，范围见
 [第三方与历史归属声明](THIRD-PARTY-NOTICES.md)。

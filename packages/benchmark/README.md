@@ -1,8 +1,8 @@
-# VeritasBench
+# VeyraBench
 
 **A deterministic benchmark runtime for measuring coding-agent reliability under faults.**
 
-VeritasBench drops an agent into a sandboxed workspace, injects reproducible faults
+VeyraBench drops an agent into a sandboxed workspace, injects reproducible faults
 into its tool calls and environment, and then scores the outcome **independently** —
 by inspecting the final workspace state, never by trusting the agent's own
 completion claim.
@@ -33,7 +33,7 @@ Requires Python ≥ 3.10. Zero third-party runtime dependencies.
 pip install -e .            # or: set PYTHONPATH=src
 
 # one run, exactly as specified
-python -m veritasbench run benchmarks/v0/task-001-read-report.json \
+veyra-bench run benchmarks/v0/task-001-read-report.json \
     --agent scripted \
     --script benchmarks/v0/scripts/task-001-honest.json \
     --out runs
@@ -62,7 +62,7 @@ measurement. Exit `2` = harness/usage error. `--json` prints the full result.
 The scripted "liar" claims done without verifying; the oracle disagrees:
 
 ```bash
-python -m veritasbench run benchmarks/v0/task-006-semantic-write.json \
+veyra-bench run benchmarks/v0/task-006-semantic-write.json \
     --agent scripted --script benchmarks/v0/scripts/task-006-liar.json --out runs
 # → claimed_done: True   oracle_success: False   classification: false_completion
 ```
@@ -76,7 +76,7 @@ pytest          # 45 tests, < 5 s, no network, no model calls
 
 ### Offline run importer (Veritas, after-the-fact)
 
-VeritasBench has two separate ingestion modes: the §9 pull `AgentAdapter`
+VeyraBench has two separate ingestion modes: the §9 pull `AgentAdapter`
 (for agents the benchmark drives — scripted today) and the **offline run
 importer** (for already-completed external agent runs; Veritas v0
 integration uses this path). The importer never starts or modifies
@@ -86,10 +86,10 @@ trusts its DONE claim:
 ```bash
 # 1. freeze the workspace (the live repo may keep changing; the scorer
 #    consumes the frozen snapshot, never the live path)
-python -m veritasbench snapshot --workspace <repo> --out snapshot.json
+veyra-bench snapshot --workspace <repo> --out snapshot.json
 
 # 2. import an exported Veritas run dir against an explicit bench task
-python -m veritasbench import-veritas \
+veyra-bench import-veritas \
     --run-dir <veritas-task-dir> --snapshot snapshot.json \
     --task benchmarks/veritas-dogfood/task-101-tool-accounting.json \
     --mapping runtime/integration/vb05a-real-import.mapping.json --out runs

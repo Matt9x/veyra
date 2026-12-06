@@ -143,13 +143,10 @@ def _result_surface(result, as_json: bool, typed_events: list[dict] | None = Non
     return render_run_report(result, typed_events)
 
 
-def _parser() -> argparse.ArgumentParser:
+def _parser(*, prog: str | None = None) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog=command_identity.prog_for(__name__),
-        description=(
-            "验证先行的编程代理 综核 Zonghe V0.1 "
-            "/ verification-first coding agent"
-        ),
+        prog=prog if prog is not None else command_identity.prog_for(__name__),
+        description="权限、证据与完成裁决 / Veyra Core — authority, evidence, and completion decisions.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             # 9 is advertised because `doctor` can return it; 4 is advertised because this
@@ -341,7 +338,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     from .native_entrypoints import dispatch_native
     native = dispatch_native(argv, surface="cli")
     if native is not None:
@@ -349,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     from .prerequisites import configure_stdio
 
     configure_stdio()
-    args = _parser().parse_args(argv)
+    args = _parser(prog=prog).parse_args(argv)
     try:
         return args.handler(args)
     except PrerequisiteError as exc:

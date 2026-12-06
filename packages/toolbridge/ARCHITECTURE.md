@@ -1,4 +1,4 @@
-# ARCHITECTURE — Veritas ToolBridge v0.1
+# ARCHITECTURE — Veyra ToolBridge v0.1
 
 ## 1. Module map and dependency direction
 

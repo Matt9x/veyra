@@ -1,4 +1,4 @@
-# DECISIONS — Veritas ToolBridge v0.1 (frozen register)
+# DECISIONS — Veyra ToolBridge v0.1 (frozen register)
 
 Statuses: ACCEPTED / DEFERRED / BLOCKED. No undecided ambiguity enters implementation.
 Changing a decision after freeze requires an explicit revision entry below.

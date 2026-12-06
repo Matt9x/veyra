@@ -18,12 +18,12 @@ DISTRIBUTIONS = (
     "veyra-harness",
     "veyra-core",
     "veyra-runtime",
-    "veritasbench",
-    "veritas-memory-graph",
-    "veritas-retrieval-policy",
-    "veritas-skillforge",
-    "veritas-toolbridge",
-    "zonghe-model-cache",
+    "veyra-bench",
+    "veyra-memory-graph",
+    "veyra-retrieval-policy",
+    "veyra-skillforge",
+    "veyra-toolbridge",
+    "veyra-model-cache",
 )
 RESOURCE_GROUPS = (
     ("core", "veritas", "resources", "system-*.md"),

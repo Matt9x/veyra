@@ -1,4 +1,4 @@
-# Veritas SkillForge v0.1 — STANDALONE MECHANISM FROZEN
+# Veyra SkillForge
 
 > **Status: FROZEN (v0.1.0).** SkillForge v0.1's standalone governance mechanism has
 > passed deterministic realistic-skill dogfood (S6, 14/14 freeze gate). This claims
@@ -48,7 +48,7 @@ propose → safety check → CANDIDATE → engine-owned validation (FIXTURE_ONLY
 
 ```bash
 python -m pytest            # full suite (benchmarks + acceptance gate A01–A20)
-python -m veritas_skillforge --help   # thin CLI
+veyra-skillforge --help
 ```
 
 Runtime dependencies: **Python stdlib only** (≥ 3.10). `pytest` is a dev dependency.

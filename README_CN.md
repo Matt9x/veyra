@@ -1,103 +1,65 @@
-# Veyra（中文指南）
+# Veyra
 
 **Autonomy, grounded in evidence.**
 
-*A Research Harness for Verifiable Autonomous Agents.*
+Veyra 是一个开源研究框架，用于研究如何验证自主智能体的行动、故障恢复与完成声明。
+它将模型提出的行动与执行、授权和评测分开。
 
-Veyra 是一个 **Research Preview（研究预览版）**，聚焦一个问题：
+[研究预览版](https://github.com/Matt9x/veyra/releases/tag/v0.1.0-rc2) · [English README](README.md)
 
-> 如何通过独立于模型的确定性机制，使自主智能体的行动、证据、状态、恢复与完成裁决具备可验证性？
-
-English overview: [README.md](README.md).
-
----
-
-## 核心架构分层
+## 架构
 
 ```mermaid
 flowchart LR
-    Model["模型提出行动"] --> Runtime["Veyra Runtime · 执行"]
-    Runtime <-->|"授权、证据与完成裁决 · ZR-ABI/0.5"| Core["Veyra Core · 权威裁决"]
-    Runtime <-->|"执行与恢复"| State["工作区与持久日志"]
-    State -.->|"工作区快照"| Oracle["VeyraBench · 独立评测"]
+    Model["模型提出行动"] --> Runtime["Veyra Runtime"]
+    Runtime <-->|"授权与证据"| Core["Veyra Core"]
+    Runtime -->|"执行获准行动"| Workspace["工作区"]
+    Runtime <--> Journal["持久日志"]
+    Workspace -.->|"最终快照"| Bench["VeyraBench"]
 ```
 
-1. **Veyra Core（`packages/core`，命名空间 `veritas`）**：权威裁决内核，负责
-   `TaskSpec` / `TaskDraft` 准入、资源预留、副作用结算与完成裁决。2×2 实验走 `RuleVerifier` 和
-   `RunState.finish()`。Native Runtime 经 ZR-ABI/0.5 由 `NativeAcceptanceService` 裁决。
-2. **Veyra Runtime（`packages/runtime`，命名空间 `zonghe_runtime`）**：无头执行循环、追加写持久日志、
-   调度与租约恢复及 `ZR-ABI/0.5` 子进程客户端（`SCHEMA_DIGEST = b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756`）。
-   Runtime 通过子进程 ABI 请求 Core 裁决。Core CLI 保留惰性加载的 Runtime 启动接线。
-3. **VeyraBench（`packages/benchmark`，命名空间 `veritasbench`）**：确定性故障注入
-   （`TOOL_TIMEOUT`、`STALE_TOOL_RESULT`、`EXTERNAL_FILE_MUTATION`、`SEMANTICALLY_WRONG_SUCCESS`）、
-   实验预注册、成对对比以及独立工作区快照 Oracle（绝不采信智能体自报完成状态）。
-4. **独立研究模块（`packages/`）**：
-   - **Veyra Memory Graph**：基于 SQLite + FTS5 的时序记忆与显式冲突保留（无真值裁决权）
-   - **Veyra Retrieval Policy**：证据感知检索选择、冲突捆绑保留与预算停机策略
-   - **Veyra SkillForge**：技能提案、固定夹具独立评测与基于角色的晋级隔离
-   - **Veyra ToolBridge**：能力发现、Schema 规范化、受控探测与规范快照导出
-   - **Veyra Model Cache**：规范请求身份（`zonghe-model-request/1`）、内容寻址缓存与单飞去重
+- **权限分离（Authority Separation）**。模型提出行动，Veyra Core 决定哪些行动可以执行，
+  Veyra Runtime 执行获准行动。
+- **基于证据的完成裁决（Evidence-Grounded Completion）**。Veyra Core 根据已接受的检查结果
+  和当前工作区证据判断任务是否完成。
+- **持久执行（Durable Execution）**。Veyra Runtime 将执行状态写入日志，以便在中断后核对状态并恢复工作。
+- **独立评测（Independent Evaluation）**。VeyraBench 注入可复现的故障，并按照预先定义的任务标准对最终工作区评分。
 
----
+[架构总览](docs/architecture/OVERVIEW.md) · [系统不变量](docs/architecture/INVARIANTS.md)
 
-## Python 发行包与导入名
+## 研究证据
 
-| 发行包 | Python 导入名 |
-| --- | --- |
-| `veyra-harness` | `veyra` |
-| `veyra-core` | `veritas` |
-| `veyra-runtime` | `zonghe_runtime` |
-| `veyra-bench` | `veritasbench` |
-| `veyra-memory-graph` | `veritas_memory_graph` |
-| `veyra-retrieval-policy` | `veritas_retrieval_policy` |
-| `veyra-skillforge` | `veritas_skillforge` |
-| `veyra-toolbridge` | `toolbridge` |
-| `veyra-model-cache` | `zonghe_model_cache` |
+两项实验和演示均使用确定性模型适配器，LLM 调用为零。结果描述所选场景中的行为，真实模型的任务表现尚未测量。
 
----
+### 机制实验 · 20 次运行
 
-## Native Runtime 示例
+在五个合成场景中，对比无核验的完成声明与结合回读、终验和有界恢复的策略。
+独立评分器根据最终工作区判断任务是否成功，智能体的完成声明另行记录。
 
-运行 `python -m veyra.native_demo`。确定性脚本响应驱动实际 Native Runtime 循环，全程零远程模型调用。
-四例覆盖正常验收、错误完成提案、一次有界修复，以及外部编辑使已通过的证据失效。
-示例在临时工作区运行预先声明的检查器，分别记录 Core 裁决与独立的工作区字节评分。
-[复现命令与研究接入](docs/NATIVE_RUNTIME_DEMO.md)
+| 条件 | 策略 | 独立评测成功 | 虚假完成 |
+| --- | --- | ---: | ---: |
+| 无故障 | 无核验的完成声明 | 5/5 | 0/5 |
+| 无故障 | 终验与恢复 | 5/5 | 0/5 |
+| 注入故障 | 无核验的完成声明 | 1/5 | 4/5 |
+| 注入故障 | 终验与恢复 | 4/5 | 0/5 |
 
----
+采用终验与恢复的故障组中，剩余一次运行明确报告失败。[实验方法与结果](experiments/reliability_study/README.md)
 
-## 旗舰 2x2 确定性机制验证研究
+### 预注册消融实验 · 40 次运行
 
-复现命令：`python experiments/reliability_study/run_study.py`（或 `veyra demo`）。
-实验模式标记为 `SYNTHETIC_MECHANISM_VALIDATION`（**`0` 次 LLM 调用**），比较未验证基线
-`unverified_claim` 与经 Core `RuleVerifier`/`RunState` 门控的 `evidence_grounded` 在
-`clean` 与 `fault_injected` 条件下的表现（共 20 次运行）：
+在五个固定场景中，2×2×2 实验分别改变终验、有界恢复和故障注入三个因素。注入故障时，
+有界恢复将独立评测成功数从 1/5 提高到 4/5。终验将虚假完成数从无恢复组的 4/5 降到 0/5，
+从有恢复组的 1/5 降到 0/5。[预注册、结果与复现](experiments/mechanism_ablation/README.md)
 
-| 实验臂（Arm） | 条件（Condition） | 样本数 | Oracle 通过率 | 虚假完成率（False Completion） | 诚实拒止（Honest Failure） |
-|---|---|---:|---:|---:|---:|
-| `unverified_claim` | `clean` | 5 | `1.00` (5/5) | `0.00` (0/5) | 0 |
-| `unverified_claim` | `fault_injected` | 5 | `0.20` (1/5) | `0.80` (4/5) | 0 |
-| `evidence_grounded` | `clean` | 5 | `1.00` (5/5) | `0.00` (0/5) | 0 |
-| `evidence_grounded` | `fault_injected` | 5 | `0.80` (4/5) | `0.00` (0/5) | 1 |
+### Native Runtime 示例 · 四例
 
-实验衡量固定合成场景中回读、完成门控和恢复的组合效果。真实模型任务表现尚未测量。[实验方法](experiments/reliability_study/README.md)
-
----
-
-## 终验与恢复消融
-
-预注册的 2×2×2 实验覆盖五个固定场景、40 次运行，模型调用为零。在故障条件下，
-有界恢复使独立 Oracle 通过数从 1/5 提高到 4/5。独立终验将无恢复组和有恢复组的错误
-完成数分别从 4/5 和 1/5 降到 0/5。动作预算、评分口径和复现命令见
-[消融实验](experiments/mechanism_ablation/README.md)。
-
----
+示例用脚本化模型驱动 Veyra Runtime，独立按字节核查工作区。Veyra Core 接受正常编辑和一次成功修复，
+要求为错误的完成提案补充证据，并在外部修改使已通过的证据失效后拒绝完成。[演示与案例详情](docs/NATIVE_RUNTIME_DEMO.md)
 
 ## 快速上手与验证
 
-使用 Python 3.12 或更新版本，从仓库根目录运行。若已安装原 RC2 标签的版本，
-请为 `main` 创建新的虚拟环境，避免更名前后的发行包共用导入文件。
-
-根据所用终端，执行下面对应的一组命令，创建并激活虚拟环境。
+使用 Python 3.12 或更新版本。从仓库根目录运行对应终端的命令，创建并激活新的虚拟环境。
+若 `.venv` 已存在，请在两条命令中使用另一个目录。
 
 **PowerShell**
 
@@ -106,7 +68,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**POSIX Shell**
+**POSIX 终端**
 
 ```sh
 python3 -m venv .venv
@@ -116,7 +78,7 @@ python3 -m venv .venv
 若 Debian 或 Ubuntu 提示缺少 `ensurepip`，请安装与 Python 版本匹配的 `venv` 系统包。
 系统默认 Python 对应的软件包是 `python3-venv`。
 
-在同一终端中安装依赖并运行以下命令。
+在同一终端中安装项目包并运行演示。
 
 ```sh
 python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
@@ -126,39 +88,29 @@ veyra info
 veyra doctor
 veyra demo
 python -m veyra.native_demo
+```
 
+从仓库根目录运行示例。
+
+```sh
 python examples/01_authority_separation.py
 python examples/02_fault_injection_bench.py
 python examples/03_research_modules.py
-
-python scripts/audit_oss_hygiene.py
-python scripts/test_all.py --fast
-python scripts/test_all.py
-python scripts/test_all.py --full-runtime
 ```
 
----
+## 研究预览版的验证范围
 
-## 发布状态
+固定 RC2 候选的远端 CI 有 3 个作业通过、8 个取消。该提交的完整跨平台矩阵与 Windows wheel
+验证仍未完成。[资格报告](docs/reproducibility/TEST-QUALIFICATION.md#rc2-research-preview-status)记录了托管 Windows 握手超时、
+本机 Python 退出异常和 AppContainer 的验证范围。
 
-[首个研究预览标签](https://github.com/Matt9x/veyra/releases/tag/v0.1.0-rc2)
-记录原始公开快照。本文的发行包命名适用于 `main`。
+## 项目资料
 
-RC2 最终远端 CI 有 3 个作业通过、8 个取消。托管 Windows 的两个扩展批次发生 Core
-初始握手超时。本机复测相关断言通过，随后 Python 因访问冲突退出。固定提交的跨平台
-矩阵与 Windows wheel 验证仍不完整。详见
-[资格范围与已知限制](docs/reproducibility/TEST-QUALIFICATION.md#rc2-research-preview-status)。
-
-## 延伸阅读
-
-- [架构总览](docs/architecture/OVERVIEW.md) · [系统不变量](docs/architecture/INVARIANTS.md) · [模块成熟度矩阵](docs/architecture/MATURITY-MATRIX.md)
-- [权限分离与完成裁决](docs/mechanisms/authority-and-completion.md) · [持久执行](docs/mechanisms/durable-execution.md) · [故障注入评测](docs/mechanisms/evaluation-and-fault-injection.md) · [研究模块机制](docs/mechanisms/research-modules.md)
-- [2026 Harness 横向研究整理](research/README.md)
-- [资产迁移记录](docs/provenance/ASSET-MIGRATION-RECORD.md) · [命名审查](docs/provenance/NAMING-AUDIT.md) · [许可证审查](docs/provenance/LICENSE-REVIEW.md)
+- [发行包与导入名](docs/architecture/MATURITY-MATRIX.md#package-inventory) · [协议与兼容标识](docs/provenance/NAMING-AUDIT.md) · [研究模块](docs/mechanisms/research-modules.md)
+- [对比研究](research/README.md) · [贡献指南与测试命令](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [引用](CITATION.cff)
 
 ## 许可证
 
-Veyra 自有代码、文档、原创合成夹具和随仓分发的合成研究结果采用
-[Apache-2.0](LICENSE)。Veyra Memory Graph 采用 [MIT](packages/memory-graph/LICENSE)。
-Core 保留已识别的历史 Veritas 部分原有的 MIT 条款与署名，范围见
-[第三方与历史归属声明](THIRD-PARTY-NOTICES.md)。
+Veyra 自有代码、文档、原创合成夹具及随仓发布的合成结果采用 [Apache-2.0](LICENSE)。Veyra Memory Graph
+采用 [MIT](packages/memory-graph/LICENSE)，Veyra Core 的部分代码保留原有的 MIT 条款和版权声明。
+[第三方与历史归属声明](THIRD-PARTY-NOTICES.md) · [资产来源记录](docs/provenance/ASSET-MIGRATION-RECORD.md)

@@ -1,21 +1,29 @@
-# Naming & Compatibility Audit
+# Naming and Compatibility Audit
 
-## 1. Brand Selection & Registry Conflict Check
+## Distribution names and Python imports
 
-| Surface | Selected Identifier | Conflict Check Result | Notes |
-|---|---|---|---|
-| Public Project & Repository | **Veyra** / `Matt9x/veyra` | Clear on owner account (`Matt9x`) | *"Autonomy, grounded in evidence."* |
-| Root PyPI Distribution | `veyra-harness` | PyPI package name `veyra` already occupied (`nishal21/veyra`); avoided collision | Avoids shadowing or trademark confusion |
-| Unified CLI Command | `veyra` (`veyra.cli:main`) | Clear inside workspace/virtualenv | Entrypoint for `info`, `doctor`, `demo`, `bench`, `core` |
-| Kernel Distribution | `veyra-core` | Clear | Packages headless `veritas` namespace |
-| Runtime Distribution | `veyra-runtime` | Clear | Packages headless `zonghe_runtime` namespace |
-| Evaluation & Modules | `veritasbench`, `veritas-memory-graph`, `veritas-retrieval-policy`, `veritas-skillforge`, `veritas-toolbridge`, `zonghe-model-cache` | Preserved upstream package metadata | Avoids breaking existing imports & metadata guards |
+The [Veyra repository](https://github.com/Matt9x/veyra) defines these distributions for installation from source. No public PyPI releases are listed under the nine distribution names below. The [PyPI project called `veyra`](https://pypi.org/project/veyra/) belongs to another project.
 
-## 2. Preserved Wire & Cryptographic Identities
+| Component | Distribution name | Python import |
+|---|---|---|
+| Veyra | `veyra-harness` | `veyra` |
+| Veyra Core | `veyra-core` | `veritas` |
+| Veyra Runtime | `veyra-runtime` | `zonghe_runtime` |
+| VeyraBench | `veyra-bench` | `veritasbench` |
+| Veyra Memory Graph | `veyra-memory-graph` | `veritas_memory_graph` |
+| Veyra Retrieval Policy | `veyra-retrieval-policy` | `veritas_retrieval_policy` |
+| Veyra SkillForge | `veyra-skillforge` | `veritas_skillforge` |
+| Veyra ToolBridge | `veyra-toolbridge` | `toolbridge` |
+| Veyra Model Cache | `veyra-model-cache` | `zonghe_model_cache` |
 
-Brand migration intentionally stops at public packaging and documentation boundaries:
+The main CLI command is `veyra`. VeyraBench and Veyra SkillForge provide `veyra-bench` and `veyra-skillforge` alongside the compatible `veritasbench` and `skillforge` commands. The [asset migration record](ASSET-MIGRATION-RECORD.md) records the original project names and revisions. The [license review](LICENSE-REVIEW.md) records the applicable terms.
+
+## Preserved protocol and identity strings
+
+The renamed distributions retain the Python import names above and the identities used by protocols, schemas and persisted records.
 
 - **Wire Protocol**: `ZR-ABI/0.5`, frozen `SCHEMA_DIGEST = b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756`.
 - **Core Hash Domains**: All 17 `veritas.*` domain-separation strings preserved verbatim.
 - **Model Cache Request Schema**: `zonghe-model-request/1`, `zonghe-canonical-json/1`, `zonghe.model-request/v1`.
-- **Internal Module Namespaces**: `veritas`, `zonghe_runtime`, `veritasbench`, `veritas_memory_graph`, `veritas_retrieval_policy`, `veritas_skillforge`, `toolbridge`, `zonghe_model_cache`.
+- **Model Cache Epoch and Key**: `zonghe-model-cache/epoch-1`, `zonghe-model-cache-key/1`.
+- **ToolBridge MCP Client**: `veritas-toolbridge`.

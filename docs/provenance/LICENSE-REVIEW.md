@@ -1,39 +1,33 @@
 # License and Copyright Review
 
-The private Veyra 0.1.0rc2 candidate is on license hold. The source tree has no binding root
-`LICENSE` file. The root wheel explicitly excludes this proposal from its license files.
+Matt9x approved the first public release on 2026-12-06. The approval covers
+Veyra-owned material and the corresponding versions in the repository's reachable
+Git history, including migrated packages, CLI, experiments, examples, tests and
+research documentation. It covers AI-assisted material within the maintainer's rights.
+Code, documentation, original synthetic fixtures, preregistrations and included synthetic
+results are within that grant. The source archive and withheld research records remain
+outside the release. [Asset migration record](ASSET-MIGRATION-RECORD.md)
 
-## Package declarations
+## Distribution terms
 
-| Distribution | Current declaration | In-tree license material |
+| Distribution | SPDX expression | License material |
 |---|---|---|
-| `veyra-harness` | Pending owner approval | Proposal only |
-| `veyra-core` | Pending owner approval | No license file |
-| `veyra-runtime` | Pending owner approval | No license file |
-| `veritasbench` | Pending owner approval | No license file |
-| `veritas-memory-graph` | MIT metadata | `NOTICE.md` with source revision; no MIT text or holder line |
-| `veritas-retrieval-policy` | Pending owner approval | No license file |
-| `veritas-skillforge` | Pending owner approval | No license file |
-| `veritas-toolbridge` | Pending owner approval | No license file |
-| `zonghe-model-cache` | Pending owner approval | No license file |
+| `veyra-harness` | `Apache-2.0` | [License](../../LICENSE) and [notice](../../NOTICE) |
+| `veyra-core` | `Apache-2.0 AND MIT` | [Apache text](../../packages/core/LICENSE), [original MIT text](../../packages/core/LICENSE.veritas-mit), and [notice](../../packages/core/NOTICE) |
+| `veritas-memory-graph` | `MIT` | [MIT text](../../packages/memory-graph/LICENSE) and [source notice](../../packages/memory-graph/NOTICE.md) |
+| `veyra-runtime`, `veritasbench`, `veritas-retrieval-policy`, `veritas-skillforge`, `veritas-toolbridge`, `zonghe-model-cache` | `Apache-2.0` | License and notice in each package directory |
 
-## Source checks and open decisions
+VeritasBench's original `c6ee4ff279440bc1249a00886c60179e04e21aea` metadata
+said `Proprietary`. Matt9x expressly relicensed the migrated code, documentation,
+tests, fixtures and corresponding Veyra history under Apache-2.0. The Memory Graph
+source at `fb544027ce65a123999f6dd1ec037e562912ddf9` carried MIT metadata. The
+maintainer supplied the MIT grant and the copyright attribution `Copyright (c) 2026 Matt9x`
+for the migrated material and its corresponding Veyra history.
 
-- The private archive `Matt9x/zonghe-veritas-archive` remained archived at
-  `0fe455290a18a3e913ad2fb5c5838494e47118f5`. The migration record maps the candidate's
-  packages to their source heads and documents omitted private payloads. Git authorship and
-  source mapping establish provenance. The owner must confirm licensing authority and any
-  contributor terms. [Asset migration record](ASSET-MIGRATION-RECORD.md)
-- The archived Memory Graph revision `fb544027ce65a123999f6dd1ec037e562912ddf9` declares
-  MIT in metadata. No full license text or copyright holder line was found in that source
-  tree. The repository-specific notice describes the declared metadata. Confirm the
-  correct rights holder before adding the MIT notice and text. [Memory Graph notice](../../packages/memory-graph/NOTICE.md)
-- The historical public `Matt9x/veritas-agent` tree at
-  `ca6274284c6bd7a4e7f7199deffdc5c1f640bcc5` carries an MIT license. Its Git blob IDs have
-  no exact matches in the candidate baseline. Modified derivatives can escape exact-blob
-  comparison. Preserve the original MIT notice wherever the owner confirms a derivative
-  was migrated. [Historical source tree](https://github.com/Matt9x/veritas-agent/tree/ca6274284c6bd7a4e7f7199deffdc5c1f640bcc5)
-- Comparative reports are adapted prose. The sampled upstream revisions and remaining
-  historical citation limitations are recorded in the [third-party notices](../../THIRD-PARTY-NOTICES.md).
+The historical public Veritas snapshot was extracted from the author's original source.
+Local source comparison found surviving historical portions in Core. The original
+MIT license and `Copyright (c) 2026 Veritas contributors` attribution are preserved for
+those portions. [Historical provenance](https://github.com/Matt9x/veritas-agent/blob/ca6274284c6bd7a4e7f7199deffdc5c1f640bcc5/PROVENANCE.md)
 
-The release configuration and wheel metadata checks are in the [license proposal](../../LICENSE-PROPOSAL.md).
+Comparative research references and externally installed dependencies retain their own terms.
+[Third-party notices](../../THIRD-PARTY-NOTICES.md)

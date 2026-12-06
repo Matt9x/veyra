@@ -1,0 +1,11 @@
+Veyra
+Copyright 2026 Matt9x
+
+Historical Veritas portions are retained under the MIT License in LICENSE.veritas-mit.
+Copyright (c) 2026 Veritas contributors
+
+The historical public snapshot is Matt9x/veritas-agent at
+ca6274284c6bd7a4e7f7199deffdc5c1f640bcc5. This notice covers the historical
+portions in src/veritas/contracts.py, src/veritas/state.py,
+src/veritas/subprocess_util.py, src/veritas/verification_debt.py,
+src/veritas/verifier.py and tests/test_state.py.

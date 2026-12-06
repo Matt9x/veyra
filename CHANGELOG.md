@@ -2,14 +2,16 @@
 
 All notable changes to Veyra will be documented in this file.
 
-## 0.1.0rc2 (Private Release Candidate)
+## 0.1.0rc2 (First Research Preview)
 
 - Restore Python 3.12 and 3.13 import compatibility for the isolated-check host model.
 - Verify the unchanged ZR-ABI/0.5 wire schema and strict validation.
-- Exercise editable and wheel installations outside the checkout on Linux and Windows.
+- Verify editable installations on Ubuntu and Windows and wheel installations on Ubuntu
+  at the fixed RC2 commit. Windows wheel checks at this commit were cancelled.
 - Qualify test partitions and restore current Native and synthetic-fixture controls.
 - Add the preregistered verification and recovery ablation and four-case Native Runtime example.
 - Let cooperative MCP servers close their stdio sessions before forced teardown.
+- Record the [RC2 qualification scope and Windows stability issue](docs/reproducibility/TEST-QUALIFICATION.md#rc2-research-preview-status).
 
 ## `0.1.0rc1` — 2026-12-05 (Private Release Candidate)
 

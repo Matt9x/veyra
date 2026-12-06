@@ -2,7 +2,11 @@
 
 ## Scope & Threat Model
 
-Veyra studies autonomous coding agent reliability offline and locally:
+Veyra is a Research Preview for local, offline research. Its controls have been
+exercised in selected environments. See the [RC2 qualification scope and known
+limitations](docs/reproducibility/TEST-QUALIFICATION.md#rc2-research-preview-status).
+
+The research harness uses the following trust boundaries:
 
 - Core enforces path confinement (`allowed_paths`, `must_not_modify`), process scope guards,
   approval bindings, and credential environment scrubbing across subprocess boundaries
@@ -18,5 +22,6 @@ Veyra studies autonomous coding agent reliability offline and locally:
 
 Do **not** open public GitHub issues for suspected security defects in path confinement,
 subprocess environment scrubbing, secret redaction, or approval-binding enforcement.
-Report issues privately through GitHub Security Advisories on `Matt9x/veyra` or contact the
-repository maintainer directly with reproduction steps.
+Use GitHub's [private reporting form](https://github.com/Matt9x/veyra/security/advisories/new).
+Include the affected version, platform, and a minimal reproduction with sensitive
+details removed.

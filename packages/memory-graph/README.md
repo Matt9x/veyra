@@ -12,6 +12,10 @@ routes that context through RetrievalPolicy. This describes the source seam and
 defaults, not a live run or an enabled production graph. Nothing here may touch
 Verifier, DONE, permissions, TaskSpec, or budgets.
 
+## License
+
+[MIT](LICENSE) · Copyright (c) 2026 Matt9x
+
 ## Frozen invariant
 
 > **MEMORY_HAS_NO_TRUTH_AUTHORITY** — the engine stores, relates, ranks and

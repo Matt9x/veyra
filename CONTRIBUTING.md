@@ -5,10 +5,8 @@ verification, fault-injection coverage, durability, and research reproducibility
 
 ## Development Workflow
 
-1. Create a Python 3.12+ virtual environment and install all packages in editable mode:
-   ```bash
-   python scripts/install_all.py
-   ```
+1. Follow the [Quick Start](README.md#quick-start) to create a Python 3.12+ environment,
+   install the prerequisites, and install the packages in editable mode.
 2. Keep architecture invariants intact:
    - Never import `veritas` inside `packages/runtime/src/zonghe_runtime` or vice versa.
    - Never bypass `RunState.finish()` or alter frozen `veritas.*` hash domains / `ZR-ABI/0.5`
@@ -24,4 +22,5 @@ verification, fault-injection coverage, durability, and research reproducibility
    python scripts/test_all.py --only integration:pytest
    ```
 4. Never commit personal paths, API tokens, `.env` files, scratch `runs/`, `outputs/`, or
-   SQLite state artifacts.
+   SQLite state artifacts. See the [qualification scope](docs/reproducibility/TEST-QUALIFICATION.md)
+   for release checks and the known Windows limitation.

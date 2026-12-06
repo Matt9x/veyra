@@ -8,7 +8,7 @@ research mechanisms.
 
 | Distribution | Import Namespace | Version | Role | Maturity Tier | Primary Verification Command |
 |---|---|---|---|---|---|
-| `veyra-harness` | `veyra` | `0.1.0rc2` | Root CLI, wheel path resolver, `doctor`, 2x2 study | Release Candidate (`v0.1rc`) | `python scripts/test_all.py --only integration:pytest` |
+| `veyra-harness` | `veyra` | `0.1.0rc2` | Root CLI, wheel path resolver, `doctor`, 2x2 study | Research Preview (`0.1.0rc2`) | `python scripts/test_all.py --only integration:pytest` |
 | `veyra-core` | `veritas` | `0.1.0rc2` | Headless authority kernel, `RunState`, `RuleVerifier`, `ZR-ABI/0.5` peer | Integrated Headless Kernel | `python scripts/test_all.py --only core:pytest` |
 | `veyra-runtime` | `zonghe_runtime` | `0.1.0rc2` | Headless execution loop, durability journal, scheduling, host client | Integrated Headless Runtime | `python scripts/test_all.py --only runtime` |
 | `veritasbench` | `veritasbench` | `0.1.0` | Fault injection, preregistration, paired harness, workspace oracle | Evaluation Harness (`v0.1`) | `python scripts/test_all.py --only benchmark:pytest` |
@@ -17,6 +17,10 @@ research mechanisms.
 | `veritas-skillforge` | `veritas_skillforge` | `0.1.0` | Skill proposal, independent validation, gated promotion | Standalone Mechanism (Frozen `v0.1`) | `python scripts/test_all.py --only skillforge:pytest` |
 | `veritas-toolbridge` | `toolbridge` | `0.1.0` | Tool discovery, schema normalization, probes, canonical snapshot | Standalone Mechanism (Frozen `v0.1`) | `python scripts/test_all.py --only toolbridge:pytest` |
 | `zonghe-model-cache` | `zonghe_model_cache` | `0.1.0` | Exact request identity, CAS storage, single-flight coordination | Standalone Mechanism (Frozen `v0.1`) | `python scripts/test_all.py --only model-cache:pytest` |
+
+Verification commands identify the intended test entry points. The
+[RC2 qualification record](../reproducibility/TEST-QUALIFICATION.md#rc2-research-preview-status)
+describes the evidence available for the fixed commit.
 
 ## Cross-Package Integration Seams
 
@@ -38,4 +42,5 @@ literal backslash characters in path components.
 
 - No PySide6 Desktop GUI or Textual TUI shells (`DESKTOP_SURFACE_EXCLUDED`).
 - No third-party agent adapters shipped inside `veritasbench` beyond scripted harnesses and the internal study adapters.
-- No claimed real-world LLM benchmark scores; the included flagship study uses `SYNTHETIC_MECHANISM_VALIDATION` (`llm_calls = 0`).
+- The 20-run flagship study and the 40-run preregistered ablation use deterministic adapters
+  with zero LLM calls. Real-model task performance is unmeasured.

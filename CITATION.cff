@@ -3,9 +3,9 @@ message: "If you use Veyra in academic or engineering research, please cite this
 title: "Veyra: A Research Harness for Verifiable Autonomous Agents"
 type: software
 version: "0.1.0rc2"
-date-released: "2026-12-05"
+date-released: "2026-12-06"
 authors:
-  - name: "Veyra Maintainers (Matt9x)"
+  - name: "Veyra Maintainers"
 keywords:
   - agent harness
   - verifiable autonomy
@@ -15,4 +15,5 @@ keywords:
 repository-code: "https://github.com/Matt9x/veyra"
 abstract: >-
   Veyra is a research-oriented agent harness for studying authority separation,
-  evidence-grounded completion, durable execution, fault injection, and reliable autonomy.
+  evidence-grounded completion, durable execution, independent evaluation, and fault injection.
+  The Research Preview includes reproducible synthetic studies with deterministic adapters.

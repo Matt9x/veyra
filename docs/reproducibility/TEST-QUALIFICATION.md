@@ -17,6 +17,30 @@ four real-provider Runtime modules and historical SkillForge and Model Cache dat
 outside the offline experiment. Some Memory Graph cases intentionally run via both unittest and
 pytest. Their totals should not be added to estimate unique coverage.
 
+## RC2 Research Preview status
+
+The technical qualification baseline is `f850a2340e258750f8a561f7b44b43f75703f992`.
+Its verdict was `CONDITIONAL_READY`. ZR-ABI/0.5 retains schema digest
+`b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756`.
+Qualification reproduced the 20-run synthetic study and 40-run preregistered ablation,
+executed all four [Native Runtime demo cases](../NATIVE_RUNTIME_DEMO.md), and passed 22
+selected local safety negative controls. The studies and demo use deterministic model
+adapters. Real LLM task performance is unmeasured.
+
+The final hosted CI run recorded three passing jobs and eight cancelled jobs. The
+complete cross-platform matrix and Windows wheel checks at the fixed commit remain
+incomplete. Two hosted Windows extended batches timed out during the initial Core
+handshake before their business assertions. Three related assertions passed in a
+targeted local rerun, after which Python exited with Windows access violation
+`0xC0000005`. The causes of the handshake timeouts and the exit failure remain open.
+
+Local AppContainer checks exercised normal startup, Hook and isolated stdio. Hosted
+Windows checks exercised safe refusal and process cleanup for a specific CPython
+startup warning. Normal AppContainer execution on the hosted runner remains unverified.
+
+Windows stability remains a maintenance item. Investigate the initial handshake timeouts
+and interpreter exit, then complete qualification and wheel checks with approved CI budget.
+
 ## Platform controls
 
 Cross-platform pure Python contracts remain in the normal groups. On Linux the Core suite

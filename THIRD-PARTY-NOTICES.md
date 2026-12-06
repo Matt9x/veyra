@@ -7,10 +7,12 @@ namespaces and wire protocol identities are preserved.
 
 ## Included material and dependency scope
 
-Memory Graph carries inherited MIT metadata and the migration notice. The historical
-public `Matt9x/veritas-agent` release carries an MIT license. The proposed Apache-2.0
-scope and remaining rights-holder confirmations are documented in the
-[license and copyright review](docs/provenance/LICENSE-REVIEW.md).
+Veyra's own research and engineering material is released under [Apache-2.0](LICENSE).
+Memory Graph is released under the [MIT License](packages/memory-graph/LICENSE),
+with copyright (c) 2026 Matt9x. Core retains the [original MIT text and copyright](packages/core/LICENSE.veritas-mit)
+for identified portions of the historical Veritas snapshot, copyright (c) 2026 Veritas
+contributors. The [Core notice](packages/core/NOTICE) lists the corresponding source
+and test paths. [License and copyright review](docs/provenance/LICENSE-REVIEW.md)
 
 The reviewed Python distribution manifests install Pydantic and jsonschema with their
 transitive dependencies. Pillow is an optional Runtime extra. Pytest and Ruff support

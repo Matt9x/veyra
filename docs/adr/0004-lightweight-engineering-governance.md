@@ -3,6 +3,9 @@
 - **Status**: Accepted
 - **Date**: 2026-12-05
 
+The release hold was closed for the first Research Preview on 2026-12-06.
+[Final license and copyright review](../provenance/LICENSE-REVIEW.md)
+
 ## Context
 
 During earlier development, multi-repository integrity relied on manual release ledgers,

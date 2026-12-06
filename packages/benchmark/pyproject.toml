@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "veritasbench"
 version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 description = "Deterministic reliability benchmark harness for coding agents (fault injection, independent scoring)."
 readme = "README.md"
 requires-python = ">=3.10"

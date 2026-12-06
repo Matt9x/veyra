@@ -4,8 +4,8 @@
 
 *A Research Harness for Verifiable Autonomous Agents.*
 
-Veyra is a research preview prepared for open-source release, distilled from the Veritas & Zonghe engineering
-efforts (`Matt9x/zonghe-veritas-archive`, snapshot `2026-12-02`) to investigate one question:
+Veyra 0.1.0rc2 is the first **Research Preview**. It draws on the Veritas and Zonghe
+research projects to investigate one question:
 
 > How can deterministic mechanisms independent of the model make an autonomous agent's actions,
 > evidence, durable state, recovery, and completion verdict verifiable?
@@ -50,6 +50,8 @@ See [docs/architecture/OVERVIEW.md](docs/architecture/OVERVIEW.md),
 
 ## Quick Start
 
+Use Python 3.12 or newer. Run these commands from the repository root.
+
 ```bash
 python -m venv .venv
 # POSIX: . .venv/bin/activate
@@ -60,6 +62,7 @@ python scripts/install_all.py
 veyra info
 veyra doctor
 veyra demo
+python -m veyra.native_demo
 ```
 
 Run the examples:
@@ -118,6 +121,14 @@ verification reduced false completion from 4/5 to 0/5 without recovery and from 
 recovery. These are counts within the selected scenarios. Reproduce all 40 runs and review
 the action budgets and scoring in the [ablation report](experiments/mechanism_ablation/README.md).
 
+## Release status
+
+The RC2 qualification run ended with three jobs passed and eight cancelled. A Core
+startup handshake timed out in two hosted Windows extended batches. The corresponding
+local assertions passed before Python exited with an access violation. The final
+cross-platform matrix and Windows wheel checks are incomplete. See the
+[qualification scope and known limitations](docs/reproducibility/TEST-QUALIFICATION.md#rc2-research-preview-status).
+
 ---
 
 ## Repository Structure
@@ -149,11 +160,14 @@ veyra/
 - **Architecture & Invariants**: [OVERVIEW.md](docs/architecture/OVERVIEW.md) · [INVARIANTS.md](docs/architecture/INVARIANTS.md) · [MATURITY-MATRIX.md](docs/architecture/MATURITY-MATRIX.md)
 - **Mechanisms**: [Authority & Completion](docs/mechanisms/authority-and-completion.md) · [Durable Execution](docs/mechanisms/durable-execution.md) · [Fault Injection & Scoring](docs/mechanisms/evaluation-and-fault-injection.md) · [Research Modules](docs/mechanisms/research-modules.md)
 - **Research Survey**: [Adapted Harness Survey](research/README.md)
-- **Provenance & Licensing**: [Asset Migration Record](docs/provenance/ASSET-MIGRATION-RECORD.md) · [Naming Audit](docs/provenance/NAMING-AUDIT.md) · [License Review](docs/provenance/LICENSE-REVIEW.md) · [LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md)
+- **Provenance & Licensing**: [Asset Migration Record](docs/provenance/ASSET-MIGRATION-RECORD.md) · [Naming Audit](docs/provenance/NAMING-AUDIT.md) · [License Review](docs/provenance/LICENSE-REVIEW.md)
 - [Citation](CITATION.cff) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 - **中文说明**: [README_CN.md](README_CN.md)
 
-> **License Hold Notice**: Per maintainer release hold (`0.1.0rc2`), no root `LICENSE` file is
-> yet ratified. Proposed licensing is **Apache-2.0** ([LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md))
-> while retaining `packages/memory-graph`'s declared MIT metadata. See
-> [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+## License
+
+Veyra's own code, documentation, original synthetic fixtures and included synthetic
+research outputs are available under [Apache-2.0](LICENSE). Memory Graph is available
+under its [MIT License](packages/memory-graph/LICENSE). Core retains MIT terms and
+attribution for identified historical Veritas portions. See the [third-party and
+historical notices](THIRD-PARTY-NOTICES.md) for package scope and attribution.

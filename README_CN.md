@@ -2,10 +2,10 @@
 
 **Autonomy, grounded in evidence.**
 
-*面向可验证自主智能体的研究型 Harness 开源发布候选。*
+*A Research Harness for Verifiable Autonomous Agents.*
 
-Veyra 整理并继承自 Veritas 与 Zonghe 历史研究资产（只读归档快照
-`Matt9x/zonghe-veritas-archive`，归档日期 `2026-12-02`），聚焦一个核心研究命题：
+Veyra 0.1.0rc2 是首个 **Research Preview（研究预览版）**。项目来自 Veritas 与 Zonghe
+的研究积累，聚焦一个问题：
 
 > 如何通过独立于模型的确定性机制，使自主智能体的行动、证据、状态、恢复与完成裁决具备可验证性？
 
@@ -14,6 +14,14 @@ English overview: [README.md](README.md).
 ---
 
 ## 核心架构分层
+
+```mermaid
+flowchart LR
+    Model["模型提出行动"] --> Runtime["Runtime 执行"]
+    Runtime <-->|"授权、证据与完成裁决 · ZR-ABI/0.5"| Core["Core 权威裁决"]
+    Runtime <-->|"执行与恢复"| State["工作区与持久日志"]
+    State -.->|"工作区快照"| Oracle["独立评测 Oracle"]
+```
 
 1. **Veyra Core（`packages/core`，命名空间 `veritas`）**：权威裁决内核，负责
    `TaskSpec` / `TaskDraft` 准入、资源预留、副作用结算与完成裁决。2×2 实验走 `RuleVerifier` 和
@@ -71,6 +79,8 @@ English overview: [README.md](README.md).
 
 ## 快速上手与验证
 
+使用 Python 3.12 或更新版本，从仓库根目录运行。
+
 ```bash
 python -m venv .venv
 # POSIX: . .venv/bin/activate
@@ -81,6 +91,7 @@ python scripts/install_all.py
 veyra info
 veyra doctor
 veyra demo
+python -m veyra.native_demo
 
 python examples/01_authority_separation.py
 python examples/02_fault_injection_bench.py
@@ -94,6 +105,13 @@ python scripts/test_all.py --full-runtime
 
 ---
 
+## 发布状态
+
+RC2 最终远端 CI 有 3 个作业通过、8 个取消。托管 Windows 的两个扩展批次发生 Core
+初始握手超时。本机复测相关断言通过，随后 Python 因访问冲突退出。固定提交的跨平台
+矩阵与 Windows wheel 验证仍不完整。详见
+[资格范围与已知限制](docs/reproducibility/TEST-QUALIFICATION.md#rc2-research-preview-status)。
+
 ## 延伸阅读
 
 - [架构总览](docs/architecture/OVERVIEW.md) · [系统不变量](docs/architecture/INVARIANTS.md) · [模块成熟度矩阵](docs/architecture/MATURITY-MATRIX.md)
@@ -101,6 +119,9 @@ python scripts/test_all.py --full-runtime
 - [2026 Harness 横向研究整理](research/README.md)
 - [资产迁移记录](docs/provenance/ASSET-MIGRATION-RECORD.md) · [命名审查](docs/provenance/NAMING-AUDIT.md) · [许可证审查](docs/provenance/LICENSE-REVIEW.md)
 
-> **许可证暂缓声明**：根据发布合规冻结规则（`0.1.0rc2`），仓库根目录暂未签署 `LICENSE` 文件；拟议主许可证为
-> **Apache-2.0**（见 [LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md)），并保留 `packages/memory-graph` 的
-> MIT 声明（见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)）。
+## 许可证
+
+Veyra 自有代码、文档、原创合成夹具和随仓分发的合成研究结果采用
+[Apache-2.0](LICENSE)。Memory Graph 采用 [MIT](packages/memory-graph/LICENSE)。
+Core 保留已识别的历史 Veritas 部分原有的 MIT 条款与署名，范围见
+[第三方与历史归属声明](THIRD-PARTY-NOTICES.md)。

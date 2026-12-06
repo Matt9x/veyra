@@ -5,9 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "veyra-harness"
 version = "0.1.0rc2"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 description = "Veyra — A Research Harness for Verifiable Autonomous Agents"
 readme = "README.md"
-license-files = []  # The proposal is documentation while the license hold is active.
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.0,<3.0",

@@ -1,8 +1,9 @@
-"""Automated open-source hygiene, license-hold, boundary, and link auditor for Veyra."""
+"""Automated open-source hygiene, license, boundary, and link auditor for Veyra."""
 
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import os
 import re
@@ -55,13 +56,55 @@ USER_PATH_ALLOWLIST: frozenset[str] = frozenset(
     }
 )
 
-PRIVATE_KEY_FIXTURE_ALLOWLIST: frozenset[str] = frozenset(
-    {
-        "packages/runtime/tests/contract/test_g04_rewind_scope.py",
-        "packages/runtime/tests/contract/test_gap_g11_terminal.py",
-        "packages/toolbridge/tests/test_m4_probes.py",
-    }
-)
+# Reviewed synthetic fixtures from the original Veyra migration. The fingerprint
+# covers the exact matched token or full key-shaped block in that source file.
+SECRET_FIXTURE_FINGERPRINTS: dict[tuple[str, str], str] = {
+    ("packages/core/tests/test_session_intel.py", "openai_key"):
+        "5e3df8bae5621523b6a8f66e39659ff1ae32e330079d9044470264de4b7d7390",
+    ("packages/runtime/tests/contract/test_di0_backend.py", "openai_key"):
+        "393b1ef79bfd99491ed2dcc7d77b27d7f0ccfed8628e6bdf42e8b294788767d0",
+    ("packages/runtime/tests/contract/test_g04_rewind_scope.py", "private_key"):
+        "b6d407ad573401289b7cf197de0b7a36b8260e2aa499eae3105ef61cf4d6dd34",
+    ("packages/runtime/tests/contract/test_gap_g11_terminal.py", "private_key"):
+        "60e8305ca27df9b4a1cac1d097f964f9578b9b5c3517d3362e8406b92199b586",
+    ("packages/runtime/tests/contract/test_r7_provider_adapter.py", "openai_key"):
+        "13d89cdc0790b64e494f5d0ebada0b6614d7f96b76e13fa80094ac9651a69600",
+    ("packages/runtime/tests/contract/test_upg0_provider_terminal.py", "openai_key"):
+        "c930fea0064b6cad3481c224c8fdb4c6f576d9be96b11c7660cac36f92b3f8b4",
+    ("packages/toolbridge/tests/test_m4_mcp_discovery.py", "aws_key"):
+        "2a96d7fb4fd9641c4b7f861d02e64212d1320f82e1ba5d8547d3119cdf8d6a98",
+    ("packages/toolbridge/tests/test_m4_mcp_discovery.py", "openai_key"):
+        "5f5458780acb5d6caa14555bff0541140046a4b5e5d35b9157984395b7411fd7",
+    ("packages/toolbridge/tests/test_m4_probes.py", "aws_key"):
+        "2a96d7fb4fd9641c4b7f861d02e64212d1320f82e1ba5d8547d3119cdf8d6a98",
+    ("packages/toolbridge/tests/test_m4_probes.py", "github_pat"):
+        "8419064eef8432cc723f5eecd4d91464c37f1580f0a5c400fba0fc0126a796d6",
+    ("packages/toolbridge/tests/test_m4_probes.py", "openai_key"):
+        "5f5458780acb5d6caa14555bff0541140046a4b5e5d35b9157984395b7411fd7",
+    ("packages/toolbridge/tests/test_m4_probes.py", "private_key"):
+        "4c6b8bee31e34b6dfc05c40155f6fc5c8918d51ac6b34866576da9cce12a9553",
+}
+
+# Exact approved license texts, read with universal newlines.
+APACHE_LICENSE = "283ea6cc2997a1a70da0049e09adf9317bb60ca1b51279b65196b83a69e1996b"
+VERITAS_MIT_LICENSE = "3a52139e5d90d8f94635eea928e63bc5ffc2c70c8217526e050653ab31f10bac"
+MEMORY_GRAPH_MIT_LICENSE = "76ff9e7c18896552d452249ea374bf97e42b81047311ab3416ed881ac890f4d5"
+APACHE_LICENSE_FILES = {"LICENSE": APACHE_LICENSE, "NOTICE": None}
+PACKAGE_LICENSES: dict[str, tuple[str, dict[str, str | None]]] = {
+    ".": ("Apache-2.0", APACHE_LICENSE_FILES),
+    "packages/benchmark": ("Apache-2.0", APACHE_LICENSE_FILES),
+    "packages/core": (
+        "Apache-2.0 AND MIT",
+        {"LICENSE": APACHE_LICENSE, "LICENSE.veritas-mit": VERITAS_MIT_LICENSE, "NOTICE": None},
+    ),
+    "packages/memory-graph": ("MIT", {"LICENSE": MEMORY_GRAPH_MIT_LICENSE}),
+    "packages/model-cache": ("Apache-2.0", APACHE_LICENSE_FILES),
+    "packages/retrieval-policy": ("Apache-2.0", APACHE_LICENSE_FILES),
+    "packages/runtime": ("Apache-2.0", APACHE_LICENSE_FILES),
+    "packages/skillforge": ("Apache-2.0", APACHE_LICENSE_FILES),
+    "packages/toolbridge": ("Apache-2.0", APACHE_LICENSE_FILES),
+}
+LICENSE_TEXT_FILENAMES = frozenset({"LICENSE", "LICENSE.veritas-mit", "NOTICE"})
 
 ALLOWED_EMAIL_DOMAINS: frozenset[str] = frozenset(
     {
@@ -110,13 +153,37 @@ def list_candidate_files(root: Path) -> list[Path]:
     return [root / rel for rel in rels if (root / rel).is_file()]
 
 
-def _check_license_hold(root: Path, failures: list[str]) -> None:
-    for p in root.iterdir():
-        if p.is_file() and (p.name == "LICENSE" or p.name.startswith("LICENSE.")):
-            failures.append(f"Root LICENSE hold violated by file: {p.name}")
-    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    if "license" in pyproject.get("project", {}):
-        failures.append("Root pyproject.toml must not declare project.license during LICENSE hold")
+def _check_licenses(root: Path, failures: list[str]) -> None:
+    for package, (expected_spdx, expected_files) in PACKAGE_LICENSES.items():
+        package_dir = root / package
+        metadata = package_dir / "pyproject.toml"
+        try:
+            project = tomllib.loads(metadata.read_text(encoding="utf-8")).get("project", {})
+        except (OSError, UnicodeError, tomllib.TOMLDecodeError):
+            failures.append(f"Missing or invalid package metadata in {package}")
+            continue
+        if (
+            not isinstance(project, dict)
+            or project.get("license") != expected_spdx
+            or project.get("license-files") != list(expected_files)
+        ):
+            failures.append(f"Release license metadata mismatch in {package}")
+
+        for filename, expected_digest in expected_files.items():
+            path = package_dir / filename
+            if path.is_symlink() or not path.is_file():
+                failures.append(f"Missing regular license file in {package}: {filename}")
+                continue
+            try:
+                license_text = path.read_text(encoding="utf-8").strip()
+            except (OSError, UnicodeError):
+                failures.append(f"Unreadable license file in {package}: {filename}")
+                continue
+            if not license_text or (
+                expected_digest is not None
+                and hashlib.sha256(license_text.encode("utf-8")).hexdigest() != expected_digest
+            ):
+                failures.append(f"Release license text mismatch in {package}: {filename}")
 
 
 def _check_abi_digest(root: Path, failures: list[str]) -> None:
@@ -132,7 +199,7 @@ def _check_abi_digest(root: Path, failures: list[str]) -> None:
         check=False,
     )
     if proc.returncode != 0:
-        failures.append(f"Core zr_abi_v05 --export-schema failed: {proc.stderr.strip()}")
+        failures.append(f"Core zr_abi_v05 --export-schema failed with exit code {proc.returncode}")
     else:
         exported = json.loads(proc.stdout)
         if exported.get("schema_digest") != EXPECTED_ABI_V05_DIGEST:
@@ -196,7 +263,26 @@ def _check_markdown_links(files: list[Path], root: Path, failures: list[str]) ->
                     continue
                 resolved = (path.parent / target).resolve()
                 if not resolved.exists():
-                    failures.append(f"Broken relative Markdown link in {rel}:{lineno} -> {raw_target}")
+                    failures.append(f"Broken relative Markdown link in {rel}:{lineno}")
+
+
+def _is_reviewed_secret_fixture(
+    rel: str, label: str, pattern: re.Pattern[str], text: str, match: re.Match[str]
+) -> bool:
+    expected = SECRET_FIXTURE_FINGERPRINTS.get((rel, label))
+    if expected is None:
+        return False
+
+    fixture = match.group()
+    if label == "private_key":
+        closing = fixture.replace("BEGIN", "END")
+        next_header = pattern.search(text, match.end())
+        limit = next_header.start() if next_header else len(text)
+        end = text.find(closing, match.end(), limit)
+        if end == -1:
+            return False
+        fixture = text[match.start() : end + len(closing)]
+    return hashlib.sha256(fixture.encode("utf-8")).hexdigest() == expected
 
 
 def _check_content_and_withheld(files: list[Path], root: Path, failures: list[str]) -> None:
@@ -214,13 +300,13 @@ def _check_content_and_withheld(files: list[Path], root: Path, failures: list[st
             continue
         if "runtime-phase2a" in rel and (rel.endswith(".json") or rel.endswith(".jsonl")):
             failures.append(f"Withheld runtime-phase2a payload file present: {rel}")
-        if path.suffix.lower() not in TEXT_SUFFIXES:
+        if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in LICENSE_TEXT_FILENAMES:
             continue
 
         text = path.read_text(encoding="utf-8", errors="ignore")
         for tok in FORBIDDEN_MACHINE_TOKENS:
             if tok in text:
-                failures.append(f"Forbidden local identifier '{tok}' in {rel}")
+                failures.append(f"Forbidden local identifier in {rel}")
 
         is_public = rel.startswith(PUBLIC_USER_PATH_PREFIXES) or path.suffix.lower() == ".json"
         if (is_public or rel not in USER_PATH_ALLOWLIST) and USER_HOME_RE.search(text):
@@ -229,16 +315,12 @@ def _check_content_and_withheld(files: list[Path], root: Path, failures: list[st
         for email_match in EMAIL_RE.finditer(text):
             domain = email_match.group(1).lower()
             if domain not in ALLOWED_EMAIL_DOMAINS and not domain.endswith(".invalid"):
-                failures.append(f"Disallowed email '{email_match.group(0)}' in {rel}")
+                failures.append(f"Disallowed email in {rel}")
 
         for label, pat in SECRET_RES:
-            for m in pat.finditer(text):
-                matched = m.group(0)
-                if "ARCHIVEFIXTURE" in matched or "ARCHIVEFIXTU" in matched:
-                    continue
-                if label == "private_key" and rel in PRIVATE_KEY_FIXTURE_ALLOWLIST:
-                    continue
-                failures.append(f"Potential secret ({label}) matched in {rel}")
+            for match in pat.finditer(text):
+                if not _is_reviewed_secret_fixture(rel, label, pat, text, match):
+                    failures.append(f"Potential secret ({label}) matched in {rel}")
 
 
 def main() -> int:
@@ -246,7 +328,7 @@ def main() -> int:
     failures: list[str] = []
     files = list_candidate_files(root)
 
-    _check_license_hold(root, failures)
+    _check_licenses(root, failures)
     _check_abi_digest(root, failures)
     _check_ui_imports(files, root, failures)
     _check_markdown_links(files, root, failures)
@@ -259,7 +341,7 @@ def main() -> int:
         return 1
 
     print(
-        f"AUDIT PASS: checked {len(files)} file(s); license hold, ABI pin, "
+        f"AUDIT PASS: checked {len(files)} file(s); release licenses, ABI pin, "
         "UI exclusion, hygiene, and Markdown links all verified."
     )
     return 0

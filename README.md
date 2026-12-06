@@ -48,16 +48,50 @@ See [docs/architecture/OVERVIEW.md](docs/architecture/OVERVIEW.md),
 
 ---
 
+## Python packages
+
+| Distribution | Python import |
+| --- | --- |
+| `veyra-harness` | `veyra` |
+| `veyra-core` | `veritas` |
+| `veyra-runtime` | `zonghe_runtime` |
+| `veyra-bench` | `veritasbench` |
+| `veyra-memory-graph` | `veritas_memory_graph` |
+| `veyra-retrieval-policy` | `veritas_retrieval_policy` |
+| `veyra-skillforge` | `veritas_skillforge` |
+| `veyra-toolbridge` | `toolbridge` |
+| `veyra-model-cache` | `zonghe_model_cache` |
+
+---
+
 ## Quick Start
 
 Use Python 3.12 or newer. Run these commands from the repository root. If you installed
 the original RC2 tag, create a fresh virtual environment for `main` so the renamed
 distributions do not share import files with the previous packages.
 
-```bash
+Create and activate the virtual environment using the block for your shell.
+
+**PowerShell**
+
+```powershell
 python -m venv .venv
-# POSIX: . .venv/bin/activate
-# PowerShell: .\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
+```
+
+**POSIX shells**
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+```
+
+On Debian or Ubuntu, if `ensurepip` is unavailable, install the `venv` package
+for your Python version. For the default system Python, use `python3-venv`.
+
+Install the packages and run the demos in the same shell.
+
+```sh
 python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
 python scripts/install_all.py
 

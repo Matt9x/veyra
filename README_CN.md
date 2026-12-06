@@ -40,6 +40,22 @@ flowchart LR
 
 ---
 
+## Python 发行包与导入名
+
+| 发行包 | Python 导入名 |
+| --- | --- |
+| `veyra-harness` | `veyra` |
+| `veyra-core` | `veritas` |
+| `veyra-runtime` | `zonghe_runtime` |
+| `veyra-bench` | `veritasbench` |
+| `veyra-memory-graph` | `veritas_memory_graph` |
+| `veyra-retrieval-policy` | `veritas_retrieval_policy` |
+| `veyra-skillforge` | `veritas_skillforge` |
+| `veyra-toolbridge` | `toolbridge` |
+| `veyra-model-cache` | `zonghe_model_cache` |
+
+---
+
 ## Native Runtime 示例
 
 运行 `python -m veyra.native_demo`。确定性脚本响应驱动实际 Native Runtime 循环，全程零远程模型调用。
@@ -81,10 +97,28 @@ flowchart LR
 使用 Python 3.12 或更新版本，从仓库根目录运行。若已安装原 RC2 标签的版本，
 请为 `main` 创建新的虚拟环境，避免更名前后的发行包共用导入文件。
 
-```bash
+根据所用终端，执行下面对应的一组命令，创建并激活虚拟环境。
+
+**PowerShell**
+
+```powershell
 python -m venv .venv
-# POSIX: . .venv/bin/activate
-# PowerShell: .\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
+```
+
+**POSIX Shell**
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+```
+
+若 Debian 或 Ubuntu 提示缺少 `ensurepip`，请安装与 Python 版本匹配的 `venv` 系统包。
+系统默认 Python 对应的软件包是 `python3-venv`。
+
+在同一终端中安装依赖并运行以下命令。
+
+```sh
 python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
 python scripts/install_all.py
 

@@ -7,6 +7,8 @@ Veyra 是一个开源研究框架，用于研究如何验证自主智能体的�
 
 [研究预览版](https://github.com/Matt9x/veyra/releases/tag/v0.1.0-rc2) · [English README](README.md)
 
+[![Core CI](https://github.com/Matt9x/veyra/actions/workflows/core-ci.yml/badge.svg?branch=main&event=push)](https://github.com/Matt9x/veyra/actions/workflows/core-ci.yml)
+
 ## 架构
 
 ```mermaid
@@ -107,6 +109,9 @@ python examples/04_live_model.py
 ```
 
 ## 研究预览版的验证范围
+
+Core CI 展示 Ubuntu 上 Python 3.12 和 3.14 的日常检查。跨平台资格验证和 Windows 隔离验证独立运行。
+[工作流范围](docs/reproducibility/TEST-QUALIFICATION.md#maintenance-workflows)
 
 固定 RC2 候选的远端 CI 有 3 个作业通过、8 个取消。该提交的完整跨平台矩阵与 Windows wheel
 验证仍未完成。[资格报告](docs/reproducibility/TEST-QUALIFICATION.md#rc2-research-preview-status)记录了托管 Windows 握手超时、

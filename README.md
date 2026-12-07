@@ -8,6 +8,8 @@ proposals from execution, authorization, and evaluation.
 
 [Research Preview](https://github.com/Matt9x/veyra/releases/tag/v0.1.0-rc2) · [简体中文](README_CN.md)
 
+[![Core CI](https://github.com/Matt9x/veyra/actions/workflows/core-ci.yml/badge.svg?branch=main&event=push)](https://github.com/Matt9x/veyra/actions/workflows/core-ci.yml)
+
 ## Architecture
 
 ```mermaid
@@ -119,6 +121,9 @@ python examples/04_live_model.py
 ```
 
 ## Research Preview scope
+
+Core CI reports daily Ubuntu checks for Python 3.12 and 3.14. Cross-platform and
+Windows isolation qualification are run separately. [Workflow scope](docs/reproducibility/TEST-QUALIFICATION.md#maintenance-workflows)
 
 The fixed RC2 qualification recorded three passing CI jobs and eight cancellations.
 The full cross-platform matrix and Windows wheel checks at that commit remain

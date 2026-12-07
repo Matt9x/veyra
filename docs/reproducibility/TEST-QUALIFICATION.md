@@ -1,8 +1,22 @@
 # Offline test qualification
 
-Run the daily groups with python scripts/test_all.py. Use
-python scripts/test_all.py --full-runtime --log-dir PATH --json-out PATH for release
-qualification. Core, Core–Runtime seams and extended Runtime contracts have bounded batches.
+## Maintenance workflows
+
+| Workflow | Trigger and scope |
+|---|---|
+| [Core CI](../../.github/workflows/core-ci.yml) | Push and pull request on Ubuntu with Python 3.12 and 3.14. Checks clean installation, `pip check`, `veyra doctor`, Core–Runtime ABI, selected authority and security controls, representative standalone modules, the 20-run mechanism study, 40-run ablation, four Native Runtime cases, and open-source hygiene. |
+| [Extended Qualification](../../.github/workflows/ci.yml) | Manual dispatch. Runs the full offline and extended Runtime groups across the supported qualification matrix and exercises non-editable wheels in fresh environments. Windows-native isolation cases have their own workflow. |
+| [Windows Isolation Qualification](../../.github/workflows/windows-isolation.yml) | Manual dispatch on Windows. Exercises AppContainer, Job Object and related process lifecycle controls. |
+
+Use `python scripts/test_all.py --core-ci` for the daily test selection. The existing
+`--fast` option skips Model Cache and Core–Runtime seam batches. It still runs the
+full offline Core suite, the quick Runtime contracts, and other default groups.
+Core CI covers the daily Linux checks. The manual workflows provide separate
+qualification evidence.
+
+For full local offline qualification use
+`python scripts/test_all.py --full-runtime --log-dir PATH --json-out PATH`.
+Core, Core–Runtime seams and extended Runtime contracts have bounded batches.
 Core batches contain up to 12 files on Windows and 25 on POSIX, with the same 420-second limit.
 Commands run in separate processes. The full entry point continues through failed batches and
 records their exit codes. Logs are local output and may contain temporary paths.
@@ -27,7 +41,8 @@ executed all four [Native Runtime demo cases](../NATIVE_RUNTIME_DEMO.md), and pa
 selected local safety negative controls. The studies and demo use deterministic model
 adapters. Real LLM task performance is unmeasured.
 
-The final hosted CI run recorded three passing jobs and eight cancelled jobs. The
+The [final hosted RC2 CI run](https://github.com/Matt9x/veyra/actions/runs/47528004134)
+recorded three passing jobs and eight cancelled jobs. The
 complete cross-platform matrix and Windows wheel checks at the fixed commit remain
 incomplete. Two hosted Windows extended batches timed out during the initial Core
 handshake before their business assertions. Three related assertions passed in a

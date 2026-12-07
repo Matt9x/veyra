@@ -1,0 +1,45 @@
+name: Windows Isolation Qualification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  isolation:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Prepare canonical temporary paths and a clean environment
+        shell: pwsh
+        run: |
+          $qualifiedTemp = python -c 'import os, sys; from pathlib import Path; p = Path(os.environ["LOCALAPPDATA"]).resolve(strict=True) / "Temp" / "veyra-fixtures"; p.mkdir(parents=True, exist_ok=True); p = p.resolve(strict=True); assert not any(x.is_symlink() or x.is_junction() for x in (p, *p.parents)); sys.stdout.write(str(p))'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @("TEMP=$qualifiedTemp", "TMP=$qualifiedTemp", "TMPDIR=$qualifiedTemp") >> $env:GITHUB_ENV
+          $venv = Join-Path $env:RUNNER_TEMP veyra-isolation
+          python -m venv --copies $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Join-Path $venv Scripts >> $env:GITHUB_PATH
+      - name: Install packages for offline isolation qualification
+        shell: bash
+        run: |
+          python scripts/install_all.py --bootstrap --quiet
+          python -m pip install 'pytest>=8.0'
+          python -m pip check
+      - name: Check AppContainer, Job Objects and owned-process lifecycle
+        run: python scripts/test_all.py --windows-isolation

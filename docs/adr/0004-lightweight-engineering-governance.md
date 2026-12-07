@@ -22,8 +22,8 @@ maintainer sign-off.
    - Executable OSS hygiene scanner (`scripts/audit_oss_hygiene.py`)
    - GitHub Actions workflow (`.github/workflows/ci.yml`) including non-editable wheel checks
 2. **Preserve Root License Hold**: Omit a root `LICENSE` file and `pyproject.toml` `license`
-   field in `0.1.0rc1`, document Apache-2.0 as the proposed license in `LICENSE-PROPOSAL.md`
-   and `docs/provenance/LICENSE-REVIEW.md`, and retain `veritas-memory-graph`'s declared MIT
+   field in `0.1.0rc1`, document Apache-2.0 in the proposal now archived as the
+   [historical license decision](../provenance/HISTORICAL-LICENSE-DECISION.md), and retain `veritas-memory-graph`'s declared MIT
    metadata in `THIRD-PARTY-NOTICES.md`.
 3. **Private Release Candidate First**: Publish initial commits only to a private GitHub
    repository (`Matt9x/veyra`) pending final owner sign-off on licensing and visibility.

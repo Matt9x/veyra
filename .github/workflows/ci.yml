@@ -1,14 +1,14 @@
-name: Veyra CI
+name: Extended Qualification
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -51,16 +51,19 @@ jobs:
         run: |
           qualified_temp="$(python -c 'import os, sys; from pathlib import Path; p = Path(os.environ["LOCALAPPDATA"]).resolve(strict=True) / "Temp" / "veyra-fixtures"; p.mkdir(parents=True, exist_ok=True); p = p.resolve(strict=True); assert not any(x.is_symlink() or x.is_junction() for x in (p, *p.parents)); sys.stdout.write(str(p))')"
           printf 'TEMP=%s\nTMP=%s\nTMPDIR=%s\n' "$qualified_temp" "$qualified_temp" "$qualified_temp" >> "$GITHUB_ENV"
-      - name: Prepare the Linux interpreter for trusted-executable tests
-        if: runner.os == 'Linux'
+      - name: Prepare a clean editable environment with a trusted interpreter copy
         run: |
           qualified_env="$RUNNER_TEMP/veyra-editable"
           python -m venv --copies "$qualified_env"
-          printf '%s\n' "$qualified_env/bin" >> "$GITHUB_PATH"
+          if [ "$RUNNER_OS" = Windows ]; then
+            printf '%s\n' "$(cygpath -w "$qualified_env/Scripts")" >> "$GITHUB_PATH"
+          else
+            printf '%s\n' "$qualified_env/bin" >> "$GITHUB_PATH"
+          fi
       - name: Install editable packages and record dependencies
         run: |
-          python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
-          python scripts/install_all.py --quiet
+          python scripts/install_all.py --bootstrap --quiet
+          python -m pip install 'pytest>=8.0'
           python -m pip check
           python --version
           python -m pip list --format=freeze
@@ -68,12 +71,15 @@ jobs:
         run: |
           python scripts/verify_install.py editable
           python scripts/audit_oss_hygiene.py
-      - name: Fast tests and live Core–Runtime integration
-        if: github.event_name == 'pull_request' || !matrix.full
-        run: python scripts/test_all.py --fast
+      - name: Check cross-process Core–Runtime integration on the secondary matrix entries
+        if: ${{ !matrix.full }}
+        run: python scripts/test_all.py --only integration:pytest
       - name: Default offline release qualification
-        if: github.event_name != 'pull_request' && matrix.full
-        run: python scripts/test_all.py
+        if: matrix.full
+        run: |
+          partition=()
+          if [ "$RUNNER_OS" = Windows ]; then partition=(--exclude-windows-isolation); fi
+          python scripts/test_all.py "${partition[@]}"
       - name: Verify non-editable wheels in an independent environment
         if: ${{ !cancelled() }}
         run: |
@@ -85,13 +91,11 @@ jobs:
             wheel_python="$wheel_env/bin/python"
           fi
           python -m venv "$wheel_env"
-          "$wheel_python" -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "setuptools>=77" wheel
-          "$wheel_python" scripts/install_all.py --wheel --quiet
+          "$wheel_python" scripts/install_all.py --wheel --bootstrap --quiet
           "$wheel_python" -m pip check
           "$wheel_python" scripts/verify_install.py wheel
 
   runtime-extended:
-    if: github.event_name != 'pull_request'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -116,26 +120,26 @@ jobs:
         run: |
           qualified_temp="$(python -c 'import os, sys; from pathlib import Path; p = Path(os.environ["LOCALAPPDATA"]).resolve(strict=True) / "Temp" / "veyra-fixtures"; p.mkdir(parents=True, exist_ok=True); p = p.resolve(strict=True); assert not any(x.is_symlink() or x.is_junction() for x in (p, *p.parents)); sys.stdout.write(str(p))')"
           printf 'TEMP=%s\nTMP=%s\nTMPDIR=%s\n' "$qualified_temp" "$qualified_temp" "$qualified_temp" >> "$GITHUB_ENV"
-      - name: Prepare the Linux interpreter for trusted-executable tests
-        if: runner.os == 'Linux'
+      - name: Prepare a clean editable environment with a trusted interpreter copy
         run: |
           qualified_env="$RUNNER_TEMP/veyra-editable"
           python -m venv --copies "$qualified_env"
-          printf '%s\n' "$qualified_env/bin" >> "$GITHUB_PATH"
+          if [ "$RUNNER_OS" = Windows ]; then
+            printf '%s\n' "$(cygpath -w "$qualified_env/Scripts")" >> "$GITHUB_PATH"
+          else
+            printf '%s\n' "$qualified_env/bin" >> "$GITHUB_PATH"
+          fi
       - name: Install editable packages for the extended contracts
         run: |
-          python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
-          python scripts/install_all.py --quiet
-      - name: Verify Windows AppContainer Hook and stdio startup
-        if: runner.os == 'Windows' && matrix.shard == 2
-        working-directory: packages/runtime
-        run: >
-          python -m pytest -raP --tb=short tests/contract/test_gap_g19_extension_lifecycle.py
-          -k "advisory_hook_isolation_refuses_raw_or_unbounded_output or formal_mcp_catalog_call_through_daily_host"
+          python scripts/install_all.py --bootstrap --quiet
+          python -m pip install 'pytest>=8.0'
       - name: Run extended contracts
         env:
           RUNTIME_SHARD: ${{ matrix.shard }}
-        run: python scripts/test_all.py --full-runtime --runtime-shard "$RUNTIME_SHARD/3"
+        run: |
+          partition=()
+          if [ "$RUNNER_OS" = Windows ]; then partition=(--exclude-windows-isolation); fi
+          python scripts/test_all.py --full-runtime --runtime-shard "$RUNTIME_SHARD/3" "${partition[@]}"
 
   python-313:
     runs-on: ubuntu-latest
@@ -149,7 +153,9 @@ jobs:
           python-version: "3.13"
       - name: Check installation and Core boundary
         run: |
-          python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
-          python scripts/install_all.py --quiet
-          python scripts/verify_install.py editable
-          python scripts/test_all.py --only integration:pytest
+          python -m venv --copies "$RUNNER_TEMP/veyra-python-313"
+          venv_python="$RUNNER_TEMP/veyra-python-313/bin/python"
+          "$venv_python" scripts/install_all.py --bootstrap --quiet
+          "$venv_python" -m pip install 'pytest>=8.0'
+          "$venv_python" scripts/verify_install.py editable
+          "$venv_python" scripts/test_all.py --only integration:pytest

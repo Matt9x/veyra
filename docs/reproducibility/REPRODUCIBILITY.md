@@ -1,8 +1,9 @@
 # Reproducibility Guide
 
-The included synthetic studies and the Native Runtime example use deterministic adapters and
-zero model-service calls. Package installation requires the listed Python dependencies. Start
-from a clean checkout and record its commit, platform and installed versions.
+The included synthetic studies and the four-case Native Runtime demo use deterministic
+adapters and zero model-service calls. The [live-model example](../../examples/LIVE_MODEL.md)
+defaults to a mock protocol exchange. Start from a clean checkout and record its commit,
+platform and installed versions.
 
 ## Editable installation
 
@@ -12,10 +13,14 @@ From the checkout on Python 3.12, 3.13 or 3.14:
 python -m venv .venv
 # POSIX: . .venv/bin/activate
 # PowerShell: .\.venv\Scripts\Activate.ps1
-python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
-python scripts/install_all.py
-python scripts/verify_install.py editable
+python scripts/install_all.py --bootstrap --smoke
 ```
+
+`--bootstrap` checks the interpreter and virtual environment, fetches build and runtime
+dependencies, and installs all nine Veyra distributions from the checkout. `--smoke` runs
+`pip check`, validates installed package resources, runs `veyra doctor` (including the
+Core and Runtime ABI checks), and runs the installed offline demo from outside the checkout.
+For a deeper installed-package check, run `python scripts/verify_install.py editable`.
 
 ## Non-editable wheel qualification
 
@@ -28,24 +33,20 @@ fixtures and cache contracts against the checkout and runs the flagship study tw
 python -m venv .wheel-venv
 # POSIX: . .wheel-venv/bin/activate
 # PowerShell: .\.wheel-venv\Scripts\Activate.ps1
-python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "setuptools>=77" wheel
-python scripts/install_all.py --wheel
-python -m pip check
+python scripts/install_all.py --bootstrap --wheel --smoke
 python scripts/verify_install.py wheel
 ```
 
-Release qualification runs the default suite and all extended Runtime tests on Ubuntu/Python
-3.12 and Windows/Python 3.14. Three independent extended jobs per platform use the
-runner's `--runtime-shard` option. Together they cover every extended batch exactly once. The other
-operating-system and Python pairs exercise installation, examples, the fast suites and live
-integration. Python 3.13 focuses on installation and cross-package integration.
+[Maintenance workflows](TEST-QUALIFICATION.md#maintenance-workflows) describe the daily
+and manual test selections. Extended Runtime jobs use the runner's `--runtime-shard`
+option. Windows isolation cases have a dedicated manual workflow and the Windows
+Extended jobs exclude those cases.
 
 Extended batches have a 420-second deadline. The standalone Windows model-recovery file has
 a 660-second deadline after a hosted run completed 27 of 31 cases within 420 seconds. The
 remaining cases keep their original assertions, and all other Runtime batch limits remain unchanged.
 
-The private release qualification workflow records Python and dependency versions for each
-environment. To capture a comparable local record, run `git rev-parse HEAD`,
+To capture the local environment used for qualification, run `git rev-parse HEAD`,
 `python --version` and `python -m pip list --format=freeze`.
 
 The Linux release test job creates its editable environment with `python -m venv --copies`.
@@ -56,7 +57,8 @@ Native examples resolve the interpreter selected for their declared trusted chec
 ## Offline tests and studies
 
 ```sh
-python scripts/test_all.py --fast
+python -m pip install "pytest>=8.0"
+python scripts/test_all.py --core-ci
 python scripts/test_all.py
 python scripts/test_all.py --full-runtime
 python scripts/audit_oss_hygiene.py

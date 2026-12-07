@@ -29,7 +29,6 @@ PUBLIC_USER_PATH_PREFIXES: tuple[str, ...] = (
     "CONTRIBUTING.md",
     "SECURITY.md",
     "THIRD-PARTY-NOTICES.md",
-    "LICENSE-PROPOSAL.md",
     "CHANGELOG.md",
     "CITATION.cff",
     "docs/",
@@ -154,6 +153,17 @@ def list_candidate_files(root: Path) -> list[Path]:
 
 
 def _check_licenses(root: Path, failures: list[str]) -> None:
+    root_license_files = set(APACHE_LICENSE_FILES) | {"THIRD-PARTY-NOTICES.md"}
+    for path in root.iterdir():
+        if path.name not in root_license_files and path.name.upper().startswith(
+            ("LICENSE", "NOTICE", "THIRD-PARTY-NOTICES")
+        ):
+            failures.append(f"Unexpected root license or notice file: {path.name}")
+    if not (root / "THIRD-PARTY-NOTICES.md").is_file():
+        failures.append("Missing root THIRD-PARTY-NOTICES.md")
+    if not (root / "docs/provenance/HISTORICAL-LICENSE-DECISION.md").is_file():
+        failures.append("Missing archived license decision in docs/provenance/")
+
     for package, (expected_spdx, expected_files) in PACKAGE_LICENSES.items():
         package_dir = root / package
         metadata = package_dir / "pyproject.toml"

@@ -22,6 +22,17 @@ Verification commands identify the intended test entry points. The
 [RC2 qualification record](../reproducibility/TEST-QUALIFICATION.md#rc2-research-preview-status)
 describes the evidence available for the fixed commit.
 
+Distribution names use the Veyra brand. Python imports and machine-facing identifiers
+preserve compatibility with callers and persisted records. [Naming audit](../provenance/NAMING-AUDIT.md)
+
+## Headless boundaries
+
+| Area | Responsibilities retained in the Research Preview |
+|---|---|
+| Core `veritas.desktop` | `timeline.py` and `projections_v2.py` fold and project task or event state for the Core CLI and diagnostics. [Core README](../../packages/core/README.md) |
+| Runtime `zonghe_runtime.desktop` | Status and activity projections, the local command service and authenticated IPC, host settings and provider profiles, and composition of Runtime sessions with a separate Core process. [Runtime README](../../packages/runtime/README.md) |
+| GUI presentation | PySide6 and Electron GUI surfaces are outside the public research scope. |
+
 ## Cross-Package Integration Seams
 
 | Seam | Mechanism | Default State | Verification Proof |
@@ -40,7 +51,7 @@ literal backslash characters in path components.
 
 ## Explicit Non-Goals in `0.1.0rc2`
 
-- No PySide6 Desktop GUI or Textual TUI shells (`DESKTOP_SURFACE_EXCLUDED`).
+- PySide6 and Electron GUI surfaces and Textual TUI shells are excluded (`DESKTOP_SURFACE_EXCLUDED`).
 - VeyraBench ships scripted harnesses and internal study adapters.
 - The 20-run flagship study and the 40-run preregistered ablation use deterministic adapters
   with zero LLM calls. Real-model task performance is unmeasured.

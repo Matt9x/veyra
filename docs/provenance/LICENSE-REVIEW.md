@@ -8,6 +8,8 @@ Code, documentation, original synthetic fixtures, preregistrations and included 
 results are within that grant. The source archive and withheld research records remain
 outside the release. [Asset migration record](ASSET-MIGRATION-RECORD.md)
 
+The earlier release hold is documented in the [historical license decision](HISTORICAL-LICENSE-DECISION.md).
+
 ## Distribution terms
 
 | Distribution | SPDX expression | License material |

@@ -2,7 +2,9 @@
 
 ## Distribution names and Python imports
 
-The [Veyra repository](https://github.com/Matt9x/veyra) defines these distributions for installation from source. No public PyPI releases are listed under the nine distribution names below. The [PyPI project called `veyra`](https://pypi.org/project/veyra/) belongs to another project.
+Veyra is the public project name. Install the distributions below from this repository
+using the [Quick Start](../../README.md#quick-start). The Research Preview is distributed
+through GitHub. The `veyra` command and Python import belong to `veyra-harness`.
 
 | Component | Distribution name | Python import |
 |---|---|---|
@@ -20,10 +22,17 @@ The main CLI command is `veyra`. VeyraBench and Veyra SkillForge provide `veyra-
 
 ## Preserved protocol and identity strings
 
-The renamed distributions retain the Python import names above and the identities used by protocols, schemas and persisted records.
+The distributions retain the Python namespaces used by existing callers and process
+entry points, including `veritas.zr_abi_v05`. Wire and persistence identities are
+separate compatibility contracts. Both ends of the Core–Runtime connection must agree
+on the protocol and schema digest. The hash domains and cache identifiers preserve
+persistent identity across packaging and branding changes.
 
 - **Wire Protocol**: `ZR-ABI/0.5`, frozen `SCHEMA_DIGEST = b047d21f147ac00132e2b8b42a97b5d236ca95c45649626d6063aa6fb6f42756`.
 - **Core Hash Domains**: All 17 `veritas.*` domain-separation strings preserved verbatim.
 - **Model Cache Request Schema**: `zonghe-model-request/1`, `zonghe-canonical-json/1`, `zonghe.model-request/v1`.
 - **Model Cache Epoch and Key**: `zonghe-model-cache/epoch-1`, `zonghe-model-cache-key/1`.
 - **ToolBridge MCP Client**: `veritas-toolbridge`.
+
+The `desktop` namespace retained in Core and Runtime contains headless code.
+See [headless boundaries](../architecture/MATURITY-MATRIX.md#headless-boundaries).

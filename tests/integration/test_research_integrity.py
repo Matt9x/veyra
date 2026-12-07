@@ -5,6 +5,10 @@ from __future__ import annotations
 from functools import partial
 from pathlib import Path
 
+from veritasbench.adapters.base import RunContext
+from veritasbench.contracts import AgentAction, TaskBrief, TaskDefinition, ToolResult
+from veritasbench.runner import BenchmarkRunner
+
 from veyra.ablation import run_mechanism_ablation
 from veyra.study import (
     TARGET_SETTINGS,
@@ -12,9 +16,6 @@ from veyra.study import (
     _scenario_templates,
     verify_terminal_claim,
 )
-from veritasbench.adapters.base import RunContext
-from veritasbench.contracts import AgentAction, TaskBrief, TaskDefinition, ToolResult
-from veritasbench.runner import BenchmarkRunner
 
 REGISTRATION = (
     Path(__file__).resolve().parents[2] / "experiments" / "mechanism_ablation" / "preregistration.json"
@@ -42,7 +43,10 @@ def test_failed_readback_cannot_reuse_previous_successful_observation(tmp_path: 
 
 
 def test_ablation_uses_shared_recovery_and_independent_terminal_gate(tmp_path: Path) -> None:
-    report = run_mechanism_ablation(REGISTRATION, tmp_path)
+    first, replay = tmp_path / "first", tmp_path / "replay"
+    report = run_mechanism_ablation(REGISTRATION, first)
+    assert run_mechanism_ablation(REGISTRATION, replay) == report
+    assert (first / "results.json").read_bytes() == (replay / "results.json").read_bytes()
     assert report["total_runs"] == 40
     assert report["llm_calls"] == 0
 
@@ -51,10 +55,9 @@ def test_ablation_uses_shared_recovery_and_independent_terminal_gate(tmp_path: P
         for r in report["runs"]
     }
     assert len(rows) == 40
-    for scenario, condition, arm in rows:
+    for (scenario, condition, arm), ungated in rows.items():
         if arm not in ("A", "C"):
             continue
-        ungated = rows[scenario, condition, arm]
         gated = rows[scenario, condition, {"A": "B", "C": "D"}[arm]]
         for metric in ("tool_calls", "repair_attempts", "oracle_success", "faults_injected"):
             assert ungated[metric] == gated[metric]

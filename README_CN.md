@@ -29,9 +29,12 @@ flowchart LR
 
 ## 研究证据
 
-两项实验和演示均使用确定性模型适配器，LLM 调用为零。结果描述所选场景中的行为，真实模型的任务表现尚未测量。
+### 确定性机制验证（Deterministic Mechanism Validation）
 
-### 机制实验 · 20 次运行
+确定性适配器的 LLM 调用为零。研究者可以控制故障注入、独立评分工作区结果、复现机制行为，
+并在五个固定合成场景内检验终验与恢复的因果作用。
+
+#### 机制实验 · 20 次运行
 
 在五个合成场景中，对比无核验的完成声明与结合回读、终验和有界恢复的策略。
 独立评分器根据最终工作区判断任务是否成功，智能体的完成声明另行记录。
@@ -45,16 +48,23 @@ flowchart LR
 
 采用终验与恢复的故障组中，剩余一次运行明确报告失败。[实验方法与结果](experiments/reliability_study/README.md)
 
-### 预注册消融实验 · 40 次运行
+#### 预注册消融实验 · 40 次运行
 
 在五个固定场景中，2×2×2 实验分别改变终验、有界恢复和故障注入三个因素。注入故障时，
 有界恢复将独立评测成功数从 1/5 提高到 4/5。终验将虚假完成数从无恢复组的 4/5 降到 0/5，
 从有恢复组的 1/5 降到 0/5。[预注册、结果与复现](experiments/mechanism_ablation/README.md)
 
-### Native Runtime 示例 · 四例
+### 原生运行时验证（Native Runtime Qualification）
 
-示例用脚本化模型驱动 Veyra Runtime，独立按字节核查工作区。Veyra Core 接受正常编辑和一次成功修复，
+四个离线案例使用脚本化模型、独立 Core 进程和按字节核查工作区的独立检查，LLM 调用为零。
+Veyra Core 接受正常编辑和一次成功修复，
 要求为错误的完成提案补充证据，并在外部修改使已通过的证据失效后拒绝完成。[演示与案例详情](docs/NATIVE_RUNTIME_DEMO.md)
+
+### 真实模型评测（Live LLM Evaluation）
+
+`LIVE_PROVIDER_NOT_MEASURED`。真实模型接入示例可显式连接 OpenAI Chat Completions 端点，
+执行一个固定文件任务，由独立 Oracle 核查工作区。默认使用模拟传输验证本地协议与裁决链，
+真实供应商的任务表现尚未测量。[示例源码](examples/04_live_model.py) · [接入配置](examples/LIVE_MODEL.md)
 
 ## 快速上手与验证
 
@@ -78,17 +88,14 @@ python3 -m venv .venv
 若 Debian 或 Ubuntu 提示缺少 `ensurepip`，请安装与 Python 版本匹配的 `venv` 系统包。
 系统默认 Python 对应的软件包是 `python3-venv`。
 
-在同一终端中安装项目包并运行演示。
+在同一终端中安装可编辑包并运行离线冒烟检查。
 
 ```sh
-python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
-python scripts/install_all.py
-
-veyra info
-veyra doctor
-veyra demo
-python -m veyra.native_demo
+python scripts/install_all.py --bootstrap --smoke
 ```
+
+加上 `--wheel` 可改用本地 wheel 安装。冒烟检查覆盖依赖一致性、已安装的 CLI、Core 与 Runtime
+的 ABI 兼容性，以及确定性实验演示。
 
 从仓库根目录运行示例。
 
@@ -96,6 +103,7 @@ python -m veyra.native_demo
 python examples/01_authority_separation.py
 python examples/02_fault_injection_bench.py
 python examples/03_research_modules.py
+python examples/04_live_model.py
 ```
 
 ## 研究预览版的验证范围

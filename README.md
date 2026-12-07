@@ -32,11 +32,13 @@ flowchart LR
 
 ## Research evidence
 
-The studies and demo use deterministic model adapters and make zero LLM calls.
-The results describe behavior in the selected scenarios. Real-model task performance
-remains unmeasured.
+### Deterministic Mechanism Validation
 
-### Mechanism study · 20 runs
+Deterministic adapters make zero LLM calls. They let researchers inject controlled
+faults, score the workspace independently, reproduce mechanism behavior, and test
+causal effects of verification and recovery within the five fixed synthetic scenarios.
+
+#### Mechanism study · 20 runs
 
 Five synthetic scenarios compare unverified claims with a policy that combines readback,
 terminal verification, and bounded recovery. An independent scorer measures workspace
@@ -52,7 +54,7 @@ success separately from the agent's completion claim.
 The remaining fault-injected run with verification and recovery ended in an explicit
 failure. [Methods and results](experiments/reliability_study/README.md)
 
-### Preregistered ablation · 40 runs
+#### Preregistered ablation · 40 runs
 
 The 2×2×2 study varies terminal verification, bounded recovery, and fault injection
 across five fixed scenarios. Under faults, bounded recovery increased independently
@@ -60,12 +62,20 @@ scored success from 1/5 to 4/5. Terminal verification reduced false completion f
 4/5 to 0/5 without recovery and from 1/5 to 0/5 with recovery.
 [Preregistration, results, and reproduction](experiments/mechanism_ablation/README.md)
 
-### Native Runtime demo · four cases
+### Native Runtime Qualification
 
-The demo exercises Veyra Runtime with a scripted model and an independent byte-level
+The four-case offline demo exercises Veyra Runtime with a scripted model, an independent
+Core process, zero LLM calls, and an independent byte-level
 workspace check. Veyra Core accepts a clean edit and a single successful repair,
 requests more evidence for a false completion proposal, and rejects completion after
 an external edit invalidates passing evidence. [Demo and case details](docs/NATIVE_RUNTIME_DEMO.md)
+
+### Live LLM Evaluation
+
+`LIVE_PROVIDER_NOT_MEASURED`. The live-model example provides an opt-in connection to an
+OpenAI Chat Completions endpoint for one fixed file task with an independent workspace
+oracle. Its default mock verifies the local protocol and adjudication path. Empirical
+provider performance remains unmeasured. [Example source](examples/04_live_model.py) · [Setup](examples/LIVE_MODEL.md)
 
 ## Quick Start
 
@@ -90,17 +100,14 @@ python3 -m venv .venv
 On Debian or Ubuntu, if `ensurepip` is unavailable, install the `venv` package
 for your Python version. For the default system Python, use `python3-venv`.
 
-In the same shell, install the packages and run the demos.
+In the same shell, bootstrap the editable install and run the offline smoke checks.
 
 ```sh
-python -m pip install "pydantic>=2.0,<3.0" "jsonschema>=4.20" "pytest>=8.0" "setuptools>=77" wheel
-python scripts/install_all.py
-
-veyra info
-veyra doctor
-veyra demo
-python -m veyra.native_demo
+python scripts/install_all.py --bootstrap --smoke
 ```
+
+Add `--wheel` to install local wheels. Smoke covers dependency consistency, the
+installed CLI, Core–Runtime ABI compatibility, and the deterministic study demo.
 
 Run the examples from the repository root.
 
@@ -108,6 +115,7 @@ Run the examples from the repository root.
 python examples/01_authority_separation.py
 python examples/02_fault_injection_bench.py
 python examples/03_research_modules.py
+python examples/04_live_model.py
 ```
 
 ## Research Preview scope

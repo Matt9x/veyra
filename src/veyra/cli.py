@@ -87,6 +87,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("bench", help="Run VeyraBench tasks or import offline runs.")
     sub.add_parser("core", help="Use the Veyra Core and Native Runtime command interface.")
+    sub.add_parser(
+        "coding-alpha",
+        help="Run Veyra Coding Agent Alpha on the pinned shortuuid historical bug.",
+    )
     return parser
 
 
@@ -100,6 +104,10 @@ def main(argv: list[str] | None = None) -> int:
         from veritas.cli import main as core_main
 
         return int(core_main(raw[1:], prog="veyra core"))
+    if raw and raw[0] == "coding-alpha":
+        from veyra.coding_alpha import main as coding_alpha_main
+
+        return int(coding_alpha_main(raw[1:]))
 
     parser = build_parser()
     args = parser.parse_args(raw)

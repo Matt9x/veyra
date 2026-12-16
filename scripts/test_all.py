@@ -86,6 +86,7 @@ CORE_CI_SUITES = (
         "tests/integration/test_veyra_cli_and_demo.py",
         "tests/integration/test_research_integrity.py",
         "tests/integration/test_native_runtime_demo.py",
+        "tests/integration/test_coding_agent_alpha.py",
         "tests/integration/test_install_all.py",
         "tests/integration/test_live_model_example.py",
         timeout_s=240,

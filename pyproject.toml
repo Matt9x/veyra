@@ -27,6 +27,13 @@ veyra = "veyra.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+veyra = [
+    "fixtures/coding_alpha/shortuuid_encoded_length/*",
+    "fixtures/coding_alpha/shortuuid_encoded_length/shortuuid/*",
+    "fixtures/coding_alpha/shortuuid_encoded_length/host/*",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
@@ -35,3 +42,4 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["src/veyra/fixtures/coding_alpha/shortuuid_encoded_length/shortuuid"]

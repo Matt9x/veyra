@@ -34,6 +34,16 @@ distribution. The candidate installs them as external dependencies.
 The build tools have separate terms and may include their own vendored files. The table
 records installed package terms and the checked scope of this candidate.
 
+## Coding Agent Alpha fixture
+
+`src/veyra/fixtures/coding_alpha/shortuuid_encoded_length/` vendors the pre-fix
+`shortuuid` package files used by the offline coding-agent task, pinned at commit
+`d937de837e79dbb4d154e7bdc5cb496cc0160bbb` of
+[skorokithakis/shortuuid](https://github.com/skorokithakis/shortuuid), under
+`BSD-3-Clause`. The upstream license text is retained in the fixture's
+`UPSTREAM_LICENSE` file; the fix provenance is recorded in the fixture's `metadata.json`
+and [Coding Agent Alpha documentation](docs/CODING_AGENT_ALPHA.md).
+
 ## Comparative research references
 
 The historical comparison notes under `research/` summarize third-party design choices.

@@ -72,6 +72,16 @@ workspace check. Veyra Core accepts a clean edit and a single successful repair,
 requests more evidence for a false completion proposal, and rejects completion after
 an external edit invalidates passing evidence. [Demo and case details](docs/NATIVE_RUNTIME_DEMO.md)
 
+### Coding Agent Alpha
+
+The first runnable coding-agent slice fixes one pinned historical `shortuuid` bug
+(`BSD-3-Clause`, pre-fix commit `d937de83`) in a disposable workspace. It runs the real
+Runtime → Core → checker → completion path for three paths: a correct fix accepted by
+Core and the independent scorer, a false completion claim refused for missing evidence,
+and a passing check invalidated by a post-check fixture mutation. Default offline runs are
+scripted and network-free; the optional live entry stays unmeasured
+(`LIVE_PROVIDER_NOT_MEASURED`). [Task, commands, and boundaries](docs/CODING_AGENT_ALPHA.md)
+
 ### Live LLM Evaluation
 
 `LIVE_PROVIDER_NOT_MEASURED`. The live-model example provides an opt-in connection to an
@@ -118,7 +128,11 @@ python examples/01_authority_separation.py
 python examples/02_fault_injection_bench.py
 python examples/03_research_modules.py
 python examples/04_live_model.py
+python -m veyra.coding_alpha --case all
 ```
+
+Run `python -m veyra.coding_alpha --case all` (or `python -m veyra coding-alpha --case all`)
+to reproduce the offline Coding Agent Alpha acceptance paths.
 
 ## Research Preview scope
 

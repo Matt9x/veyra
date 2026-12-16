@@ -1,0 +1,17 @@
+{
+  "schema": "veyra.coding_alpha_fixture.v1",
+  "project": "skorokithakis/shortuuid",
+  "repository": "https://github.com/skorokithakis/shortuuid",
+  "license": "BSD-3-Clause",
+  "license_source": "https://github.com/skorokithakis/shortuuid/blob/d937de837e79dbb4d154e7bdc5cb496cc0160bbb/COPYING",
+  "pre_fix_commit": "d937de837e79dbb4d154e7bdc5cb496cc0160bbb",
+  "fix_commit": "75a7803c3633d36eb2486e2168bb3df237a6cd43",
+  "fix_pull_request": "https://github.com/skorokithakis/shortuuid/pull/118",
+  "bug_summary": "ShortUUID.encoded_length uses log(256)/log(alpha_len) floating point, which rounds exact encoded lengths up by one for power-of-two alphabet sizes.",
+  "target_path": "shortuuid/main.py",
+  "source_snapshot": "shortuuid/main.py",
+  "support_files": ["shortuuid/__init__.py"],
+  "license_snapshot": "UPSTREAM_LICENSE",
+  "host_checker": "host/check_shortuuid.py",
+  "independent_scorer": "host/score_shortuuid.py"
+}
